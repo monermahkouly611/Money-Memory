@@ -1,0 +1,16 @@
+# Render blueprint for the Development environment (branch: develop).
+# Staging and production services are added later and track `staging` and `main`.
+# No secrets here: real values are set in the Render dashboard.
+services:
+  - type: web
+    name: money-memory-api-dev
+    runtime: node
+    plan: free
+    branch: develop
+    autoDeploy: true
+    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    startCommand: pnpm --filter api start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

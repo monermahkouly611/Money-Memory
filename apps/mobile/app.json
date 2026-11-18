@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Money Memory",
+    "slug": "money-memory",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": false },
+    "android": {}
+  }
+}
