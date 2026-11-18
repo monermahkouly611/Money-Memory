@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "reminder-spike",
+    "slug": "reminder-spike",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {},
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}
