@@ -15,7 +15,7 @@ import {
 } from "../lib/types";
 import { useEntries } from "../state/EntriesProvider";
 import { colors } from "../theme";
-import { AppText, Button, Card, Chip, ChipRow, Field, Screen } from "../ui/primitives";
+import { AppText, BackButton, Button, Card, Chip, ChipRow, Field, Screen } from "../ui/primitives";
 
 export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; onClose: () => void }) {
   const { t } = useLocale();
@@ -77,11 +77,7 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
 
   return (
     <Screen>
-      <Pressable onPress={onClose} accessibilityRole="button">
-        <AppText color={colors.primary} variant="label">
-          {t("common.cancel")}
-        </AppText>
-      </Pressable>
+      <BackButton onPress={onClose} />
       <AppText variant="display">{editing ? t("form.titleEdit") : t("form.titleAdd")}</AppText>
 
       <Card>

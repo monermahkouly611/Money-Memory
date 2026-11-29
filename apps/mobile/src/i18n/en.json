@@ -91,5 +91,6 @@
   "error.generic": "Something went wrong. Please try again.",
   "error.tooMany": "Too many attempts. Please wait a while and try again.",
   "auth.emailTypo": "This email address is not valid. Did you mean {suggestion}?",
-  "auth.waking": "Waking up the server. This can take up to a minute…"
+  "auth.waking": "Waking up the server. This can take up to a minute…",
+  "common.back": "Back"
 }

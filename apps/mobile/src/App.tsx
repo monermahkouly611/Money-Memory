@@ -64,7 +64,7 @@ function Root() {
     return <SignInScreen onSignedIn={(isNewUser) => setStage(isNewUser ? "consent" : "main")} />;
   }
   if (stage === "consent") {
-    return <ConsentScreen onAccepted={() => setStage("main")} />;
+    return <ConsentScreen onAccepted={() => setStage("main")} onBack={() => setStage("signin")} />;
   }
   return (
     <EntriesProvider>

@@ -4,10 +4,10 @@ import { recordConsent } from "../api/auth";
 import { errorKey } from "../api/errors";
 import { useLocale } from "../i18n/LocaleProvider";
 import { colors } from "../theme";
-import { AppText, Button, Card, Checkbox, Screen, useDir } from "../ui/primitives";
+import { AppText, BackButton, Button, Card, Checkbox, Screen, useDir } from "../ui/primitives";
 
 /** Both boxes start unticked (CLAUDE.md "Never pre-tick any consent checkbox"). */
-export function ConsentScreen({ onAccepted }: { onAccepted: () => void }) {
+export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; onBack: () => void }) {
   const { t, locale } = useLocale();
   const dir = useDir();
   const [adult, setAdult] = useState(false);
@@ -33,6 +33,7 @@ export function ConsentScreen({ onAccepted }: { onAccepted: () => void }) {
 
   return (
     <Screen>
+      <BackButton onPress={onBack} />
       <View style={styles.header}>
         <AppText variant="title" style={styles.center}>
           {t("consent.title")}

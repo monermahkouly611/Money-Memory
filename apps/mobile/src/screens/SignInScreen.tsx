@@ -6,7 +6,7 @@ import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { colors, radius, spacing } from "../theme";
-import { AppText, Button, Card, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
+import { AppText, Button, Card, BackButton, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
 
 
 function formatCountdown(seconds: number): string {
@@ -146,6 +146,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
         </Card>
       ) : (
         <Card>
+          <BackButton onPress={() => setStep("email")} />
           <AppText variant="heading">{t("auth.codeTitle")}</AppText>
           <AppText color={colors.textMuted}>{t("auth.codeSubtitle")}</AppText>
           <AppText variant="caption" color={colors.outline}>

@@ -79,6 +79,24 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
+/** Back to the previous page. The arrow points the way the language reads: right in Hebrew and Arabic. */
+export function BackButton({ onPress }: { onPress: () => void }) {
+  const { t, rtl } = useLocale();
+  const dir = useDir();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t("common.back")}
+      hitSlop={12}
+      style={[dir.row, { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm }]}
+    >
+      <Text style={{ color: colors.primary, fontSize: 22, fontWeight: "700" }}>{rtl ? "→" : "←"}</Text>
+      <Text style={{ color: colors.primary, fontSize: 16, fontWeight: "600" }}>{t("common.back")}</Text>
+    </Pressable>
+  );
+}
+
 export function Row({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const dir = useDir();
   return <View style={[dir.row, { alignItems: "center" }, style]}>{children}</View>;
