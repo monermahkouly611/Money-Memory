@@ -92,5 +92,18 @@
   "error.tooMany": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
   "auth.emailTypo": "عنوان البريد الإلكتروني غير صحيح. هل تقصد {suggestion}؟",
   "auth.waking": "جارٍ تشغيل الخادم. قد يستغرق ذلك حتى دقيقة…",
-  "common.back": "رجوع"
+  "common.back": "رجوع",
+  "suggest.bill": "كهرباء|ماء|إنترنت|إيجار|هاتف",
+  "suggest.income": "راتب|مكافأة|استرداد|هدية",
+  "suggest.i_owe": "قرض|صديق|بطاقة ائتمان",
+  "suggest.owed_to_me": "تقسيم عشاء|قرض لصديق|حصة إيجار",
+  "suggest.expense.groceries": "سوبرماركت|خضار|مخبز",
+  "suggest.expense.transport": "وقود|بطاقة حافلة|تاكسي|موقف سيارة",
+  "suggest.expense.eating_out": "مطعم|قهوة|طلب خارجي",
+  "suggest.expense.health": "صيدلية|طبيب|طبيب أسنان",
+  "suggest.expense.housing": "إيجار|أثاث|إصلاحات",
+  "suggest.expense.fun": "سينما|ألعاب|رحلة",
+  "suggest.expense.other": "هدية|رسوم",
+  "form.example": "مثلًا: {list}",
+  "form.suggestions": "اختيار سريع"
 }

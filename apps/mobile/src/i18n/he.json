@@ -92,5 +92,18 @@
   "error.tooMany": "יותר מדי ניסיונות. המתינו קצת ונסו שוב.",
   "auth.emailTypo": "כתובת האימייל אינה תקינה. האם התכוונת ל-{suggestion}?",
   "auth.waking": "מעירים את השרת. זה יכול לקחת עד דקה…",
-  "common.back": "חזרה"
+  "common.back": "חזרה",
+  "suggest.bill": "חשמל|מים|אינטרנט|שכר דירה|טלפון",
+  "suggest.income": "משכורת|בונוס|החזר|מתנה",
+  "suggest.i_owe": "הלוואה|חבר|כרטיס אשראי",
+  "suggest.owed_to_me": "חלוקת ארוחה|הלוואה לחבר|חלק בשכירות",
+  "suggest.expense.groceries": "סופרמרקט|ירקות|מאפייה",
+  "suggest.expense.transport": "דלק|כרטיס אוטובוס|מונית|חניה",
+  "suggest.expense.eating_out": "מסעדה|קפה|משלוח",
+  "suggest.expense.health": "בית מרקחת|רופא|רופא שיניים",
+  "suggest.expense.housing": "שכר דירה|ריהוט|תיקונים",
+  "suggest.expense.fun": "קולנוע|משחקים|טיול",
+  "suggest.expense.other": "מתנה|עמלה",
+  "form.example": "לדוגמה: {list}",
+  "form.suggestions": "בחירה מהירה"
 }

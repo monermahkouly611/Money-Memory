@@ -1,5 +1,5 @@
 import type { Locale } from "@money-memory/shared";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import {
   Platform,
   Pressable,
@@ -214,9 +214,23 @@ export function Chip({
   );
 }
 
-export function ChipRow({ children }: { children: ReactNode }) {
+/**
+ * A wrapping row of chips. With `columns` every chip gets the same width and the rows fill the card,
+ * on any screen size, so the buttons never sit in a ragged row.
+ */
+export function ChipRow({ children, columns }: { children: ReactNode; columns?: number }) {
   const dir = useDir();
-  return <View style={[dir.row, styles.chipRow]}>{children}</View>;
+  if (!columns) return <View style={[dir.row, styles.chipRow]}>{children}</View>;
+  const width = `${100 / columns}%` as const;
+  return (
+    <View style={[dir.row, { flexWrap: "wrap", marginHorizontal: -spacing.xs }]}>
+      {Children.toArray(children).map((child, index) => (
+        <View key={index} style={{ width, padding: spacing.xs }}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
 }
 
 export function Checkbox({

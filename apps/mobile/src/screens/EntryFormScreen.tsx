@@ -45,6 +45,10 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
   const [saving, setSaving] = useState(false);
 
   const obligation = isObligationKind(kind);
+  // Name ideas that fit the chosen type, and for spending the chosen category.
+  const suggestions = t(kind === "expense" ? `suggest.expense.${category}` : `suggest.${kind}`)
+    .split("|")
+    .filter((item) => item.length > 0);
 
   async function submit() {
     const nextErrors: { name?: string; amount?: string; date?: string } = {};
@@ -82,19 +86,39 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
 
       <Card>
         <AppText variant="label">{t("form.kind")}</AppText>
-        <ChipRow>
+        <ChipRow columns={3}>
           {ENTRY_KINDS.map((k) => (
             <Chip key={k} label={t(`kind.${k}`)} selected={k === kind} onPress={() => setKind(k)} />
           ))}
         </ChipRow>
 
+        {kind === "expense" ? (
+          <>
+            <AppText variant="label">{t("form.category")}</AppText>
+            <ChipRow columns={3}>
+              {CATEGORIES.map((c) => (
+                <Chip key={c} label={t(`category.${c}`)} selected={c === category} onPress={() => setCategory(c)} />
+              ))}
+            </ChipRow>
+          </>
+        ) : null}
+
         <Field
           label={t("form.name")}
           value={name}
           onChangeText={setName}
-          placeholder={t("form.namePlaceholder")}
+          placeholder={t("form.example", { list: suggestions.slice(0, 3).join(", ") })}
           error={errors.name}
         />
+        <AppText variant="caption" color={colors.outline}>
+          {t("form.suggestions")}
+        </AppText>
+        <ChipRow>
+          {suggestions.map((s) => (
+            <Chip key={s} label={s} selected={name === s} onPress={() => setName(s)} />
+          ))}
+        </ChipRow>
+
         <Field
           label={t("form.amount")}
           value={amount}
@@ -113,21 +137,10 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
           error={errors.date}
         />
 
-        {kind === "expense" ? (
-          <>
-            <AppText variant="label">{t("form.category")}</AppText>
-            <ChipRow>
-              {CATEGORIES.map((c) => (
-                <Chip key={c} label={t(`category.${c}`)} selected={c === category} onPress={() => setCategory(c)} />
-              ))}
-            </ChipRow>
-          </>
-        ) : null}
-
         {kind === "bill" ? (
           <>
             <AppText variant="label">{t("form.repeat")}</AppText>
-            <ChipRow>
+            <ChipRow columns={2}>
               {REPEATS.map((r) => (
                 <Chip key={r} label={t(`repeat.${r}`)} selected={r === repeat} onPress={() => setRepeat(r)} />
               ))}

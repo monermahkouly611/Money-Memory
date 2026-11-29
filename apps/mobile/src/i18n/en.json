@@ -92,5 +92,18 @@
   "error.tooMany": "Too many attempts. Please wait a while and try again.",
   "auth.emailTypo": "This email address is not valid. Did you mean {suggestion}?",
   "auth.waking": "Waking up the server. This can take up to a minute…",
-  "common.back": "Back"
+  "common.back": "Back",
+  "suggest.bill": "Electricity|Water|Internet|Rent|Phone",
+  "suggest.income": "Salary|Bonus|Refund|Gift",
+  "suggest.i_owe": "Loan|Friend|Credit card",
+  "suggest.owed_to_me": "Dinner split|Loan to a friend|Rent share",
+  "suggest.expense.groceries": "Supermarket|Vegetables|Bakery",
+  "suggest.expense.transport": "Fuel|Bus pass|Taxi|Parking",
+  "suggest.expense.eating_out": "Restaurant|Coffee|Takeaway",
+  "suggest.expense.health": "Pharmacy|Doctor|Dentist",
+  "suggest.expense.housing": "Rent|Furniture|Repairs",
+  "suggest.expense.fun": "Cinema|Games|Trip",
+  "suggest.expense.other": "Gift|Fee",
+  "form.example": "For example: {list}",
+  "form.suggestions": "Quick picks"
 }
