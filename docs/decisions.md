@@ -65,6 +65,7 @@
 | D34 | 2026-11-18 | Sign-in by email + 6-digit one-time code; a transactional email provider sends codes only | Email + password; ready-made auth service | No stored passwords; small extra vendor | One-tap sign-in (1.1) | Active | Updated: sign-in and one-time-code rules, "Never store passwords" |
 | D35 | 2026-11-18 | Start with task 0: a throwaway reminder spike before product code | Build reminders directly in task 6 | Biggest technical risk (RFC section 8), cheapest early test | About 4 hours | Active | Updated: tasks.md order |
 | D36 | 2026-11-18 | Kickoff pack: CLAUDE.md, docs/ (tasks, prd, rfc, architecture, db-schema, setup, screens, decisions, cto-meeting, reference prototype), .cursor/rules, .nvmrc, .gitignore, .env.example | Start from the course template only | Everything Claude Code needs from the first session | - | Active | Updated: Docs section |
+| D37 | 2026-11-29 | Visual style for 1.0: mix the Stitch sets. Green (Hebrew-first) for sign-in, consent and forms; purple accent for Home. Only 1.0 screens are built; budgets, AI, scanning, goals and snooze from the Stitch pack stay out of scope. Mobile app uses no new packages in this pass (own RTL helpers, no navigation library, no date picker). | Green only; purple only | Owner choice; keeps scope per CLAUDE.md | Possible visual inconsistency between screens; revisit after first user feedback | Active | Updated: apps/mobile screens, docs/design |
 
 ## Open
 

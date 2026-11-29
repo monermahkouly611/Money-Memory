@@ -1,0 +1,209 @@
+import { useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
+import { useLocale } from "../i18n/LocaleProvider";
+import { colors, radius, spacing } from "../theme";
+import { AppText, Button, Card, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function formatCountdown(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+  const dir = useDir();
+  const inputRef = useRef<TextInput>(null);
+  return (
+    <Pressable onPress={() => inputRef.current?.focus()}>
+      <View style={[dir.row, styles.boxes]}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <View key={i} style={[styles.box, i === value.length ? styles.boxActive : null]}>
+            <AppText variant="title" style={styles.boxDigit}>
+              {value[i] ?? ""}
+            </AppText>
+          </View>
+        ))}
+      </View>
+      <TextInput
+        ref={inputRef}
+        value={value}
+        onChangeText={(text) => onChange(text.replace(/\D/g, "").slice(0, 6))}
+        keyboardType="number-pad"
+        maxLength={6}
+        autoComplete="one-time-code"
+        textContentType="oneTimeCode"
+        style={styles.hiddenInput}
+      />
+    </Pressable>
+  );
+}
+
+export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) => void }) {
+  const { t } = useLocale();
+  const dir = useDir();
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(CODE_VALID_SECONDS);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (step !== "code") return;
+    const timer = setInterval(() => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(timer);
+  }, [step]);
+
+  async function sendCode() {
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setEmailError(t("auth.invalidEmail"));
+      return;
+    }
+    setEmailError(null);
+    setBusy(true);
+    try {
+      await requestCode(email.trim());
+      setCode("");
+      setCodeError(null);
+      setSecondsLeft(CODE_VALID_SECONDS);
+      setStep("code");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCode(value: string) {
+    if (value.length !== 6 || secondsLeft === 0) return;
+    setBusy(true);
+    try {
+      const result = await verifyCode(email.trim(), value);
+      onSignedIn(result.isNewUser);
+    } catch {
+      setCodeError(t("auth.invalidCode"));
+      setCode("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <LanguageSwitcher />
+      <Card style={styles.centered}>
+        <View style={styles.logo}>
+          <AppText variant="title" color={colors.primary} style={styles.logoGlyph}>
+            {"₪"}
+          </AppText>
+        </View>
+        <AppText variant="title" style={styles.centerText}>
+          {t("auth.welcomeTitle")}
+        </AppText>
+        <AppText color={colors.textMuted} style={styles.centerText}>
+          {t("auth.welcomeSubtitle")}
+        </AppText>
+      </Card>
+
+      {step === "email" ? (
+        <Card>
+          <Field
+            label={t("auth.emailLabel")}
+            hint={t("auth.emailHint")}
+            error={emailError}
+            value={email}
+            onChangeText={setEmail}
+            placeholder={t("auth.emailPlaceholder")}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+          />
+          <Button label={t("auth.sendCode")} onPress={sendCode} disabled={busy} />
+        </Card>
+      ) : (
+        <Card>
+          <AppText variant="heading">{t("auth.codeTitle")}</AppText>
+          <AppText color={colors.textMuted}>{t("auth.codeSubtitle")}</AppText>
+          <AppText variant="caption" color={colors.outline}>
+            {email.trim()}
+          </AppText>
+          <CodeBoxes
+            value={code}
+            onChange={(next) => {
+              setCode(next);
+              setCodeError(null);
+              if (next.length === 6) void submitCode(next);
+            }}
+          />
+          {codeError ? (
+            <AppText variant="caption" color={colors.error}>
+              {codeError}
+            </AppText>
+          ) : null}
+          {secondsLeft === 0 ? (
+            <AppText variant="caption" color={colors.error}>
+              {t("auth.codeExpired")}
+            </AppText>
+          ) : null}
+          <Row style={styles.codeFooter}>
+            <AppText variant="label">{t("auth.codeExpires", { time: formatCountdown(secondsLeft) })}</AppText>
+            <Pressable onPress={sendCode} disabled={busy}>
+              <AppText variant="label" color={colors.primary}>
+                {t("auth.resend")}
+              </AppText>
+            </Pressable>
+          </Row>
+          <Button
+            label={t("auth.verify")}
+            onPress={() => void submitCode(code)}
+            disabled={busy || code.length !== 6 || secondsLeft === 0}
+          />
+          <Pressable onPress={() => setStep("email")}>
+            <AppText variant="label" color={colors.primary} style={styles.centerText}>
+              {t("auth.changeEmail")}
+            </AppText>
+          </Pressable>
+          {__DEV__ ? (
+            <AppText variant="caption" color={colors.outline} style={styles.centerText}>
+              {t("auth.devHint", { code: DEV_CODE })}
+            </AppText>
+          ) : null}
+        </Card>
+      )}
+
+      <AppText variant="caption" color={colors.outline} style={[styles.centerText, dir.textAlign]}>
+        {t("auth.privacyNote")}
+      </AppText>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  centered: { alignItems: "center" },
+  centerText: { textAlign: "center" },
+  logo: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "#A7F3D7",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  logoGlyph: { textAlign: "center" },
+  boxes: { gap: spacing.sm, justifyContent: "space-between" },
+  box: {
+    flex: 1,
+    height: 56,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceLow,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  boxActive: { borderWidth: 2, borderColor: colors.primary },
+  boxDigit: { textAlign: "center" },
+  hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  codeFooter: { justifyContent: "space-between" },
+});

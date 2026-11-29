@@ -3,15 +3,25 @@ import ar from "./ar.json";
 import en from "./en.json";
 import he from "./he.json";
 
+export const LOCALES: readonly Locale[] = ["he", "ar", "en"];
+export const DEFAULT_LOCALE: Locale = "he";
+
 const dictionaries: Record<Locale, Record<string, string>> = { he, ar, en };
 
-let current: Locale = "he";
-
-export function setLocale(locale: Locale): void {
-  current = locale;
+export function isRtlLocale(locale: Locale): boolean {
+  return locale === "he" || locale === "ar";
 }
 
-/** Task 8 replaces this with a full i18n setup. Missing keys show the key itself. */
-export function t(key: string): string {
-  return dictionaries[current][key] ?? key;
+/** Looks up a key and fills `{name}` placeholders. A missing key shows the key itself. */
+export function translate(
+  locale: Locale,
+  key: string,
+  params?: Record<string, string | number>,
+): string {
+  const template = dictionaries[locale][key] ?? key;
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = params[name];
+    return value === undefined ? match : String(value);
+  });
 }

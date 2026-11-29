@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { Alert, Pressable } from "react-native";
+import { useLocale } from "../i18n/LocaleProvider";
+import { parseISODate, todayISO } from "../lib/dates";
+import { agorotToInputText, parseAmountToAgorot } from "../lib/money";
+import {
+  CATEGORIES,
+  ENTRY_KINDS,
+  REPEATS,
+  isObligationKind,
+  type Category,
+  type EditTarget,
+  type EntryKind,
+  type Repeat,
+} from "../lib/types";
+import { useEntries } from "../state/EntriesProvider";
+import { colors } from "../theme";
+import { AppText, Button, Card, Chip, ChipRow, Field, Screen } from "../ui/primitives";
+
+export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; onClose: () => void }) {
+  const { t } = useLocale();
+  const { obligations, transactions, save, remove } = useEntries();
+
+  const existing = (() => {
+    if (!editing) return null;
+    if (editing.source === "obligation") {
+      const o = obligations.find((x) => x.id === editing.id);
+      return o
+        ? { kind: o.kind as EntryKind, name: o.name, amountAgorot: o.amountAgorot, date: o.dueDate, category: "other" as Category, repeat: o.repeat }
+        : null;
+    }
+    const tx = transactions.find((x) => x.id === editing.id);
+    return tx
+      ? { kind: tx.type as EntryKind, name: tx.name, amountAgorot: tx.amountAgorot, date: tx.date, category: tx.category, repeat: "none" as Repeat }
+      : null;
+  })();
+
+  const [kind, setKind] = useState<EntryKind>(existing?.kind ?? "bill");
+  const [name, setName] = useState(existing?.name ?? "");
+  const [amount, setAmount] = useState(existing ? agorotToInputText(existing.amountAgorot) : "");
+  const [date, setDate] = useState(existing?.date ?? todayISO());
+  const [category, setCategory] = useState<Category>(existing?.category ?? "groceries");
+  const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? "none");
+  const [errors, setErrors] = useState<{ name?: string; amount?: string; date?: string }>({});
+
+  const obligation = isObligationKind(kind);
+
+  function submit() {
+    const nextErrors: { name?: string; amount?: string; date?: string } = {};
+    const trimmed = name.trim();
+    const agorot = parseAmountToAgorot(amount);
+    if (trimmed.length === 0) nextErrors.name = t("form.errName");
+    if (agorot === null) nextErrors.amount = t("form.errAmount");
+    if (parseISODate(date) === null) nextErrors.date = t("form.errDate");
+    setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.amount || nextErrors.date || agorot === null) return;
+    save({ kind, name: trimmed, amountAgorot: agorot, date: date.trim(), category, repeat }, editing);
+    onClose();
+  }
+
+  function confirmDelete() {
+    if (!editing) return;
+    Alert.alert(t("form.deleteConfirm"), undefined, [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.delete"),
+        style: "destructive",
+        onPress: () => {
+          remove(editing);
+          onClose();
+        },
+      },
+    ]);
+  }
+
+  return (
+    <Screen>
+      <Pressable onPress={onClose} accessibilityRole="button">
+        <AppText color={colors.primary} variant="label">
+          {t("common.cancel")}
+        </AppText>
+      </Pressable>
+      <AppText variant="display">{editing ? t("form.titleEdit") : t("form.titleAdd")}</AppText>
+
+      <Card>
+        <AppText variant="label">{t("form.kind")}</AppText>
+        <ChipRow>
+          {ENTRY_KINDS.map((k) => (
+            <Chip key={k} label={t(`kind.${k}`)} selected={k === kind} onPress={() => setKind(k)} />
+          ))}
+        </ChipRow>
+
+        <Field
+          label={t("form.name")}
+          value={name}
+          onChangeText={setName}
+          placeholder={t("form.namePlaceholder")}
+          error={errors.name}
+        />
+        <Field
+          label={t("form.amount")}
+          value={amount}
+          onChangeText={setAmount}
+          placeholder="0.00"
+          keyboardType="decimal-pad"
+          error={errors.amount}
+        />
+        <Field
+          label={obligation ? t("form.dueDate") : t("form.date")}
+          value={date}
+          onChangeText={setDate}
+          placeholder={t("form.datePlaceholder")}
+          keyboardType="numbers-and-punctuation"
+          autoCapitalize="none"
+          error={errors.date}
+        />
+
+        {kind === "expense" ? (
+          <>
+            <AppText variant="label">{t("form.category")}</AppText>
+            <ChipRow>
+              {CATEGORIES.map((c) => (
+                <Chip key={c} label={t(`category.${c}`)} selected={c === category} onPress={() => setCategory(c)} />
+              ))}
+            </ChipRow>
+          </>
+        ) : null}
+
+        {kind === "bill" ? (
+          <>
+            <AppText variant="label">{t("form.repeat")}</AppText>
+            <ChipRow>
+              {REPEATS.map((r) => (
+                <Chip key={r} label={t(`repeat.${r}`)} selected={r === repeat} onPress={() => setRepeat(r)} />
+              ))}
+            </ChipRow>
+          </>
+        ) : null}
+
+        {obligation ? (
+          <>
+            <AppText variant="label">{t("form.reminders")}</AppText>
+            <AppText color={colors.textMuted}>{t("form.remindersText")}</AppText>
+          </>
+        ) : null}
+      </Card>
+
+      <Button label={t("form.save")} onPress={submit} />
+      {editing ? <Button variant="danger" label={t("common.delete")} onPress={confirmDelete} /> : null}
+    </Screen>
+  );
+}
