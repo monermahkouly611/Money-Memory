@@ -138,6 +138,11 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
             autoComplete="email"
           />
           <Button label={t("auth.sendCode")} onPress={sendCode} disabled={busy} />
+          {busy ? (
+            <AppText variant="caption" color={colors.textMuted} style={styles.centerText}>
+              {t("auth.waking")}
+            </AppText>
+          ) : null}
         </Card>
       ) : (
         <Card>

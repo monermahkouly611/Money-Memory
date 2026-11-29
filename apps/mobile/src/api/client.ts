@@ -23,15 +23,20 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
   let response: Response;
+  // Render's free tier sleeps and a cold start can take a couple of minutes, so wait up to 150 seconds.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 150_000);
   try {
-    // Render's free tier sleeps; the first call can take about a minute.
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
   } catch {
     throw new ApiError(0, "network");
+  } finally {
+    clearTimeout(timer);
   }
   if (response.status === 204) return undefined as T;
   let data: unknown = null;
