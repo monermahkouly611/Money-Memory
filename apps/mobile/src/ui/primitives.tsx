@@ -79,21 +79,36 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-/** Back to the previous page. The arrow points the way the language reads: right in Hebrew and Arabic. */
+/** Round back arrow at the top, like a browser's. It points the way the language reads: right in Hebrew and Arabic. */
 export function BackButton({ onPress }: { onPress: () => void }) {
   const { t, rtl } = useLocale();
   const dir = useDir();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t("common.back")}
-      hitSlop={12}
-      style={[dir.row, { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm }]}
-    >
-      <Text style={{ color: colors.primary, fontSize: 22, fontWeight: "700" }}>{rtl ? "→" : "←"}</Text>
-      <Text style={{ color: colors.primary, fontSize: 16, fontWeight: "600" }}>{t("common.back")}</Text>
-    </Pressable>
+    <View style={[dir.row, { justifyContent: "flex-start" }]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.back")}
+        hitSlop={12}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          backgroundColor: colors.surface,
+          alignItems: "center",
+          justifyContent: "center",
+          shadowColor: "#000",
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+          elevation: 3,
+        }}
+      >
+        <Text style={{ color: colors.primary, fontSize: 30, lineHeight: 34, fontWeight: "600" }}>
+          {rtl ? "\u203A" : "\u2039"}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
