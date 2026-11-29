@@ -1,21 +1,39 @@
-// TEMPORARY STUB (Task 3 replaces this with real calls to the API).
-// No email is sent and nothing is stored on a server. Only the dev code below is accepted.
+import type { Locale, VerifyCodeResponse } from "@money-memory/shared";
+import { apiRequest, setSessionToken } from "./client";
+
+/** Shown as a hint on the sign-in screen while the development server accepts a fixed code. */
 export const DEV_CODE = "123456";
 export const CODE_VALID_SECONDS = 10 * 60;
 
-let knownUser = false;
+let pendingSignupToken: string | null = null;
 
-export async function requestCode(_email: string): Promise<void> {
-  // Real version: POST /auth/request-code
+export async function requestCode(email: string): Promise<void> {
+  await apiRequest<void>("POST", "/auth/request-code", { email });
 }
 
-export async function verifyCode(_email: string, code: string): Promise<{ isNewUser: boolean }> {
-  if (code !== DEV_CODE) throw new Error("invalid_code");
-  const isNewUser = !knownUser;
-  knownUser = true;
-  return { isNewUser };
+export async function verifyCode(email: string, code: string): Promise<{ isNewUser: boolean }> {
+  const result = await apiRequest<VerifyCodeResponse>("POST", "/auth/verify", { email, code });
+  if (result.status === "signed_in") {
+    setSessionToken(result.token);
+    return { isNewUser: false };
+  }
+  pendingSignupToken = result.signupToken;
+  return { isNewUser: true };
 }
 
-export async function recordConsent(): Promise<void> {
-  // Real version: POST /auth/consent with the terms and privacy versions
+/** Finishes signup after both consent boxes were ticked. Starts the session. */
+export async function recordConsent(locale: Locale): Promise<void> {
+  if (!pendingSignupToken) throw new Error("no_signup_in_progress");
+  const result = await apiRequest<{ token: string }>("POST", "/auth/signup", {
+    signupToken: pendingSignupToken,
+    ageConfirmed: true,
+    acceptedTerms: true,
+    locale,
+  });
+  pendingSignupToken = null;
+  setSessionToken(result.token);
+}
+
+export function signOut(): void {
+  setSessionToken(null);
 }

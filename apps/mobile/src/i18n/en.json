@@ -86,5 +86,8 @@
   "category.other": "Other",
   "lang.he": "עברית",
   "lang.ar": "العربية",
-  "lang.en": "English"
+  "lang.en": "English",
+  "error.network": "Could not reach the server. Check your connection and try again. The first try can take a minute.",
+  "error.generic": "Something went wrong. Please try again.",
+  "error.tooMany": "Too many attempts. Please wait a while and try again."
 }

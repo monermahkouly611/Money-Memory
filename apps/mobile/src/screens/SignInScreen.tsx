@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { ApiError } from "../api/client";
+import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { colors, radius, spacing } from "../theme";
@@ -80,6 +82,8 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
       setCodeError(null);
       setSecondsLeft(CODE_VALID_SECONDS);
       setStep("code");
+    } catch (error) {
+      setEmailError(t(errorKey(error)));
     } finally {
       setBusy(false);
     }
@@ -91,8 +95,8 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
     try {
       const result = await verifyCode(email.trim(), value);
       onSignedIn(result.isNewUser);
-    } catch {
-      setCodeError(t("auth.invalidCode"));
+    } catch (error) {
+      setCodeError(t(error instanceof ApiError && error.status === 400 ? "auth.invalidCode" : errorKey(error)));
       setCode("");
     } finally {
       setBusy(false);

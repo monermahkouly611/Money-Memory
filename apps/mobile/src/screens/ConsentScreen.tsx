@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { recordConsent } from "../api/auth";
+import { errorKey } from "../api/errors";
 import { useLocale } from "../i18n/LocaleProvider";
 import { colors } from "../theme";
 import { AppText, Button, Card, Checkbox, Screen, useDir } from "../ui/primitives";
 
 /** Both boxes start unticked (CLAUDE.md "Never pre-tick any consent checkbox"). */
 export function ConsentScreen({ onAccepted }: { onAccepted: () => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const dir = useDir();
   const [adult, setAdult] = useState(false);
   const [terms, setTerms] = useState(false);
@@ -21,8 +22,10 @@ export function ConsentScreen({ onAccepted }: { onAccepted: () => void }) {
     if (!adult || !terms) return;
     setBusy(true);
     try {
-      await recordConsent();
+      await recordConsent(locale);
       onAccepted();
+    } catch (error) {
+      Alert.alert(t("app.name"), t(errorKey(error)), [{ text: t("common.ok") }]);
     } finally {
       setBusy(false);
     }

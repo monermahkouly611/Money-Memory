@@ -42,10 +42,11 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
   const [category, setCategory] = useState<Category>(existing?.category ?? "groceries");
   const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? "none");
   const [errors, setErrors] = useState<{ name?: string; amount?: string; date?: string }>({});
+  const [saving, setSaving] = useState(false);
 
   const obligation = isObligationKind(kind);
 
-  function submit() {
+  async function submit() {
     const nextErrors: { name?: string; amount?: string; date?: string } = {};
     const trimmed = name.trim();
     const agorot = parseAmountToAgorot(amount);
@@ -54,8 +55,10 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
     if (parseISODate(date) === null) nextErrors.date = t("form.errDate");
     setErrors(nextErrors);
     if (nextErrors.name || nextErrors.amount || nextErrors.date || agorot === null) return;
-    save({ kind, name: trimmed, amountAgorot: agorot, date: date.trim(), category, repeat }, editing);
-    onClose();
+    setSaving(true);
+    const ok = await save({ kind, name: trimmed, amountAgorot: agorot, date: date.trim(), category, repeat }, editing);
+    setSaving(false);
+    if (ok) onClose();
   }
 
   function confirmDelete() {
@@ -65,9 +68,8 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
       {
         text: t("common.delete"),
         style: "destructive",
-        onPress: () => {
-          remove(editing);
-          onClose();
+        onPress: async () => {
+          if (await remove(editing)) onClose();
         },
       },
     ]);
@@ -145,7 +147,7 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
         ) : null}
       </Card>
 
-      <Button label={t("form.save")} onPress={submit} />
+      <Button label={t("form.save")} onPress={submit} disabled={saving} />
       {editing ? <Button variant="danger" label={t("common.delete")} onPress={confirmDelete} /> : null}
     </Screen>
   );
