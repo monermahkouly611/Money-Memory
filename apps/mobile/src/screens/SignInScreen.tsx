@@ -16,7 +16,6 @@ function formatCountdown(seconds: number): string {
 }
 
 function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string) => void }) {
-  const dir = useDir();
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -26,7 +25,8 @@ function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string
 
   return (
     <View>
-      <View style={[dir.row, styles.boxes]} pointerEvents="none">
+      {/* Digits always read left to right, also in Hebrew and Arabic, so this row is never mirrored. */}
+      <View style={styles.boxes} pointerEvents="none">
         {Array.from({ length: 6 }, (_, i) => (
           <View key={i} style={[styles.box, i === value.length ? styles.boxActive : null]}>
             <AppText variant="title" style={styles.boxDigit}>
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   logoGlyph: { textAlign: "center" },
-  boxes: { gap: spacing.sm, justifyContent: "space-between" },
+  boxes: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   box: {
     flex: 1,
     height: 56,
