@@ -1,7 +1,7 @@
 # Money Memory
 
 Personal finance app for individuals in Israel (18+). Users track spending, income, bills, debts, money owed and subscriptions, and get reminders before payments are due.
-**We are building version 1.0 (MVP) only.** Its scope is the task list in `docs/tasks.md`. Anything else (budgets, savings goal, action cards, subscriptions screen, snooze, scanning, AI, paid plan, website) is out of scope: do not build it, even partly, unless I ask.
+**Scope (D38, 29 Nov 2026):** version 1.0 is built first, then the extra Stitch screens the owner asked for (Debts, Subscriptions, Budget and savings, Settings). The 1.0 task list in `docs/tasks.md` stays the source for order and acceptance. Still out of scope unless asked again: AI assistant, receipt and SMS scanning, paid plan, website, snooze, bank connections.
 
 ## Docs
 - `docs/tasks.md`: version 1.0 tasks, order and acceptance criteria. Start here.

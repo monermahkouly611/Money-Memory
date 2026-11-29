@@ -1,7 +1,11 @@
 import { createApp } from "./app.js";
+import { loadConfig } from "./config.js";
+import { createDb } from "./db.js";
+import { createEmailSender } from "./email.js";
 
-const port = Number(process.env.PORT ?? 4000);
+const config = loadConfig();
+const app = createApp({ db: createDb(), config, sendLoginCode: createEmailSender(config) });
 
-createApp().listen(port, "0.0.0.0", () => {
-  console.log(`api listening on port ${port}`);
+app.listen(config.port, "0.0.0.0", () => {
+  console.log(`api listening on port ${config.port} (${config.appEnv})`);
 });

@@ -1,0 +1,224 @@
+import {
+  nextDueDate,
+  obligationInputSchema,
+  parseISODate,
+  toISODate,
+  transactionInputSchema,
+  type ObligationDto,
+  type TransactionDto,
+} from "@money-memory/shared";
+import type { Obligation, Transaction } from "@prisma/client";
+import { Router } from "express";
+import { z } from "zod";
+import type { Db } from "../db.js";
+import { requireAuth, userIdOf } from "../auth/sessions.js";
+
+const idParamsSchema = z.object({ id: z.string().uuid() });
+
+function isoOfDbDate(date: Date): string {
+  return toISODate({ y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() });
+}
+
+function dbDateOf(iso: string): Date {
+  const p = parseISODate(iso);
+  if (!p) throw new Error("Invalid date");
+  return new Date(Date.UTC(p.y, p.m - 1, p.d));
+}
+
+function obligationDto(row: Obligation): ObligationDto {
+  return {
+    id: row.id,
+    kind: row.kind,
+    name: row.name,
+    amountAgorot: row.amountAgorot,
+    dueDate: isoOfDbDate(row.dueDate),
+    repeat: row.repeat,
+    paidAt: row.paidAt ? row.paidAt.toISOString() : null,
+    previousId: row.previousId,
+  };
+}
+
+function transactionDto(row: Transaction): TransactionDto {
+  return {
+    id: row.id,
+    type: row.type,
+    name: row.name,
+    amountAgorot: row.amountAgorot,
+    date: isoOfDbDate(row.date),
+    category: row.category,
+  };
+}
+
+export function entriesRouter(db: Db): Router {
+  const router = Router();
+  router.use(requireAuth(db));
+
+  // ---- obligations (bills, money I owe, money owed to me) ----
+
+  router.get("/obligations", async (_req, res) => {
+    const rows = await db.obligation.findMany({
+      where: { userId: userIdOf(res) },
+      orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
+    });
+    res.json(rows.map(obligationDto));
+  });
+
+  router.post("/obligations", async (req, res) => {
+    const body = obligationInputSchema.safeParse(req.body);
+    if (!body.success) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+    const row = await db.obligation.create({
+      data: { ...body.data, dueDate: dbDateOf(body.data.dueDate), userId: userIdOf(res) },
+    });
+    res.status(201).json(obligationDto(row));
+  });
+
+  router.put("/obligations/:id", async (req, res) => {
+    const params = idParamsSchema.safeParse(req.params);
+    const body = obligationInputSchema.safeParse(req.body);
+    if (!params.success || !body.success) {
+      res.status(params.success ? 400 : 404).json({ error: params.success ? "invalid_request" : "not_found" });
+      return;
+    }
+    const result = await db.obligation.updateMany({
+      where: { id: params.data.id, userId: userIdOf(res) },
+      data: { ...body.data, dueDate: dbDateOf(body.data.dueDate) },
+    });
+    if (result.count === 0) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    const row = await db.obligation.findFirst({ where: { id: params.data.id, userId: userIdOf(res) } });
+    if (!row) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    res.json(obligationDto(row));
+  });
+
+  router.delete("/obligations/:id", async (req, res) => {
+    const params = idParamsSchema.safeParse(req.params);
+    if (!params.success) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    const result = await db.obligation.deleteMany({ where: { id: params.data.id, userId: userIdOf(res) } });
+    if (result.count === 0) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    res.status(204).end();
+  });
+
+  /**
+   * Mark paid (or received). A repeating bill creates the next one; the day of month comes from the
+   * first bill of the series so the 29th-31st return after short months.
+   */
+  router.post("/obligations/:id/done", async (req, res) => {
+    const params = idParamsSchema.safeParse(req.params);
+    if (!params.success) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    const userId = userIdOf(res);
+    const outcome = await db.$transaction(async (tx) => {
+      const claimed = await tx.obligation.updateMany({
+        where: { id: params.data.id, userId, paidAt: null },
+        data: { paidAt: new Date() },
+      });
+      const row = await tx.obligation.findFirst({ where: { id: params.data.id, userId } });
+      if (!row) return null;
+      if (claimed.count === 0) return { row, next: null };
+      if (row.repeat === "none") return { row, next: null };
+      // Walk back to the first bill in the series to get the anchor day.
+      let anchor = row;
+      for (let i = 0; i < 1000 && anchor.previousId; i += 1) {
+        const prev = await tx.obligation.findFirst({ where: { id: anchor.previousId, userId } });
+        if (!prev) break;
+        anchor = prev;
+      }
+      const anchorDay = parseISODate(isoOfDbDate(anchor.dueDate))?.d ?? row.dueDate.getUTCDate();
+      const next = await tx.obligation.create({
+        data: {
+          userId,
+          kind: row.kind,
+          name: row.name,
+          amountAgorot: row.amountAgorot,
+          repeat: row.repeat,
+          previousId: row.id,
+          dueDate: dbDateOf(nextDueDate(anchorDay, isoOfDbDate(row.dueDate), row.repeat)),
+        },
+      });
+      return { row, next };
+    });
+    if (!outcome) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    const paid = await db.obligation.findFirst({ where: { id: params.data.id, userId } });
+    res.json({
+      done: obligationDto(paid ?? outcome.row),
+      next: outcome.next ? obligationDto(outcome.next) : null,
+    });
+  });
+
+  // ---- transactions (income and spending) ----
+
+  router.get("/transactions", async (_req, res) => {
+    const rows = await db.transaction.findMany({
+      where: { userId: userIdOf(res) },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    });
+    res.json(rows.map(transactionDto));
+  });
+
+  router.post("/transactions", async (req, res) => {
+    const body = transactionInputSchema.safeParse(req.body);
+    if (!body.success) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+    const row = await db.transaction.create({
+      data: { ...body.data, date: dbDateOf(body.data.date), userId: userIdOf(res) },
+    });
+    res.status(201).json(transactionDto(row));
+  });
+
+  router.put("/transactions/:id", async (req, res) => {
+    const params = idParamsSchema.safeParse(req.params);
+    const body = transactionInputSchema.safeParse(req.body);
+    if (!params.success || !body.success) {
+      res.status(params.success ? 400 : 404).json({ error: params.success ? "invalid_request" : "not_found" });
+      return;
+    }
+    const userId = userIdOf(res);
+    const result = await db.transaction.updateMany({
+      where: { id: params.data.id, userId },
+      data: { ...body.data, date: dbDateOf(body.data.date) },
+    });
+    const row = result.count ? await db.transaction.findFirst({ where: { id: params.data.id, userId } }) : null;
+    if (!row) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    res.json(transactionDto(row));
+  });
+
+  router.delete("/transactions/:id", async (req, res) => {
+    const params = idParamsSchema.safeParse(req.params);
+    if (!params.success) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    const result = await db.transaction.deleteMany({ where: { id: params.data.id, userId: userIdOf(res) } });
+    if (result.count === 0) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    res.status(204).end();
+  });
+
+  return router;
+}

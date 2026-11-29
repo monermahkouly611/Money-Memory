@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { parseISODate } from "./dates.js";
+
+export * from "./dates.js";
 
 export const localeSchema = z.enum(["he", "ar", "en"]);
 export type Locale = z.infer<typeof localeSchema>;
@@ -23,3 +26,64 @@ export const amountAgorotSchema = z.number().int().positive();
 export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const healthResponseSchema = z.literal("ok");
+
+const realIsoDate = isoDateSchema.refine((value) => parseISODate(value) !== null, "invalid_date");
+
+const MAX_AGOROT = 2_000_000_000;
+const nameSchema = z.string().trim().min(1).max(120);
+
+export const emailSchema = z.string().trim().toLowerCase().email().max(254);
+export const codeSchema = z.string().regex(/^\d{6}$/);
+
+export const requestCodeBodySchema = z.object({ email: emailSchema });
+export const verifyCodeBodySchema = z.object({ email: emailSchema, code: codeSchema });
+export const signupBodySchema = z.object({
+  signupToken: z.string().min(10).max(2000),
+  ageConfirmed: z.literal(true),
+  acceptedTerms: z.literal(true),
+  locale: localeSchema.default("he"),
+});
+export const updateMeBodySchema = z.object({ locale: localeSchema });
+
+export const obligationInputSchema = z.object({
+  kind: obligationKindSchema,
+  name: nameSchema,
+  amountAgorot: amountAgorotSchema.max(MAX_AGOROT),
+  dueDate: realIsoDate,
+  repeat: repeatSchema.default("none"),
+});
+export type ObligationInput = z.infer<typeof obligationInputSchema>;
+
+export const transactionInputSchema = z.object({
+  type: transactionTypeSchema,
+  name: nameSchema,
+  amountAgorot: amountAgorotSchema.max(MAX_AGOROT),
+  date: realIsoDate,
+  category: categorySchema.default("other"),
+});
+export type TransactionInput = z.infer<typeof transactionInputSchema>;
+
+/** Shapes the API returns (dates are YYYY-MM-DD, timestamps are ISO strings). */
+export interface ObligationDto {
+  id: string;
+  kind: z.infer<typeof obligationKindSchema>;
+  name: string;
+  amountAgorot: number;
+  dueDate: string;
+  repeat: z.infer<typeof repeatSchema>;
+  paidAt: string | null;
+  previousId: string | null;
+}
+
+export interface TransactionDto {
+  id: string;
+  type: z.infer<typeof transactionTypeSchema>;
+  name: string;
+  amountAgorot: number;
+  date: string;
+  category: z.infer<typeof categorySchema>;
+}
+
+export type VerifyCodeResponse =
+  | { status: "signed_in"; token: string }
+  | { status: "consent_required"; signupToken: string };

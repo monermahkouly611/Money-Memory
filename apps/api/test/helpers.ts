@@ -1,0 +1,41 @@
+import request from "supertest";
+import { createApp } from "../src/app.js";
+import type { Config } from "../src/config.js";
+import { createFakeDb } from "./fakeDb.js";
+
+export const testConfig: Config = {
+  port: 0,
+  databaseUrl: "x",
+  sessionSecret: "test-secret-test-secret",
+  appEnv: "development",
+  devCodeEnabled: false,
+  emailApiKey: "",
+  emailFrom: "",
+  termsVersion: "t1",
+  privacyVersion: "p1",
+};
+
+export function setup(overrides: Partial<Config> = {}) {
+  const sent: { to: string; code: string }[] = [];
+  const fake = createFakeDb();
+  const app = createApp({
+    db: fake.db,
+    config: { ...testConfig, ...overrides },
+    sendLoginCode: async (to, code) => {
+      sent.push({ to, code });
+    },
+  });
+  return { app, sent, ...fake };
+}
+
+/** Full sign-up flow; returns the session token. */
+export async function signUp(ctx: ReturnType<typeof setup>, email: string): Promise<string> {
+  await request(ctx.app).post("/auth/request-code").send({ email }).expect(204);
+  const code = ctx.sent[ctx.sent.length - 1]?.code ?? "";
+  const verified = await request(ctx.app).post("/auth/verify").send({ email, code }).expect(200);
+  const signup = await request(ctx.app)
+    .post("/auth/signup")
+    .send({ signupToken: verified.body.signupToken, ageConfirmed: true, acceptedTerms: true, locale: "he" })
+    .expect(201);
+  return signup.body.token as string;
+}

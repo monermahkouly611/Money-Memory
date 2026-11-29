@@ -1,0 +1,103 @@
+import { randomUUID } from "node:crypto";
+import type { Db } from "../src/db.js";
+
+type Row = Record<string, unknown>;
+type Where = Record<string, unknown>;
+
+function isOp(v: unknown): v is { gt?: Date; gte?: Date } {
+  return typeof v === "object" && v !== null && !(v instanceof Date);
+}
+
+function matches(row: Row, where: Where = {}): boolean {
+  return Object.entries(where).every(([key, cond]) => {
+    const value = row[key];
+    if (isOp(cond)) {
+      const v = value as Date;
+      if (cond.gt && !(v > cond.gt)) return false;
+      if (cond.gte && !(v >= cond.gte)) return false;
+      return true;
+    }
+    if (cond instanceof Date) return value instanceof Date && value.getTime() === cond.getTime();
+    return value === cond;
+  });
+}
+
+function applyData(row: Row, data: Row): void {
+  for (const [key, value] of Object.entries(data)) {
+    if (isOp(value) && "increment" in value) {
+      row[key] = (row[key] as number) + (value as { increment: number }).increment;
+    } else {
+      row[key] = value;
+    }
+  }
+}
+
+class Table {
+  rows: Row[] = [];
+  constructor(private defaults: () => Row = () => ({})) {}
+
+  create = async ({ data }: { data: Row }): Promise<Row> => {
+    const { consents, ...rest } = data as Row & { consents?: unknown };
+    void consents;
+    const row = { id: randomUUID(), createdAt: new Date(), ...this.defaults(), ...rest };
+    this.rows.push(row);
+    return { ...row };
+  };
+  findFirst = async ({ where, orderBy }: { where?: Where; orderBy?: Row | Row[] } = {}): Promise<Row | null> => {
+    const found = this.rows.filter((r) => matches(r, where));
+    if (orderBy && !Array.isArray(orderBy) && "createdAt" in orderBy) found.reverse();
+    return found[0] ? { ...found[0] } : null;
+  };
+  findUnique = async ({ where }: { where: Where }): Promise<Row | null> => this.findFirst({ where });
+  findMany = async ({ where }: { where?: Where } = {}): Promise<Row[]> =>
+    this.rows.filter((r) => matches(r, where)).map((r) => ({ ...r }));
+  count = async ({ where }: { where?: Where } = {}): Promise<number> =>
+    this.rows.filter((r) => matches(r, where)).length;
+  update = async ({ where, data }: { where: Where; data: Row }): Promise<Row> => {
+    const row = this.rows.find((r) => matches(r, where));
+    if (!row) throw new Error("not found");
+    applyData(row, data);
+    return { ...row };
+  };
+  updateMany = async ({ where, data }: { where?: Where; data: Row }): Promise<{ count: number }> => {
+    const hits = this.rows.filter((r) => matches(r, where));
+    hits.forEach((r) => applyData(r, data));
+    return { count: hits.length };
+  };
+  deleteMany = async ({ where }: { where?: Where } = {}): Promise<{ count: number }> => {
+    const before = this.rows.length;
+    this.rows = this.rows.filter((r) => !matches(r, where));
+    return { count: before - this.rows.length };
+  };
+  delete = async ({ where }: { where: Where }): Promise<Row> => {
+    const row = this.rows.find((r) => matches(r, where));
+    if (!row) throw new Error("not found");
+    this.rows = this.rows.filter((r) => r !== row);
+    return row;
+  };
+}
+
+/** Small in-memory stand-in for the Prisma client, enough for the API tests. */
+export function createFakeDb(): { db: Db; tables: Record<string, Table> } {
+  const tables = {
+    user: new Table(),
+    loginCode: new Table(() => ({ attempts: 0, usedAt: null })),
+    session: new Table(),
+    obligation: new Table(() => ({ paidAt: null, previousId: null, repeat: "none" })),
+    transaction: new Table(),
+  };
+  const fake = {
+    ...tables,
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn(fake),
+  };
+  // Deleting a user removes everything that belongs to them, like the real cascade.
+  const deleteUser = tables.user.delete;
+  tables.user.delete = async (args) => {
+    const row = await deleteUser(args);
+    for (const t of [tables.session, tables.obligation, tables.transaction]) {
+      await t.deleteMany({ where: { userId: row.id } });
+    }
+    return row;
+  };
+  return { db: fake as unknown as Db, tables };
+}

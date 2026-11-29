@@ -31,6 +31,11 @@ services:
         sync: false       # set in the Render dashboard
       - key: EMAIL_FROM
         sync: false
+      - key: APP_ENV
+        value: development
+      # Development only: every sign-in code is 123456 and no email is sent. Remove when an email provider is set.
+      - key: ALLOW_DEV_CODE
+        value: "true"
       - key: TERMS_VERSION
         value: 2026-11-v1
       - key: PRIVACY_VERSION
