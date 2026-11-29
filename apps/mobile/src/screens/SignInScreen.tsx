@@ -16,9 +16,15 @@ function formatCountdown(seconds: number): string {
 function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string) => void }) {
   const dir = useDir();
   const inputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => inputRef.current?.focus(), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <Pressable onPress={() => inputRef.current?.focus()}>
-      <View style={[dir.row, styles.boxes]}>
+    <View>
+      <View style={[dir.row, styles.boxes]} pointerEvents="none">
         {Array.from({ length: 6 }, (_, i) => (
           <View key={i} style={[styles.box, i === value.length ? styles.boxActive : null]}>
             <AppText variant="title" style={styles.boxDigit}>
@@ -27,6 +33,7 @@ function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string
           </View>
         ))}
       </View>
+      {/* The real input sits on top of the boxes (almost invisible) so one tap always opens the keyboard. */}
       <TextInput
         ref={inputRef}
         value={value}
@@ -35,9 +42,11 @@ function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string
         maxLength={6}
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
-        style={styles.hiddenInput}
+        caretHidden
+        selectionColor="transparent"
+        style={styles.overlayInput}
       />
-    </Pressable>
+    </View>
   );
 }
 
@@ -204,6 +213,6 @@ const styles = StyleSheet.create({
   },
   boxActive: { borderWidth: 2, borderColor: colors.primary },
   boxDigit: { textAlign: "center" },
-  hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  overlayInput: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.02, color: "transparent" },
   codeFooter: { justifyContent: "space-between" },
 });
