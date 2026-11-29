@@ -17,7 +17,7 @@
   "auth.resend": "שלח שוב",
   "auth.verify": "כניסה",
   "auth.changeEmail": "החלפת כתובת אימייל",
-  "auth.invalidEmail": "נא להזין כתובת אימייל תקינה",
+  "auth.invalidEmail": "כתובת האימייל אינה תקינה",
   "auth.invalidCode": "הקוד שגוי. נסה שוב.",
   "auth.devHint": "מצב פיתוח: הקוד הוא {code}",
   "auth.privacyNote": "המידע שלך מוצפן ומאובטח",
@@ -90,5 +90,5 @@
   "error.network": "לא הצלחנו להתחבר לשרת. בדקו את החיבור ונסו שוב. הניסיון הראשון יכול לקחת דקה.",
   "error.generic": "משהו השתבש. נסו שוב.",
   "error.tooMany": "יותר מדי ניסיונות. המתינו קצת ונסו שוב.",
-  "auth.emailTypo": "האם התכוונת ל-{suggestion}? נא לבדוק את הכתובת."
+  "auth.emailTypo": "כתובת האימייל אינה תקינה. האם התכוונת ל-{suggestion}?"
 }

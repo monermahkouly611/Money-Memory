@@ -17,7 +17,7 @@
   "auth.resend": "Send again",
   "auth.verify": "Sign in",
   "auth.changeEmail": "Change email address",
-  "auth.invalidEmail": "Please enter a valid email address",
+  "auth.invalidEmail": "This email address is not valid",
   "auth.invalidCode": "Wrong code. Try again.",
   "auth.devHint": "Dev mode: the code is {code}",
   "auth.privacyNote": "Your data is encrypted and protected",
@@ -90,5 +90,5 @@
   "error.network": "Could not reach the server. Check your connection and try again. The first try can take a minute.",
   "error.generic": "Something went wrong. Please try again.",
   "error.tooMany": "Too many attempts. Please wait a while and try again.",
-  "auth.emailTypo": "Did you mean {suggestion}? Please check the address."
+  "auth.emailTypo": "This email address is not valid. Did you mean {suggestion}?"
 }
