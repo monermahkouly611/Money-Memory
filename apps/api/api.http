@@ -1,0 +1,88 @@
+### Money Memory API: manual route checks (VS Code "REST Client" extension).
+### Run the requests top to bottom. Use the dev server; the dev sign-in code is 123456.
+### Never paste a real token into this file: set @token below only on your own machine and do not commit it.
+
+@host = https://money-memory-api-dev-8pfo.onrender.com
+@token = PASTE_TOKEN_HERE
+@email = test.user@example.com
+
+### 1. Health: expect 200 "ok"
+GET {{host}}/health
+
+### 2. Ask for a sign-in code: expect 204
+POST {{host}}/auth/request-code
+Content-Type: application/json
+
+{ "email": "{{email}}" }
+
+### 3. Wrong code: expect 400 invalid_code
+POST {{host}}/auth/verify
+Content-Type: application/json
+
+{ "email": "{{email}}", "code": "000000" }
+
+### 4. Right code: expect 200 with a token (signed_in) or a signupToken (consent_required, new user)
+POST {{host}}/auth/verify
+Content-Type: application/json
+
+{ "email": "{{email}}", "code": "123456" }
+
+### 5. Finish signup (new user only): expect 201 and a token. Without both true: 400
+POST {{host}}/auth/signup
+Content-Type: application/json
+
+{ "signupToken": "PASTE_SIGNUP_TOKEN", "ageConfirmed": true, "acceptedTerms": true, "locale": "he" }
+
+### 6. No token: expect 401
+GET {{host}}/obligations
+
+### 7. Create a bill: expect 201
+POST {{host}}/obligations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "bill", "name": "Electricity", "amountAgorot": 45000, "dueDate": "2026-12-31", "repeat": "monthly" }
+
+### 8. List bills: expect 200 and an array
+GET {{host}}/obligations
+Authorization: Bearer {{token}}
+
+### 9. Failure: amount 0 (and a float like 10.5 behaves the same): expect 400
+POST {{host}}/obligations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "bill", "name": "Bad", "amountAgorot": 0, "dueDate": "2026-12-31" }
+
+### 10. Failure: a date that does not exist: expect 400
+POST {{host}}/obligations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "bill", "name": "Bad date", "amountAgorot": 1000, "dueDate": "2026-02-30" }
+
+### 11. Failure: a bill that does not exist (or belongs to someone else): expect 404
+PUT {{host}}/obligations/00000000-0000-4000-8000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "bill", "name": "Ghost", "amountAgorot": 1000, "dueDate": "2026-12-31" }
+
+### 12. Mark paid (use a real id from step 8): expect 200; a monthly bill returns the next one in "next"
+POST {{host}}/obligations/PASTE_ID/done
+Authorization: Bearer {{token}}
+
+### 13. Delete it: expect 204
+DELETE {{host}}/obligations/PASTE_ID
+Authorization: Bearer {{token}}
+
+### 14. Add spending: expect 201
+POST {{host}}/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "type": "expense", "name": "Groceries", "amountAgorot": 31050, "date": "2026-11-29", "category": "groceries" }
+
+### 15. List spending: expect 200
+GET {{host}}/transactions
+Authorization: Bearer {{token}}
