@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { checkEmail } from "../lib/email";
 import { ApiError } from "../api/client";
 import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
@@ -7,7 +8,6 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { colors, radius, spacing } from "../theme";
 import { AppText, Button, Card, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function formatCountdown(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -70,8 +70,11 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
   }, [step]);
 
   async function sendCode() {
-    if (!EMAIL_PATTERN.test(email.trim())) {
-      setEmailError(t("auth.invalidEmail"));
+    const check = checkEmail(email);
+    if (!check.ok) {
+      setEmailError(
+        check.reason === "typo" ? t("auth.emailTypo", { suggestion: check.suggestion }) : t("auth.invalidEmail"),
+      );
       return;
     }
     setEmailError(null);
