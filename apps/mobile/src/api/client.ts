@@ -16,7 +16,7 @@ const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 /** Address of a public legal page served by the API, in the person's language. Null when the server address is not set. */
 export function legalPageUrl(doc: "privacy" | "terms" | "accessibility", locale: string): string | null {
   if (!BASE_URL) return null;
-  return `${BASE_URL}/${doc}?lang=${locale === "he" ? "he" : "en"}`;
+  return `${BASE_URL}/${doc}?lang=${locale === "en" ? "en" : "he"}`;
 }
 
 /** Session token lives in memory only for now, so the user signs in again after closing the app. */

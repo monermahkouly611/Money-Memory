@@ -41,6 +41,8 @@ export const signupBodySchema = z.object({
   signupToken: z.string().min(10).max(2000),
   ageConfirmed: z.literal(true),
   acceptedTerms: z.literal(true),
+  /** Separate explicit consent to keep the financial data the user enters (sensitive data). */
+  acceptedFinancial: z.literal(true),
   locale: localeSchema.default("he"),
 });
 export const updateMeBodySchema = z.object({ locale: localeSchema });

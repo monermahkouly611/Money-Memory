@@ -57,7 +57,7 @@ describe("sign-in", () => {
     await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(429);
   });
 
-  it("signup needs 18+ and terms to be true, and a valid token", async () => {
+  it("signup needs 18+, terms and the financial-data consent to be true, and a valid token", async () => {
     const ctx = setup();
     await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     const v = await request(ctx.app)
@@ -65,11 +65,15 @@ describe("sign-in", () => {
       .send({ email: "a@example.com", code: ctx.sent[0]?.code ?? "" })
       .expect(200);
     const base = { signupToken: v.body.signupToken, locale: "he" };
-    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ageConfirmed: false, acceptedTerms: true }).expect(400);
-    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ageConfirmed: true, acceptedTerms: false }).expect(400);
+    const all = { ageConfirmed: true, acceptedTerms: true, acceptedFinancial: true };
+    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ...all, ageConfirmed: false }).expect(400);
+    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ...all, acceptedTerms: false }).expect(400);
+    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ...all, acceptedFinancial: false }).expect(400);
+    // Older clients that do not send the financial consent are refused too.
+    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ageConfirmed: true, acceptedTerms: true }).expect(400);
     await request(ctx.app)
       .post("/v1/auth/signup")
-      .send({ ...base, signupToken: "x.y", ageConfirmed: true, acceptedTerms: true })
+      .send({ ...base, ...all, signupToken: "x.y" })
       .expect(400);
     expect(ctx.tables.user.rows).toHaveLength(0);
   });

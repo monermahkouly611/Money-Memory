@@ -7,18 +7,19 @@ import { colors } from "../theme";
 import { useOpenLegal } from "../ui/useOpenLegal";
 import { AppText, BackButton, Button, Card, Checkbox, Screen, useDir } from "../ui/primitives";
 
-/** Both boxes start unticked (CLAUDE.md "Never pre-tick any consent checkbox"). */
+/** All three boxes start unticked (CLAUDE.md "Never pre-tick any consent checkbox"). */
 export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; onBack: () => void }) {
   const { t, locale } = useLocale();
   const dir = useDir();
   const [adult, setAdult] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [financial, setFinancial] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const openLegal = useOpenLegal();
 
   async function accept() {
-    if (!adult || !terms) return;
+    if (!adult || !terms || !financial) return;
     setBusy(true);
     try {
       await recordConsent(locale);
@@ -57,8 +58,21 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
             </AppText>
           </AppText>
         </Checkbox>
+        <Checkbox checked={financial} onToggle={() => setFinancial((v) => !v)}>
+          <AppText style={dir.textAlign}>
+            {`${t("consent.financial")} `}
+            <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("privacy")}>
+              {t("consent.financialLink")}
+            </AppText>
+          </AppText>
+        </Checkbox>
       </Card>
-      <Button label={t("common.continue")} onPress={accept} disabled={!adult || !terms || busy} />
+      {locale === "ar" ? (
+        <AppText variant="caption" color={colors.textMuted} style={styles.center}>
+          {t("consent.legalLangNote")}
+        </AppText>
+      ) : null}
+      <Button label={t("common.continue")} onPress={accept} disabled={!adult || !terms || !financial || busy} />
     </Screen>
   );
 }

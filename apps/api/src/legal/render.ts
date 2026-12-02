@@ -15,6 +15,7 @@ function fill(text: string, legal: LegalConfig): string {
     legalAddress: legal.address,
     privacyEmail: legal.email,
     emailProvider: legal.emailProvider,
+    effectiveDate: legal.effectiveDate,
   };
   return escapeHtml(text).replace(/\{(\w+)\}/g, (match, key: string) => {
     const value = values[key];

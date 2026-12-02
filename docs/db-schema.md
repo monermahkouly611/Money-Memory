@@ -79,7 +79,7 @@ datasource db {
 }
 
 enum Locale { he ar en }
-enum ConsentType { terms privacy }
+enum ConsentType { terms privacy financial }
 enum ObligationKind { bill i_owe owed_to_me subscription }
 enum Repeat { none weekly monthly yearly }
 enum TransactionType { expense income }

@@ -4,6 +4,7 @@ import { checkEmail } from "../lib/email";
 import { ApiError } from "../api/client";
 import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
+import { useOpenLegal } from "../ui/useOpenLegal";
 import { useLocale } from "../i18n/LocaleProvider";
 import { colors, radius, spacing } from "../theme";
 import { AppText, Button, Card, BackButton, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
@@ -56,6 +57,7 @@ function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code:
 export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) => void }) {
   const { t } = useLocale();
   const dir = useDir();
+  const openLegal = useOpenLegal();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [step, setStep] = useState<"email" | "code">("email");
@@ -139,6 +141,17 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
             autoComplete="email"
           />
           <Button label={t("auth.sendCode")} onPress={sendCode} disabled={busy} />
+          <AppText variant="caption" color={colors.textMuted} style={styles.centerText}>
+            {`${t("auth.privacyNotice")} `}
+            <AppText
+              variant="caption"
+              color={colors.primary}
+              style={styles.privacyLink}
+              onPress={() => openLegal("privacy")}
+            >
+              {t("auth.privacyNoticeLink")}
+            </AppText>
+          </AppText>
           {busy ? (
             <AppText variant="caption" color={colors.textMuted} style={styles.centerText}>
               {t("auth.waking")}
@@ -208,6 +221,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
 const styles = StyleSheet.create({
   centered: { alignItems: "center" },
   centerText: { textAlign: "center" },
+  privacyLink: { fontWeight: "700", textDecorationLine: "underline" },
   logo: {
     width: 72,
     height: 72,

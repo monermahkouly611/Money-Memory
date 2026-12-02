@@ -22,7 +22,7 @@
   "auth.devHint": "מצב פיתוח: הקוד הוא {code}",
   "auth.privacyNote": "המידע שלך מוצפן ומאובטח",
   "consent.title": "לפני שמתחילים",
-  "consent.subtitle": "נאשר שני פרטים קצרים כדי לשמור על השקט הנפשי והפרטיות שלך.",
+  "consent.subtitle": "נאשר שלושה פרטים קצרים כדי לשמור על הפרטיות שלך.",
   "consent.age": "אני מאשר/ת שאני בן/בת 18 ומעלה",
   "consent.accept": "אני מאשר/ת את",
   "consent.termsLink": "תנאי השימוש",
@@ -301,5 +301,10 @@
   "sms.privacy": "ההודעה נקראת בטלפון ואינה נשמרת או נשלחת.",
   "account.privacyPolicy": "מדיניות פרטיות",
   "account.terms": "תנאי שימוש",
-  "account.accessibility": "הצהרת נגישות"
+  "account.accessibility": "הצהרת נגישות",
+  "consent.financial": "אני מסכים/ה שהפרטים הפיננסיים שאזין (הוצאות, הכנסות, חובות ויעדים) יישמרו בחשבון שלי כדי שהאפליקציה תעבוד. אפשר לבטל את ההסכמה על ידי מחיקת החשבון.",
+  "consent.financialLink": "פרטים נוספים במדיניות הפרטיות",
+  "consent.legalLangNote": "הדפים המשפטיים זמינים בעברית ובאנגלית.",
+  "auth.privacyNotice": "נשתמש באימייל שלך רק כדי להתחבר.",
+  "auth.privacyNoticeLink": "מדיניות הפרטיות"
 }

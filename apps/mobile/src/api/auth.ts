@@ -21,13 +21,14 @@ export async function verifyCode(email: string, code: string): Promise<{ isNewUs
   return { isNewUser: true };
 }
 
-/** Finishes signup after both consent boxes were ticked. Starts the session. */
+/** Finishes signup after all three consent boxes were ticked. Starts the session. */
 export async function recordConsent(locale: Locale): Promise<void> {
   if (!pendingSignupToken) throw new Error("no_signup_in_progress");
   const result = await apiRequest<{ token: string }>("POST", "/auth/signup", {
     signupToken: pendingSignupToken,
     ageConfirmed: true,
     acceptedTerms: true,
+    acceptedFinancial: true,
     locale,
   });
   pendingSignupToken = null;

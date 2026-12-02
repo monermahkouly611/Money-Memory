@@ -11,7 +11,7 @@ Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in
 | 1 | Email address | `User.email`, `LoginCode.email` | Sign-in, one account per person | Yes. Without it there is no account | Until the account is deleted | Delete account (`DELETE /v1/me`) |
 | 2 | UI language (he, ar, en) | `User.locale` | Show the app in the person's language | Chosen in the app | Until the account is deleted | Delete account |
 | 3 | 18+ confirmation (time only) | `User.ageConfirmedAt` | The app is for adults only | Yes | Until the account is deleted | Delete account |
-| 4 | Consent record: terms and privacy, version, time | `Consent` | Proof of consent | Yes | Until the account is deleted | Delete account (cascade) |
+| 4 | Consent record: terms, privacy and separate financial-data consent, version, time | `Consent` | Proof of consent | Yes | Until the account is deleted | Delete account (cascade) |
 | 5 | One-time sign-in code, stored as a hash, never in plain text | `LoginCode` | Prove the email is the person's | Yes | 10 minutes valid; rows removed after 24 hours | Cleanup on each code request; also removed on delete account |
 | 6 | Session token, stored as a hash | `Session` | Keep the person signed in (30 days) | Yes | 30 days, then removed | Sign out, delete account, cleanup |
 | 7 | Bills, debts, money owed: name the person types, amount (agorot), due date, repeat, paid time | `Obligation` | The product itself | Entering them is the person's choice | Until the person deletes them or the account | Delete entry, delete account |

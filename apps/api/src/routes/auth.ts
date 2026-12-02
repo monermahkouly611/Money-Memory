@@ -108,7 +108,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
   router.post("/auth/signup", async (req, res) => {
     const body = signupBodySchema.safeParse(req.body);
     if (!body.success) {
-      // Includes ageConfirmed or acceptedTerms not exactly true: signup cannot finish without them.
+      // Includes ageConfirmed, acceptedTerms or acceptedFinancial not exactly true: signup cannot finish without them.
       sendError(res, 400, "invalid_request");
       return;
     }
@@ -131,6 +131,8 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
           create: [
             { type: "terms", version: config.termsVersion, acceptedAt: now },
             { type: "privacy", version: config.privacyVersion, acceptedAt: now },
+            // The explicit financial-data consent text lives in the privacy policy, so it shares its version.
+            { type: "financial", version: config.privacyVersion, acceptedAt: now },
           ],
         },
       },

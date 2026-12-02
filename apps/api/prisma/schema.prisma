@@ -16,6 +16,7 @@ enum Locale {
 enum ConsentType {
   terms
   privacy
+  financial
 }
 enum ObligationKind {
   bill

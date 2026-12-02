@@ -42,7 +42,7 @@ Content-Type: application/json
 POST {{api}}/auth/signup
 Content-Type: application/json
 
-{ "signupToken": "PASTE_SIGNUP_TOKEN", "ageConfirmed": true, "acceptedTerms": true, "locale": "he" }
+{ "signupToken": "PASTE_SIGNUP_TOKEN", "ageConfirmed": true, "acceptedTerms": true, "acceptedFinancial": true, "locale": "he" }
 
 ### 6. No token: expect 401
 GET {{api}}/obligations

@@ -22,7 +22,7 @@
   "auth.devHint": "Dev mode: the code is {code}",
   "auth.privacyNote": "Your data is encrypted and protected",
   "consent.title": "Before we start",
-  "consent.subtitle": "Two short confirmations to protect your peace of mind and privacy.",
+  "consent.subtitle": "Three short confirmations to protect your privacy.",
   "consent.age": "I confirm that I am 18 or older",
   "consent.accept": "I accept the",
   "consent.termsLink": "terms of use",
@@ -301,5 +301,10 @@
   "sms.privacy": "The message is read on your phone and is not saved or sent.",
   "account.privacyPolicy": "Privacy policy",
   "account.terms": "Terms of use",
-  "account.accessibility": "Accessibility statement"
+  "account.accessibility": "Accessibility statement",
+  "consent.financial": "I agree that the financial details I enter (spending, income, debts, goals) are saved in my account so the app can work. I can withdraw this by deleting my account.",
+  "consent.financialLink": "More about this in the privacy policy",
+  "consent.legalLangNote": "The legal pages are in Hebrew and English.",
+  "auth.privacyNotice": "We use your email only to sign you in.",
+  "auth.privacyNoticeLink": "Privacy policy"
 }

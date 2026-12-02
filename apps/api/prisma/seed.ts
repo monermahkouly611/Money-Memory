@@ -27,6 +27,7 @@ async function main(): Promise<void> {
         create: [
           { type: "terms", version: "2026-11-v1" },
           { type: "privacy", version: "2026-11-v1" },
+          { type: "financial", version: "2026-11-v1" },
         ],
       },
       obligations: {

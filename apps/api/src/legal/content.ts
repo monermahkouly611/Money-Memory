@@ -57,6 +57,7 @@ const privacyEn: LegalDoc = {
         "Email address: to sign in and recognise you. Without it there is no account.",
         "App language: to show the App in your language. Your choice.",
         "Your confirmation that you are 18 or older, and your acceptance of the terms and this policy (version and time): required to register, and kept as proof of consent.",
+        "Your separate consent to keep the financial data you enter (version and time), kept as proof of consent.",
         "One-time sign-in code and sign-in token: to verify your email and keep you signed in for up to 30 days. Both are stored hashed, never in plain text.",
         "Bills, debts, subscriptions and money owed to you: the name you type, amount, date, repeat, and for payment plans the instalment numbers. This is the purpose of the App. Entering them is your choice.",
         "Income and spending: the name you type, amount, date and category. Your choice.",
@@ -64,7 +65,7 @@ const privacyEn: LegalDoc = {
         "Server operation data: request type, general route, status code and duration. No names, amounts, emails, codes or tokens. Collected automatically to find faults.",
       ],
       paragraphs: [
-        "Financial data. The spending, income, debts and goals you enter are personal financial data. We treat them as data of special sensitivity: only you can see them through your account, and they are protected at a higher level.",
+        "Financial data. The spending, income, debts and goals you enter are personal financial data. We treat them as data of special sensitivity: only you can see them through your account, and they are protected at a higher level. At registration we ask for your separate, explicit consent (an unticked box) to keep this data in your account so the App can work. You can withdraw the consent at any time by deleting the account.",
         "What we do not collect: phone number, name, address, location, contacts, photos, bank or card details, advertising identifiers. The App does not connect to your bank, make payments or move money.",
         "Bank messages. If you paste a bank message into the App to fill in an entry, the message is read on your phone. It is not saved and not sent to us. Only the entry you confirm is saved.",
         "If you do not provide data: without an email and your consents you cannot use the App. If you enter nothing, the App stays empty.",
@@ -168,6 +169,7 @@ const privacyHe: LegalDoc = {
         "כתובת אימייל: כדי להיכנס לחשבון ולזהות אותך. בלעדיה אי אפשר ליצור חשבון.",
         "שפת הממשק: כדי להציג את האפליקציה בשפה שבחרת. הבחירה שלך.",
         "אישור שאתה בן 18 ומעלה, והסכמה לתנאי השימוש ולמדיניות זו (גרסה ותאריך): תנאי להרשמה, ונשמר כהוכחה להסכמה.",
+        "הסכמה נפרדת לשמירת המידע הפיננסי שאתה מזין (גרסה ותאריך): נשמרת כהוכחה להסכמה.",
         "קוד כניסה חד־פעמי ואסימון התחברות: כדי לאמת את האימייל שלך ולהשאיר אותך מחובר עד 30 יום. שניהם נשמרים מוצפנים (גיבוב), ולא כטקסט גלוי.",
         "חשבונות לתשלום, חובות, מנויים וכסף שחייבים לך: השם שאתה מקליד, הסכום, התאריך, חזרתיות, ובתשלומים גם מספרי התשלומים. זו מטרת האפליקציה. ההזנה היא בחירתך.",
         "הכנסות והוצאות: השם שאתה מקליד, הסכום, התאריך והקטגוריה. ההזנה היא בחירתך.",
@@ -175,7 +177,7 @@ const privacyHe: LegalDoc = {
         "נתוני תפעול של השרת: סוג הבקשה, הנתיב הכללי, קוד תשובה וזמן. בלי שמות, סכומים, אימיילים, קודים או אסימונים. נאסף אוטומטית כדי לאתר תקלות.",
       ],
       paragraphs: [
-        "מידע פיננסי. ההוצאות, ההכנסות, החובות והיעדים שאתה מזין הם מידע אישי פיננסי. אנחנו מתייחסים אליו כמידע בעל רגישות מיוחדת: הוא נגיש רק לך דרך החשבון שלך, ונשמר ברמת אבטחה מוגברת.",
+        "מידע פיננסי. ההוצאות, ההכנסות, החובות והיעדים שאתה מזין הם מידע אישי פיננסי. אנחנו מתייחסים אליו כמידע בעל רגישות מיוחדת: הוא נגיש רק לך דרך החשבון שלך, ונשמר ברמת אבטחה מוגברת. בהרשמה אנחנו מבקשים ממך הסכמה נפרדת ומפורשת (תיבה לא מסומנת מראש) לשמירת המידע הזה בחשבון שלך כדי שהאפליקציה תעבוד. אפשר לבטל את ההסכמה בכל עת על ידי מחיקת החשבון.",
         "מה אנחנו לא אוספים: מספר טלפון, שם, כתובת, מיקום, אנשי קשר, תמונות, פרטי חשבון בנק או כרטיס אשראי, מזהי פרסום. האפליקציה אינה מתחברת לבנק, אינה מבצעת תשלומים ואינה מעבירה כסף.",
         "הודעות בנק. אם תדביק באפליקציה הודעה מהבנק כדי למלא רשומה, ההודעה נקראת בטלפון שלך. היא לא נשמרת ולא נשלחת אלינו. נשמרת רק הרשומה שאישרת.",
         "אם לא תמסור מידע: בלי אימייל והסכמות לא ניתן להשתמש באפליקציה. אם לא תזין נתונים, האפליקציה תהיה ריקה.",
@@ -446,13 +448,18 @@ const accessibilityEn: LegalDoc = {
         "We have not yet completed a full test with screen readers on every screen, and we have not had an independent accessibility audit.",
         "Dates are typed as year-month-day. A calendar picker is planned.",
         "Some icons are emoji, which screen readers read in their own way. Their buttons have text labels.",
+        "The Terms and Privacy Policy are available in Hebrew and English only. Arabic users are shown the Hebrew version, which prevails.",
       ],
-      paragraphs: ["We do not claim that the App fully meets any accessibility standard. We will update this statement as we improve it."],
+      paragraphs: [
+        "We aim to meet Israeli Standard 5568 (based on WCAG 2.0 level AA) and, where we can, WCAG 2.1 level AA. We have not yet verified that the App meets it, so we do not claim that it does. We will update this statement as we improve it.",
+        "Last updated: {effectiveDate}.",
+      ],
     },
     {
       heading: "Tell us about a problem",
       paragraphs: [
         "If something in the App is hard or impossible for you to use, please write to us at {privacyEmail} and say what you tried and which screen. We will answer and try to give you the service in another way while we fix it.",
+        "Accessibility contact: {privacyEmail}. We have not yet named an accessibility coordinator or a phone line; this statement will be updated when we do.",
       ],
     },
   ],
@@ -483,13 +490,18 @@ const accessibilityHe: LegalDoc = {
         "עדיין לא סיימנו בדיקה מלאה עם קוראי מסך בכל מסך, ולא עברנו בדיקת נגישות עצמאית.",
         "תאריכים מוקלדים כשנה-חודש-יום. בחירת תאריך מלוח שנה מתוכננת.",
         "חלק מהסמלים הם אימוג'י, שקוראי מסך מקריאים בדרכם. לכפתורים שלהם יש תוויות טקסט.",
+        "תנאי השימוש ומדיניות הפרטיות זמינים בעברית ובאנגלית בלבד. משתמשי ערבית רואים את הגרסה העברית, והיא הגוברת.",
       ],
-      paragraphs: ["אנחנו לא טוענים שהאפליקציה עומדת במלואה בתקן נגישות כלשהו. נעדכן הצהרה זו ככל שנשפר."],
+      paragraphs: [
+        "אנחנו שואפים לעמוד בתקן הישראלי ת\"י 5568 (המבוסס על WCAG 2.0 ברמה AA) ובמידת האפשר גם ב-WCAG 2.1 ברמה AA. עדיין לא וידאנו שהאפליקציה עומדת בו, ולכן אנחנו לא טוענים שהיא עומדת. נעדכן הצהרה זו ככל שנשפר.",
+        "עודכן לאחרונה: {effectiveDate}.",
+      ],
     },
     {
       heading: "ספרו לנו על בעיה",
       paragraphs: [
         "אם משהו באפליקציה קשה או בלתי אפשרי לשימוש עבורך, כתבו לנו ל-{privacyEmail} וציינו מה ניסיתם ובאיזה מסך. נשיב ונשתדל לתת לך את השירות בדרך אחרת עד שנתקן.",
+        "דרך ליצירת קשר בנושא נגישות: {privacyEmail}. עדיין לא מינינו רכז נגישות ואין קו טלפון ייעודי; נעדכן הצהרה זו כשיהיו.",
       ],
     },
   ],

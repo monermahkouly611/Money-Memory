@@ -44,7 +44,7 @@ export async function signUp(ctx: ReturnType<typeof setup>, email: string): Prom
   const verified = await request(ctx.app).post("/v1/auth/verify").send({ email, code }).expect(200);
   const signup = await request(ctx.app)
     .post("/v1/auth/signup")
-    .send({ signupToken: verified.body.signupToken, ageConfirmed: true, acceptedTerms: true, locale: "he" })
+    .send({ signupToken: verified.body.signupToken, ageConfirmed: true, acceptedTerms: true, acceptedFinancial: true, locale: "he" })
     .expect(201);
   return signup.body.token as string;
 }

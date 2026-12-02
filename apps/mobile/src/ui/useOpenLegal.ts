@@ -3,7 +3,7 @@ import { Alert, Linking } from "react-native";
 import { legalPageUrl } from "../api/client";
 import { useLocale } from "../i18n/LocaleProvider";
 
-/** Opens a public legal page in the phone's browser. Arabic readers get the English page until an Arabic version exists. */
+/** Opens a public legal page in the phone's browser. Arabic readers get the Hebrew page (the binding version) until a reviewed Arabic version exists. */
 export function useOpenLegal(): (doc: "privacy" | "terms" | "accessibility") => void {
   const { t, locale } = useLocale();
   return useCallback(

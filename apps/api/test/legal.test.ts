@@ -30,6 +30,18 @@ describe("legal pages", () => {
     expect(res.text).not.toContain("<script");
   });
 
+  it("privacy page asks for separate financial consent, accessibility page shows its update date", async () => {
+    const { app } = setup();
+    const privacy = await request(app).get("/privacy?lang=en");
+    expect(privacy.text).toContain("separate, explicit consent");
+    const a11y = await request(app).get("/accessibility?lang=en");
+    expect(a11y.text).toContain("Last updated:");
+    expect(a11y.text).not.toContain("{effectiveDate}");
+    expect(a11y.text).toContain("do not claim");
+    const a11yHe = await request(app).get("/accessibility");
+    expect(a11yHe.text).toContain("עודכן לאחרונה");
+  });
+
   it("escapes business details and ignores unknown languages", async () => {
     const { app } = setup({
       legal: { name: "<img src=x onerror=alert(1)>", id: "1", address: "a", email: "e@x.com", emailProvider: "P", effectiveDate: "2026-12-15" },
