@@ -98,4 +98,22 @@ describe("sign-in", () => {
     expect(ctx.tables.transaction.rows).toHaveLength(0);
     await request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${token}`).expect(401);
   });
+
+  it("delete account also removes the sign-in codes stored for the email", async () => {
+    const ctx = setup();
+    const token = await signUp(ctx, "gone@example.com");
+    expect(ctx.tables.loginCode.rows.length).toBeGreaterThan(0);
+    await request(ctx.app).delete("/v1/me").set("Authorization", `Bearer ${token}`).expect(204);
+    expect(ctx.tables.loginCode.rows).toHaveLength(0);
+  });
+
+  it("removes codes and sessions that expired more than a day ago", async () => {
+    const ctx = setup();
+    const old = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+    await ctx.tables.loginCode.create({ data: { email: "old@example.com", codeHash: "x", expiresAt: old } });
+    await ctx.tables.session.create({ data: { userId: "u", tokenHash: "x", expiresAt: old } });
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "new@example.com" }).expect(204);
+    expect(ctx.tables.loginCode.rows.map((r) => r.email)).toEqual(["new@example.com"]);
+    expect(ctx.tables.session.rows).toHaveLength(0);
+  });
 });

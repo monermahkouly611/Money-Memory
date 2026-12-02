@@ -9,6 +9,7 @@ Personal finance app for individuals in Israel (18+). Users track spending, inco
 - `docs/db-schema.md`: tables and Prisma draft
 - `docs/architecture.md`: parts of the system and what flows between them
 - `docs/decisions.md`: decision log (D1...). Source of truth when docs disagree.
+- `docs/privacy-data-map.md`: what personal data we hold, where, why, for how long, who processes it. Update it in the same change whenever a field, table, provider or log changes. Policy drafts: `docs/privacy-policy.he.md`, `.en.md`
 - `docs/reference/prototype.html`: clickable prototype of the full vision (more than 1.0)
 Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task, read its section in `docs/tasks.md`.
 

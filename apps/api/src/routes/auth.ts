@@ -34,6 +34,10 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
       return;
     }
     const { email } = body.data;
+    // Housekeeping: codes are valid for 10 minutes, so anything expired for a day is garbage; same for old sessions.
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    await db.loginCode.deleteMany({ where: { expiresAt: { lt: dayAgo } } });
+    await db.session.deleteMany({ where: { expiresAt: { lt: dayAgo } } });
     const recent = await db.loginCode.count({
       where: { email, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
     });
@@ -161,8 +165,10 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
     res.status(204).end();
   });
 
-  /** Delete account: all rows of the user go (cascade). */
+  /** Delete account: all rows of the user go (cascade), and so do the sign-in codes stored for their email. */
   router.delete("/me", authed, async (_req, res) => {
+    const user = await db.user.findUnique({ where: { id: userIdOf(res) } });
+    if (user) await db.loginCode.deleteMany({ where: { email: user.email } });
     await db.user.delete({ where: { id: userIdOf(res) } });
     res.status(204).end();
   });

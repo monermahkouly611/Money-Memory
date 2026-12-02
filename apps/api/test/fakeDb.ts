@@ -4,7 +4,7 @@ import type { Db } from "../src/db.js";
 type Row = Record<string, unknown>;
 type Where = Record<string, unknown>;
 
-function isOp(v: unknown): v is { gt?: Date; gte?: Date } {
+function isOp(v: unknown): v is { gt?: Date; gte?: Date; lt?: Date } {
   return typeof v === "object" && v !== null && !(v instanceof Date);
 }
 
@@ -15,6 +15,7 @@ function matches(row: Row, where: Where = {}): boolean {
       const v = value as Date;
       if (cond.gt && !(v > cond.gt)) return false;
       if (cond.gte && !(v >= cond.gte)) return false;
+      if (cond.lt && !(v < cond.lt)) return false;
       return true;
     }
     if (cond instanceof Date) return value instanceof Date && value.getTime() === cond.getTime();

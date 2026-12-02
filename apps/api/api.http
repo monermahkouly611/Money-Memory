@@ -96,3 +96,7 @@ Authorization: Bearer {{token}}
 ### 17. Failure: the old path without /v1: expect 404 not_found
 GET {{host}}/obligations
 Authorization: Bearer {{token}}
+
+### 18. Delete the account and everything in it (do this last, on a test account): expect 204. Then GET {{api}}/me expects 401
+DELETE {{api}}/me
+Authorization: Bearer {{token}}
