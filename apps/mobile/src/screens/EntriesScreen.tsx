@@ -5,7 +5,7 @@ import { formatAgorot } from "../lib/money";
 import type { EditTarget } from "../lib/types";
 import { useEntries } from "../state/EntriesProvider";
 import { colors, spacing } from "../theme";
-import { AppText, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
+import { AppText, BackButton, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
 
 interface Item {
   key: string;
@@ -18,7 +18,7 @@ interface Item {
   done: boolean;
 }
 
-export function EntriesScreen({ onEdit }: { onEdit: (target: EditTarget) => void }) {
+export function EntriesScreen({ onEdit, onBack }: { onEdit: (target: EditTarget) => void; onBack: () => void }) {
   const { t } = useLocale();
   const { obligations, transactions, loading, loadError, retry } = useEntries();
 
@@ -47,6 +47,7 @@ export function EntriesScreen({ onEdit }: { onEdit: (target: EditTarget) => void
 
   return (
     <Screen>
+      <BackButton onPress={onBack} />
       <AppText variant="display">{t("entries.title")}</AppText>
       {loading ? (
         <LoadingState />

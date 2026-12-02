@@ -46,7 +46,7 @@ function Main() {
       {tab === "home" ? (
         <HomeScreen />
       ) : (
-        <EntriesScreen onEdit={(target) => setForm({ open: true, editing: target })} />
+        <EntriesScreen onEdit={(target) => setForm({ open: true, editing: target })} onBack={() => setTab("home")} />
       )}
       <View style={[dir.row, styles.tabBar]}>
         <Pressable style={styles.tab} onPress={() => setTab("home")} accessibilityRole="button">
