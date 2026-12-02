@@ -10,7 +10,24 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default(""),
   TERMS_VERSION: z.string().min(1).default("dev"),
   PRIVACY_VERSION: z.string().min(1).default("dev"),
+  // Who runs the service. Shown on the public legal pages. Required when APP_ENV=production.
+  LEGAL_NAME: z.string().default(""),
+  LEGAL_ID: z.string().default(""),
+  LEGAL_ADDRESS: z.string().default(""),
+  PRIVACY_EMAIL: z.string().default(""),
+  LEGAL_EMAIL_PROVIDER: z.string().default(""),
+  LEGAL_EFFECTIVE_DATE: z.string().default(""),
 });
+
+/** Business details printed on the privacy policy, terms and accessibility statement. */
+export interface LegalConfig {
+  name: string;
+  id: string;
+  address: string;
+  email: string;
+  emailProvider: string;
+  effectiveDate: string;
+}
 
 export interface Config {
   port: number;
@@ -23,6 +40,7 @@ export interface Config {
   emailFrom: string;
   termsVersion: string;
   privacyVersion: string;
+  legal: LegalConfig;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -30,6 +48,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const devCodeEnabled = parsed.ALLOW_DEV_CODE === "true";
   if (devCodeEnabled && parsed.APP_ENV === "production") {
     throw new Error("ALLOW_DEV_CODE must not be enabled when APP_ENV=production");
+  }
+  const legal: LegalConfig = {
+    name: parsed.LEGAL_NAME.trim(),
+    id: parsed.LEGAL_ID.trim(),
+    address: parsed.LEGAL_ADDRESS.trim(),
+    email: parsed.PRIVACY_EMAIL.trim(),
+    emailProvider: parsed.LEGAL_EMAIL_PROVIDER.trim(),
+    effectiveDate: parsed.LEGAL_EFFECTIVE_DATE.trim(),
+  };
+  if (parsed.APP_ENV === "production") {
+    // Never publish a privacy policy with blanks in it.
+    const missing = Object.entries(legal)
+      .filter(([, value]) => value.length === 0)
+      .map(([key]) => key);
+    if (missing.length > 0) {
+      throw new Error(`Legal details are required when APP_ENV=production: ${missing.join(", ")}`);
+    }
   }
   return {
     port: parsed.PORT,
@@ -41,5 +76,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     emailFrom: parsed.EMAIL_FROM,
     termsVersion: parsed.TERMS_VERSION,
     privacyVersion: parsed.PRIVACY_VERSION,
+    legal,
   };
 }

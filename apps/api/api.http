@@ -8,6 +8,15 @@
 @token = PASTE_TOKEN_HERE
 @email = test.user@example.com
 
+### 1b. Legal pages (HTML, no sign-in): expect 200 and the page in Hebrew; ?lang=en gives English. Check all three: /privacy, /terms, /accessibility. Business details must show, not [not set]
+GET {{host}}/privacy
+
+###
+GET {{host}}/terms?lang=en
+
+###
+GET {{host}}/accessibility
+
 ### 1. Health: expect 200 "ok"
 GET {{host}}/health
 

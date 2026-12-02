@@ -4,6 +4,7 @@ import type { Db } from "./db.js";
 import type { SendLoginCode } from "./email.js";
 import { sendError } from "./http.js";
 import { authRouter } from "./routes/auth.js";
+import { LEGAL_CSP, parseLang, renderLegalPage } from "./legal/render.js";
 import { entriesRouter } from "./routes/entries.js";
 import { planRouter } from "./routes/plan.js";
 
@@ -56,6 +57,21 @@ export function createApp({ db, config, sendLoginCode, log = console.log }: AppD
   app.get("/health", (_req, res) => {
     res.type("text/plain").send("ok");
   });
+
+  // Public legal pages for the app's sign-up screen and the app stores. HTML, no cookies, no scripts.
+  for (const doc of ["privacy", "terms", "accessibility"] as const) {
+    app.get(`/${doc}`, (req, res) => {
+      res.setHeader("Content-Security-Policy", LEGAL_CSP);
+      res.setHeader("Cache-Control", "public, max-age=300");
+      res.type("text/html; charset=utf-8").send(
+        renderLegalPage(doc, parseLang(req.query.lang), {
+          legal: config.legal,
+          termsVersion: config.termsVersion,
+          privacyVersion: config.privacyVersion,
+        }),
+      );
+    });
+  }
 
   // Version 1 of the API. A breaking change gets /v2; the old version keeps working until the app moves.
   app.use("/v1", authRouter(db, config, sendLoginCode));

@@ -28,7 +28,6 @@
   "consent.termsLink": "תנאי השימוש",
   "consent.and": "ו",
   "consent.privacyLink": "מדיניות הפרטיות",
-  "consent.linkSoon": "הדף יהיה זמין בקרוב.",
   "tab.home": "בית",
   "tab.entries": "רשומות",
   "tab.add": "הוספה",
@@ -258,7 +257,7 @@
   "account.reminders": "תזכורות",
   "account.remindersText": "יומיים לפני בשעה 09:00 וביום התשלום בשעה 09:00, שעון ישראל.",
   "account.privacy": "פרטיות ונתונים",
-  "account.privacyText": "המידע שלכם שלכם. אפשר לייצא עותק בכל עת. עמוד מדיניות הפרטיות והתנאים יהיה זמין בקרוב.",
+  "account.privacyText": "המידע שלכם שלכם. אפשר לייצא עותק בכל עת או למחוק את החשבון. הטקסטים המלאים נפתחים בדפדפן.",
   "account.export": "ייצוא הנתונים שלי",
   "account.exportTitle": "הנתונים שלי ב-Money Memory",
   "account.signOut": "התנתקות",
@@ -299,5 +298,8 @@
   "sms.placeholder": "הדביקו כאן את ההודעה",
   "sms.read": "קריאת ההודעה",
   "sms.failed": "לא נמצא סכום בהודעה. אפשר להוסיף את הרשומה ידנית.",
-  "sms.privacy": "ההודעה נקראת בטלפון ואינה נשמרת או נשלחת."
+  "sms.privacy": "ההודעה נקראת בטלפון ואינה נשמרת או נשלחת.",
+  "account.privacyPolicy": "מדיניות פרטיות",
+  "account.terms": "תנאי שימוש",
+  "account.accessibility": "הצהרת נגישות"
 }

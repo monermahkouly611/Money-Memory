@@ -28,3 +28,9 @@ Check on GitHub that `.env` is not in the repo. `pnpm install` creates `pnpm-loc
   (paid instances: use `preDeployCommand`).
 - Before real users: paid web service and paid Postgres; add staging (branch `staging`) and production (branch `main`)
   as separate services with separate databases.
+
+## Legal details (needed for /privacy, /terms, /accessibility)
+Set these in Render: Environment, on the API service. They are public, printed on the pages. Never commit real values.
+`LEGAL_NAME`, `LEGAL_ID`, `LEGAL_ADDRESS`, `PRIVACY_EMAIL`, `LEGAL_EMAIL_PROVIDER`, `LEGAL_EFFECTIVE_DATE` (YYYY-MM-DD).
+While one is empty the page shows `[not set]` in its place. With `APP_ENV=production` the server refuses to start until all six are filled.
+Change `TERMS_VERSION` or `PRIVACY_VERSION` whenever the text changes in a way that needs new consent.

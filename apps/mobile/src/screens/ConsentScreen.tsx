@@ -4,6 +4,7 @@ import { recordConsent } from "../api/auth";
 import { errorKey } from "../api/errors";
 import { useLocale } from "../i18n/LocaleProvider";
 import { colors } from "../theme";
+import { useOpenLegal } from "../ui/useOpenLegal";
 import { AppText, BackButton, Button, Card, Checkbox, Screen, useDir } from "../ui/primitives";
 
 /** Both boxes start unticked (CLAUDE.md "Never pre-tick any consent checkbox"). */
@@ -14,9 +15,7 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  function showSoon() {
-    Alert.alert(t("app.name"), t("consent.linkSoon"), [{ text: t("common.ok") }]);
-  }
+  const openLegal = useOpenLegal();
 
   async function accept() {
     if (!adult || !terms) return;
@@ -49,11 +48,11 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
         <Checkbox checked={terms} onToggle={() => setTerms((v) => !v)}>
           <AppText style={dir.textAlign}>
             {`${t("consent.accept")} `}
-            <AppText color={colors.primary} style={styles.link} onPress={showSoon}>
+            <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("terms")}>
               {t("consent.termsLink")}
             </AppText>
             {` ${t("consent.and")}`}
-            <AppText color={colors.primary} style={styles.link} onPress={showSoon}>
+            <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("privacy")}>
               {t("consent.privacyLink")}
             </AppText>
           </AppText>

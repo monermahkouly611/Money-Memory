@@ -28,7 +28,6 @@
   "consent.termsLink": "terms of use",
   "consent.and": "and ",
   "consent.privacyLink": "privacy policy",
-  "consent.linkSoon": "This page will be available soon.",
   "tab.home": "Home",
   "tab.entries": "Entries",
   "tab.add": "Add",
@@ -258,7 +257,7 @@
   "account.reminders": "Reminders",
   "account.remindersText": "2 days before at 09:00 and on the due date at 09:00, Israel time.",
   "account.privacy": "Privacy and data",
-  "account.privacyText": "Your data is yours. Export a copy at any time. The privacy policy and terms page will be available soon.",
+  "account.privacyText": "Your data is yours. Export a copy at any time or delete your account. The full texts open in your browser.",
   "account.export": "Export my data",
   "account.exportTitle": "My Money Memory data",
   "account.signOut": "Sign out",
@@ -299,5 +298,8 @@
   "sms.placeholder": "Paste the message here",
   "sms.read": "Read the message",
   "sms.failed": "Could not find an amount in this message. You can add the entry by hand.",
-  "sms.privacy": "The message is read on your phone and is not saved or sent."
+  "sms.privacy": "The message is read on your phone and is not saved or sent.",
+  "account.privacyPolicy": "Privacy policy",
+  "account.terms": "Terms of use",
+  "account.accessibility": "Accessibility statement"
 }

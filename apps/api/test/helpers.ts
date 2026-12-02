@@ -13,6 +13,14 @@ export const testConfig: Config = {
   emailFrom: "",
   termsVersion: "t1",
   privacyVersion: "p1",
+  legal: {
+    name: "Test Ltd",
+    id: "123456789",
+    address: "1 Test St, Tel Aviv",
+    email: "privacy@example.com",
+    emailProvider: "Test Mail",
+    effectiveDate: "2026-12-15",
+  },
 };
 
 export function setup(overrides: Partial<Config> = {}) {

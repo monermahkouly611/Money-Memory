@@ -8,6 +8,7 @@ import { useEntries } from "../state/EntriesProvider";
 import { usePlan } from "../state/PlanProvider";
 import { useSession } from "../state/SessionContext";
 import { colors } from "../theme";
+import { useOpenLegal } from "../ui/useOpenLegal";
 import { Header, SectionTitle } from "../ui/kit";
 import { AppText, Button, Card, LanguageSwitcher } from "../ui/primitives";
 import { Screen } from "../ui/primitives";
@@ -20,6 +21,7 @@ export function AccountScreen() {
   const session = useSession();
   const { obligations, transactions } = useEntries();
   const { budgets, goals } = usePlan();
+  const openLegal = useOpenLegal();
   const [email, setEmail] = useState<string | null>(null);
   const [emailFailed, setEmailFailed] = useState(false);
 
@@ -86,6 +88,9 @@ export function AccountScreen() {
       <Card>
         <AppText color={colors.textMuted}>{t("account.privacyText")}</AppText>
         <Button variant="secondary" label={t("account.export")} onPress={() => void exportData()} />
+        <Button variant="secondary" label={t("account.privacyPolicy")} onPress={() => openLegal("privacy")} />
+        <Button variant="secondary" label={t("account.terms")} onPress={() => openLegal("terms")} />
+        <Button variant="secondary" label={t("account.accessibility")} onPress={() => openLegal("accessibility")} />
       </Card>
 
       <View>

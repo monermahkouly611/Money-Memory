@@ -33,6 +33,7 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 
 ## API structure (apps/api/src)
 - `index.ts` starts the server; `app.ts` builds the Express app and mounts the routers; `config.ts` reads and validates env vars; `db.ts` creates the Prisma client; `email.ts` sends sign-in codes.
+- `legal/`: text and HTML rendering of the public pages `/privacy`, `/terms`, `/accessibility` (business details come from `LEGAL_*` env vars).
 - `auth/`: code hashing, session tokens and the `requireAuth` middleware.
 - `routes/`: one file per area (`auth.ts`, `entries.ts`). For now a route validates the body with Zod, talks to Prisma and answers; there are no separate controller and service layers yet (planned when logic grows, see D39).
 - Routes live under `/v1` (only `/health` is at the root). Lists take `?page` and `?limit` (default 50, max 100) and answer `{ items, page, limit, total }`. A breaking change gets `/v2`.
