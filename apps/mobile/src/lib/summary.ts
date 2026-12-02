@@ -1,5 +1,10 @@
-import { diffDays, monthKey } from "./dates";
-import type { Category, Obligation, Transaction } from "./types";
+import { addDays, diffDays, monthKey, parseISODate, toISODate } from "./dates";
+import type { Budget, Category, Goal, Obligation, Transaction } from "./types";
+
+/** Open items: not paid yet and, for subscriptions, not cancelled. */
+export function isOpen(o: Obligation): boolean {
+  return o.paidAt === null && o.cancelledAt === null;
+}
 
 export interface ObligationGroups {
   overdue: Obligation[];
@@ -7,11 +12,9 @@ export interface ObligationGroups {
   later: Obligation[];
 }
 
-/** Unpaid obligations grouped for the Home screen, each group sorted by due date. */
+/** Open obligations grouped for the Home screen, each group sorted by due date. */
 export function groupObligations(obligations: readonly Obligation[], today: string): ObligationGroups {
-  const open = obligations
-    .filter((o) => o.paidAt === null)
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const open = obligations.filter(isOpen).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   return {
     overdue: open.filter((o) => diffDays(o.dueDate, today) < 0),
     next7: open.filter((o) => {
@@ -28,8 +31,13 @@ export interface MonthSummary {
   byCategory: { category: Category; agorot: number }[];
 }
 
+/** Totals for the month of `today`. */
 export function summarizeMonth(transactions: readonly Transaction[], today: string): MonthSummary {
-  const key = monthKey(today);
+  return summarizeMonthKey(transactions, monthKey(today));
+}
+
+/** Totals for any month, given as "YYYY-MM". */
+export function summarizeMonthKey(transactions: readonly Transaction[], key: string): MonthSummary {
   const inMonth = transactions.filter((t) => monthKey(t.date) === key);
   const totals = new Map<Category, number>();
   let spent = 0;
@@ -46,4 +54,225 @@ export function summarizeMonth(transactions: readonly Transaction[], today: stri
     .map(([category, agorot]) => ({ category, agorot }))
     .sort((a, b) => b.agorot - a.agorot);
   return { spentAgorot: spent, incomeAgorot: income, byCategory };
+}
+
+/** "2026-12" shifted by whole months. */
+export function shiftMonth(key: string, delta: number): string {
+  const parts = key.split("-");
+  const y = Number(parts[0]);
+  const m = Number(parts[1]);
+  const index = y * 12 + (m - 1) + delta;
+  const ny = Math.floor(index / 12);
+  const nm = (index % 12) + 1;
+  return `${String(ny).padStart(4, "0")}-${String(nm).padStart(2, "0")}`;
+}
+
+export function monthNumber(key: string): number {
+  return Number(key.split("-")[1]);
+}
+
+export function lastDayOfMonth(key: string): string {
+  const parts = key.split("-");
+  const y = Number(parts[0]);
+  const m = Number(parts[1]);
+  return toISODate({ y, m, d: new Date(Date.UTC(y, m, 0)).getUTCDate() });
+}
+
+export interface CashFlow {
+  /** Income minus spending so far this month. */
+  bufferAgorot: number;
+  /** Open bills, subscriptions and debts due by the end of this month (late ones included). */
+  reservedAgorot: number;
+  /** What is left after the reserved payments. Can be negative. */
+  freeAgorot: number;
+}
+
+export function cashFlow(summary: MonthSummary, obligations: readonly Obligation[], today: string): CashFlow {
+  const end = lastDayOfMonth(monthKey(today));
+  const reserved = obligations
+    .filter((o) => isOpen(o) && o.kind !== "owed_to_me" && o.dueDate <= end)
+    .reduce((sum, o) => sum + o.amountAgorot, 0);
+  const buffer = summary.incomeAgorot - summary.spentAgorot;
+  return { bufferAgorot: buffer, reservedAgorot: reserved, freeAgorot: buffer - reserved };
+}
+
+/** Obligations that need action now: late ones first, then due within 7 days. */
+export function needsAttention(obligations: readonly Obligation[], today: string): Obligation[] {
+  const groups = groupObligations(obligations, today);
+  return [...groups.overdue, ...groups.next7];
+}
+
+// ---- subscriptions ----
+
+/** What one payment costs per month. */
+export function monthlyEquivalent(o: Obligation): number {
+  if (o.repeat === "yearly") return Math.round(o.amountAgorot / 12);
+  if (o.repeat === "weekly") return Math.round((o.amountAgorot * 52) / 12);
+  return o.amountAgorot;
+}
+
+/** What one payment costs per year. */
+export function yearlyEquivalent(o: Obligation): number {
+  if (o.repeat === "yearly") return o.amountAgorot;
+  if (o.repeat === "weekly") return o.amountAgorot * 52;
+  return o.amountAgorot * 12;
+}
+
+export interface SubscriptionStats {
+  active: Obligation[];
+  cancelled: Obligation[];
+  monthlyAgorot: number;
+  yearlyAgorot: number;
+  /** Money not spent per year because of cancelled subscriptions. */
+  savedPerYearAgorot: number;
+  nextRenewal: string | null;
+}
+
+export function subscriptionStats(obligations: readonly Obligation[]): SubscriptionStats {
+  const subs = obligations.filter((o) => o.kind === "subscription" && o.paidAt === null);
+  const active = subs.filter((o) => o.cancelledAt === null).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const cancelled = subs.filter((o) => o.cancelledAt !== null);
+  return {
+    active,
+    cancelled,
+    monthlyAgorot: active.reduce((sum, o) => sum + monthlyEquivalent(o), 0),
+    yearlyAgorot: active.reduce((sum, o) => sum + yearlyEquivalent(o), 0),
+    savedPerYearAgorot: cancelled.reduce((sum, o) => sum + yearlyEquivalent(o), 0),
+    nextRenewal: active[0]?.dueDate ?? null,
+  };
+}
+
+// ---- bills and debts ----
+
+/** Money still to pay on an open obligation, counting the installments after this one. */
+export function remainingAgorot(o: Obligation): number {
+  if (o.installmentTotal !== null && o.installmentNumber !== null) {
+    return o.amountAgorot * (o.installmentTotal - o.installmentNumber + 1);
+  }
+  return o.amountAgorot;
+}
+
+/** Money already paid on an installment plan, counting the payments before this one. */
+export function paidSoFarAgorot(o: Obligation): number {
+  return o.installmentNumber === null ? 0 : o.amountAgorot * (o.installmentNumber - 1);
+}
+
+/** Share of an installment plan paid so far, 0 to 100. */
+export function installmentPercent(o: Obligation): number {
+  if (o.installmentTotal === null || o.installmentNumber === null) return 0;
+  return Math.round(((o.installmentNumber - 1) / o.installmentTotal) * 100);
+}
+
+export interface DebtStats {
+  bills: Obligation[];
+  debts: Obligation[];
+  owedToMe: Obligation[];
+  billsAgorot: number;
+  debtsAgorot: number;
+  owedToMeAgorot: number;
+  /** Money owed to me minus money I owe. */
+  netAgorot: number;
+}
+
+export function debtStats(obligations: readonly Obligation[]): DebtStats {
+  const open = obligations.filter(isOpen).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const bills = open.filter((o) => o.kind === "bill");
+  const debts = open.filter((o) => o.kind === "i_owe");
+  const owedToMe = open.filter((o) => o.kind === "owed_to_me");
+  const billsAgorot = bills.reduce((sum, o) => sum + o.amountAgorot, 0);
+  const debtsAgorot = debts.reduce((sum, o) => sum + remainingAgorot(o), 0);
+  const owedToMeAgorot = owedToMe.reduce((sum, o) => sum + remainingAgorot(o), 0);
+  return {
+    bills,
+    debts,
+    owedToMe,
+    billsAgorot,
+    debtsAgorot,
+    owedToMeAgorot,
+    netAgorot: owedToMeAgorot - debtsAgorot,
+  };
+}
+
+// ---- budgets and goals ----
+
+export interface BudgetRow {
+  category: Category;
+  limitAgorot: number | null;
+  spentAgorot: number;
+  /** Percent of the limit spent, 0 or more (can pass 100). Null without a limit. */
+  usedPercent: number | null;
+}
+
+export function budgetRows(
+  categories: readonly Category[],
+  budgets: readonly Budget[],
+  summary: MonthSummary,
+): BudgetRow[] {
+  return categories.map((category) => {
+    const limit = budgets.find((b) => b.category === category)?.limitAgorot ?? null;
+    const spent = summary.byCategory.find((c) => c.category === category)?.agorot ?? 0;
+    return {
+      category,
+      limitAgorot: limit,
+      spentAgorot: spent,
+      usedPercent: limit === null ? null : Math.round((spent / limit) * 100),
+    };
+  });
+}
+
+/** Whole months from today to the target date, at least 1. Null when there is no date or it has passed. */
+export function monthsLeft(today: string, targetDate: string | null): number | null {
+  if (targetDate === null) return null;
+  const days = diffDays(targetDate, today);
+  if (days <= 0) return null;
+  return Math.max(1, Math.ceil(days / 30));
+}
+
+/** How much to put aside each month to reach the goal in time. Null when there is no future date. */
+export function neededPerMonthAgorot(goal: Goal, today: string): number | null {
+  const months = monthsLeft(today, goal.targetDate);
+  if (months === null) return null;
+  const missing = Math.max(0, goal.targetAgorot - goal.savedAgorot);
+  return Math.ceil(missing / months);
+}
+
+export function goalPercent(goal: Goal): number {
+  return Math.min(100, Math.round((goal.savedAgorot / goal.targetAgorot) * 100));
+}
+
+/** The day after `today`, for Snooze. */
+export function tomorrow(today: string): string {
+  return addDays(today, 1);
+}
+
+/** True for a real date string. */
+export function isRealDate(text: string): boolean {
+  return parseISODate(text) !== null;
+}
+
+export type Observation =
+  | { kind: "lessThanLastMonth"; agorot: number }
+  | { kind: "topCategory"; category: Category; percent: number }
+  | null;
+
+/** One short rule-based remark for Home: spending so far versus the same days last month, or the biggest category. */
+export function observe(transactions: readonly Transaction[], today: string): Observation {
+  const key = monthKey(today);
+  const dayOfMonth = Number(today.slice(8, 10));
+  const prevKey = shiftMonth(key, -1);
+  let current = 0;
+  let previous = 0;
+  for (const t of transactions) {
+    if (t.type !== "expense") continue;
+    const day = Number(t.date.slice(8, 10));
+    if (monthKey(t.date) === key) current += t.amountAgorot;
+    else if (monthKey(t.date) === prevKey && day <= dayOfMonth) previous += t.amountAgorot;
+  }
+  if (previous > 0 && current < previous) return { kind: "lessThanLastMonth", agorot: previous - current };
+  const month = summarizeMonthKey(transactions, key);
+  const top = month.byCategory[0];
+  if (top && month.spentAgorot > 0) {
+    return { kind: "topCategory", category: top.category, percent: Math.round((top.agorot / month.spentAgorot) * 100) };
+  }
+  return null;
 }

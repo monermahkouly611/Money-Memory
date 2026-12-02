@@ -1,134 +1,280 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
-import { diffDays, formatDate, todayISO } from "../lib/dates";
+import { formatDate, monthKey, todayISO } from "../lib/dates";
 import { formatAgorot } from "../lib/money";
-import { groupObligations, summarizeMonth } from "../lib/summary";
+import { cashFlow, goalPercent, neededPerMonthAgorot, needsAttention, observe, summarizeMonth } from "../lib/summary";
 import type { Category, Obligation } from "../lib/types";
+import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
+import { usePlan } from "../state/PlanProvider";
 import { colors, radius, spacing } from "../theme";
-import { AppText, Button, Card, ErrorState, LanguageSwitcher, LoadingState, Row, Screen } from "../ui/primitives";
+import { DueCard } from "../ui/DueCard";
+import {
+  CATEGORY_COLORS,
+  EmptyCard,
+  Header,
+  IconCircle,
+  ProgressBar,
+  SectionTitle,
+  StatCard,
+  Tag,
+  categoryGlyph,
+} from "../ui/kit";
+import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
+import { useRemind } from "../ui/useRemind";
 
-function DueRow({ item, today, onDone }: { item: Obligation; today: string; onDone: (id: string) => void }) {
-  const { t } = useLocale();
-  const days = diffDays(item.dueDate, today);
-  const status =
-    days < 0
-      ? t("home.daysLate", { n: -days })
-      : days === 0
-        ? t("home.dueToday")
-        : days === 1
-          ? t("home.dueTomorrow")
-          : days <= 7
-            ? t("home.dueInDays", { n: days })
-            : t("home.dueOn", { date: formatDate(item.dueDate) });
-  const receivable = item.kind === "owed_to_me";
+const MAX_DUE_SHOWN = 3;
+
+function Legend({ color, label, value }: { color: string; label: string; value: string }) {
   return (
-    <Card>
-      <Row style={styles.between}>
-        <View style={styles.grow}>
-          <AppText variant="heading">{item.name}</AppText>
-          <AppText variant="caption" color={days < 0 ? colors.error : colors.textMuted}>
-            {status}
-          </AppText>
-        </View>
-        <AppText variant="heading" color={receivable ? colors.income : colors.text}>
-          {`${receivable ? "+" : ""}${formatAgorot(item.amountAgorot)}`}
+    <View style={styles.legendItem}>
+      <Row style={styles.legendHead}>
+        <View style={[styles.dot, { backgroundColor: color }]} />
+        <AppText variant="caption" color={colors.textMuted}>
+          {label}
         </AppText>
       </Row>
-      <Button
-        small
-        variant={days < 0 && !receivable ? "danger" : receivable ? "secondary" : "accent"}
-        label={receivable ? t("home.markReceived") : t("home.markPaid")}
-        onPress={() => onDone(item.id)}
-      />
-    </Card>
-  );
-}
-
-function Section({
-  title,
-  items,
-  today,
-  onDone,
-}: {
-  title: string;
-  items: Obligation[];
-  today: string;
-  onDone: (id: string) => void;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <View style={styles.section}>
-      <AppText variant="heading">{`${title} (${items.length})`}</AppText>
-      {items.map((item) => (
-        <DueRow key={item.id} item={item} today={today} onDone={onDone} />
-      ))}
+      <AppText variant="label">{value}</AppText>
     </View>
   );
 }
 
 export function HomeScreen() {
   const { t } = useLocale();
+  const nav = useNav();
+  const remind = useRemind();
   const { obligations, transactions, markDone, loading, loadError, retry } = useEntries();
+  const { goals, moveMoney } = usePlan();
   const today = todayISO();
-  const groups = groupObligations(obligations, today);
   const month = summarizeMonth(transactions, today);
-  const nothingOpen = groups.overdue.length + groups.next7.length + groups.later.length === 0;
-  const maxCategory = month.byCategory[0]?.agorot ?? 1;
+  const flow = cashFlow(month, obligations, today);
+  const attention = needsAttention(obligations, today);
+  const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const goal = goals[0];
+  const remark = observe(transactions, today);
+  const monthNumber = Number(monthKey(today).split("-")[1]);
+  const year = today.slice(0, 4);
+
+  const spentOfIncome =
+    month.incomeAgorot > 0 ? t("home.percentOfIncome", { n: Math.round((month.spentAgorot / month.incomeAgorot) * 100) }) : undefined;
+  const barTotal = Math.max(month.incomeAgorot, month.spentAgorot + flow.reservedAgorot, 1);
+  const free = Math.max(0, flow.freeAgorot);
+
+  const openEntry = (item: Obligation) => nav.push({ name: "form", editing: { source: "obligation", id: item.id } });
 
   return (
     <Screen>
-      <LanguageSwitcher />
-      <AppText variant="display">{t("home.thisMonth")}</AppText>
+      <Header
+        title={t("home.thisMonth")}
+        subtitle={`${t(`month.${monthNumber}`)} ${year}`}
+        onAccount={() => nav.push({ name: "account" })}
+      />
+
       {loading ? <LoadingState /> : null}
       {!loading && loadError ? <ErrorState onRetry={retry} /> : null}
       {loading || loadError ? null : (
         <>
+          <Row style={styles.statRow}>
+            <StatCard label={t("home.income")} value={formatAgorot(month.incomeAgorot)} valueColor={colors.income} glyph="⬇️" />
+            <StatCard
+              label={t("home.spent")}
+              value={formatAgorot(month.spentAgorot)}
+              caption={spentOfIncome}
+              valueColor={colors.accent}
+              glyph="⬆️"
+            />
+          </Row>
 
-      <Row style={styles.summaryRow}>
-        <Card style={styles.summaryCard}>
-          <AppText variant="label" color={colors.textMuted}>
-            {t("home.income")}
-          </AppText>
-          <AppText variant="title" color={colors.income}>
-            {formatAgorot(month.incomeAgorot)}
-          </AppText>
-        </Card>
-        <Card style={styles.summaryCard}>
-          <AppText variant="label" color={colors.textMuted}>
-            {t("home.spent")}
-          </AppText>
-          <AppText variant="title" color={colors.accent}>
-            {formatAgorot(month.spentAgorot)}
-          </AppText>
-        </Card>
-      </Row>
-
-      {month.byCategory.length > 0 ? (
-        <Card>
-          <AppText variant="heading">{t("home.byCategory")}</AppText>
-          {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
-            <View key={category} style={styles.barBlock}>
-              <Row style={styles.between}>
-                <AppText variant="label">{t(`category.${category}`)}</AppText>
-                <AppText variant="label">{formatAgorot(agorot)}</AppText>
-              </Row>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${Math.max(4, Math.round((agorot / maxCategory) * 100))}%` }]} />
+          <Card>
+            <Row style={styles.between}>
+              <View style={styles.grow}>
+                <AppText variant="label" color={colors.textMuted}>
+                  {t("home.buffer")}
+                </AppText>
+                <AppText variant="title" color={flow.freeAgorot < 0 ? colors.error : colors.text}>
+                  {formatAgorot(flow.bufferAgorot)}
+                </AppText>
               </View>
+              <Tag
+                label={flow.freeAgorot >= 0 ? t("home.bufferHealthy") : t("home.bufferTight")}
+                tone={flow.freeAgorot >= 0 ? "green" : "red"}
+              />
+            </Row>
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={`${t("home.spent")} ${formatAgorot(month.spentAgorot)}, ${t("home.reserved")} ${formatAgorot(flow.reservedAgorot)}, ${t("home.free")} ${formatAgorot(flow.freeAgorot)}`}
+              style={styles.flowBar}
+            >
+              <View style={{ flex: month.spentAgorot / barTotal, backgroundColor: colors.accent }} />
+              <View style={{ flex: flow.reservedAgorot / barTotal, backgroundColor: colors.warn }} />
+              <View style={{ flex: free / barTotal, backgroundColor: colors.income }} />
+              <View style={{ flex: Math.max(0, 1 - (month.spentAgorot + flow.reservedAgorot + free) / barTotal), backgroundColor: colors.surfaceLow }} />
             </View>
-          ))}
-        </Card>
-      ) : null}
+            <Row style={styles.legendRow}>
+              <Legend color={colors.accent} label={t("home.spent")} value={formatAgorot(month.spentAgorot)} />
+              <Legend color={colors.warn} label={t("home.reserved")} value={formatAgorot(flow.reservedAgorot)} />
+              <Legend color={colors.income} label={t("home.free")} value={formatAgorot(flow.freeAgorot)} />
+            </Row>
+          </Card>
 
-      <Section title={t("home.overdue")} items={groups.overdue} today={today} onDone={markDone} />
-      <Section title={t("home.next7")} items={groups.next7} today={today} onDone={markDone} />
-      <Section title={t("home.later")} items={groups.later} today={today} onDone={markDone} />
-      {nothingOpen ? (
-        <Card>
-          <AppText color={colors.textMuted}>{t("home.nothingDue")}</AppText>
-        </Card>
-      ) : null}
+          <Row style={styles.statRow}>
+            <Pressable
+              style={styles.grow}
+              onPress={() => nav.push({ name: "billsDebts" })}
+              accessibilityRole="button"
+              accessibilityLabel={t("home.billsDebts")}
+            >
+              <Card>
+                <IconCircle glyph="🧾" />
+                <AppText variant="heading">{t("home.billsDebts")}</AppText>
+              </Card>
+            </Pressable>
+            <Pressable
+              style={styles.grow}
+              onPress={() => nav.push({ name: "subscriptions" })}
+              accessibilityRole="button"
+              accessibilityLabel={t("home.subscriptions")}
+            >
+              <Card>
+                <IconCircle glyph="🔁" />
+                <AppText variant="heading">{t("home.subscriptions")}</AppText>
+              </Card>
+            </Pressable>
+          </Row>
+
+          {month.byCategory.length > 0 ? (
+            <Card>
+              <AppText variant="heading">{t("home.byCategory")}</AppText>
+              <View style={styles.flowBar}>
+                {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
+                  <View key={category} style={{ flex: agorot, backgroundColor: CATEGORY_COLORS[category] }} />
+                ))}
+              </View>
+              {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
+                <Row key={category} style={styles.between}>
+                  <Row style={styles.legendHead}>
+                    <View style={[styles.dot, { backgroundColor: CATEGORY_COLORS[category] }]} />
+                    <AppText>{t(`category.${category}`)}</AppText>
+                  </Row>
+                  <AppText variant="label">
+                    {`${formatAgorot(agorot)} (${Math.round((agorot / month.spentAgorot) * 100)}%)`}
+                  </AppText>
+                </Row>
+              ))}
+            </Card>
+          ) : null}
+
+          <SectionTitle
+            title={t("home.needsYou")}
+            count={attention.length}
+            action={attention.length > 0 ? t("home.seeAll") : undefined}
+            onAction={() => nav.push({ name: "billsDebts" })}
+          />
+          {attention.length === 0 ? (
+            <EmptyCard text={t("home.nothingDue")} />
+          ) : (
+            attention.slice(0, MAX_DUE_SHOWN).map((item) => (
+              <DueCard
+                key={item.id}
+                item={item}
+                today={today}
+                onDone={(id) => void markDone(id)}
+                onOpen={openEntry}
+                onRemind={item.kind === "owed_to_me" ? remind : undefined}
+              />
+            ))
+          )}
+
+          {goal ? (
+            <Card>
+              <Row style={styles.between}>
+                <Row style={styles.legendHead}>
+                  <IconCircle glyph="🛡️" />
+                  <View>
+                    <AppText variant="heading">{goal.name}</AppText>
+                    <AppText variant="caption" color={colors.textMuted}>
+                      {goal.targetDate
+                        ? t("goal.targetWithDate", { amount: formatAgorot(goal.targetAgorot), date: formatDate(goal.targetDate) })
+                        : t("goal.target", { amount: formatAgorot(goal.targetAgorot) })}
+                    </AppText>
+                  </View>
+                </Row>
+                <AppText variant="heading" color={colors.accent}>{`${goalPercent(goal)}%`}</AppText>
+              </Row>
+              <ProgressBar percent={goalPercent(goal)} label={goal.name} />
+              <Row style={styles.between}>
+                <AppText variant="caption" color={colors.textMuted}>
+                  {t("goal.saved", { amount: formatAgorot(goal.savedAgorot) })}
+                </AppText>
+                {neededPerMonthAgorot(goal, today) !== null ? (
+                  <AppText variant="caption" color={colors.textMuted}>
+                    {t("goal.needPerMonth", { amount: formatAgorot(neededPerMonthAgorot(goal, today) ?? 0) })}
+                  </AppText>
+                ) : null}
+              </Row>
+              <AppText variant="label" color={colors.textMuted}>
+                {t("goal.quickBoost")}
+              </AppText>
+              <Row style={styles.statRow}>
+                <View style={styles.grow}>
+                  <Button small variant="secondary" label={t("goal.move", { amount: "₪100" })} onPress={() => void moveMoney(goal.id, 10_000)} />
+                </View>
+                <View style={styles.grow}>
+                  <Button small variant="secondary" label={t("goal.move", { amount: "₪500" })} onPress={() => void moveMoney(goal.id, 50_000)} />
+                </View>
+              </Row>
+            </Card>
+          ) : (
+            <Card>
+              <AppText variant="heading">{t("goal.noneTitle")}</AppText>
+              <AppText color={colors.textMuted}>{t("goal.noneText")}</AppText>
+              <Button small variant="accent" label={t("goal.create")} onPress={() => nav.push({ name: "goal" })} />
+            </Card>
+          )}
+
+          <SectionTitle title={t("home.recent")} action={t("home.viewAll")} onAction={() => nav.setTab("history")} />
+          {recent.length === 0 ? (
+            <EmptyCard text={t("entries.empty")} />
+          ) : (
+            <Card>
+              {recent.map((tx) => (
+                <Pressable
+                  key={tx.id}
+                  onPress={() => nav.push({ name: "form", editing: { source: "transaction", id: tx.id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${tx.name}, ${formatAgorot(tx.amountAgorot)}`}
+                >
+                  <Row style={styles.recentRow}>
+                    <IconCircle
+                      glyph={tx.type === "income" ? "💵" : categoryGlyph(tx.category)}
+                      tone={tx.type === "income" ? "green" : "purple"}
+                    />
+                    <View style={styles.grow}>
+                      <AppText variant="heading">{tx.name}</AppText>
+                      <AppText variant="caption" color={colors.textMuted}>
+                        {`${formatDate(tx.date)} · ${tx.type === "income" ? t("kind.income") : t(`category.${tx.category}`)}`}
+                      </AppText>
+                    </View>
+                    <AppText variant="heading" color={tx.type === "income" ? colors.income : colors.text}>
+                      {`${tx.type === "income" ? "+" : "-"}${formatAgorot(tx.amountAgorot)}`}
+                    </AppText>
+                  </Row>
+                </Pressable>
+              ))}
+            </Card>
+          )}
+
+          {remark ? (
+            <Card style={styles.remark}>
+              <AppText variant="heading">{t("home.observation")}</AppText>
+              <AppText color={colors.textMuted}>
+                {remark.kind === "lessThanLastMonth"
+                  ? t("home.obsLess", { amount: formatAgorot(remark.agorot) })
+                  : t("home.obsTop", { category: t(`category.${remark.category}`), n: remark.percent })}
+              </AppText>
+            </Card>
+          ) : null}
         </>
       )}
     </Screen>
@@ -136,12 +282,14 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  between: { justifyContent: "space-between", gap: spacing.md },
+  statRow: { gap: spacing.md },
+  between: { justifyContent: "space-between", alignItems: "center", gap: spacing.md },
   grow: { flex: 1 },
-  summaryRow: { gap: spacing.md },
-  summaryCard: { flex: 1 },
-  section: { gap: spacing.md },
-  barBlock: { gap: 6 },
-  barTrack: { height: 8, borderRadius: radius.pill, backgroundColor: colors.accentSoft, overflow: "hidden" },
-  barFill: { height: 8, borderRadius: radius.pill, backgroundColor: colors.accent },
+  flowBar: { flexDirection: "row", height: 12, borderRadius: radius.pill, overflow: "hidden", backgroundColor: colors.surfaceLow },
+  legendRow: { justifyContent: "space-between", gap: spacing.sm },
+  legendItem: { flex: 1, gap: spacing.xs },
+  legendHead: { alignItems: "center", gap: spacing.sm },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  recentRow: { alignItems: "center", gap: spacing.md, minHeight: 56 },
+  remark: { backgroundColor: colors.accentSoft },
 });

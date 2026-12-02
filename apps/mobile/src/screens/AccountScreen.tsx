@@ -1,0 +1,100 @@
+import { useEffect, useState } from "react";
+import { Alert, Share, View } from "react-native";
+import { accountApi } from "../api/client";
+import { useLocale } from "../i18n/LocaleProvider";
+import { buildExport } from "../lib/export";
+import { useNav } from "../nav/NavProvider";
+import { useEntries } from "../state/EntriesProvider";
+import { usePlan } from "../state/PlanProvider";
+import { useSession } from "../state/SessionContext";
+import { colors } from "../theme";
+import { Header, SectionTitle } from "../ui/kit";
+import { AppText, Button, Card, LanguageSwitcher } from "../ui/primitives";
+import { Screen } from "../ui/primitives";
+
+const APP_VERSION = "1.0";
+
+export function AccountScreen() {
+  const { t } = useLocale();
+  const nav = useNav();
+  const session = useSession();
+  const { obligations, transactions } = useEntries();
+  const { budgets, goals } = usePlan();
+  const [email, setEmail] = useState<string | null>(null);
+  const [emailFailed, setEmailFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    accountApi
+      .me()
+      .then((me) => alive && setEmail(me.email))
+      .catch(() => alive && setEmailFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function exportData() {
+    const message = buildExport({ email: email ?? "", obligations, transactions, budgets, goals, now: new Date() });
+    try {
+      await Share.share({ message, title: t("account.exportTitle") });
+    } catch {
+      // The person closed the share sheet.
+    }
+  }
+
+  function confirmDelete() {
+    Alert.alert(t("account.deleteConfirmTitle"), t("account.deleteConfirmText"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("account.deleteConfirmButton"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await accountApi.deleteAccount();
+            session.endSession();
+          } catch {
+            Alert.alert(t("error.generic"));
+          }
+        },
+      },
+    ]);
+  }
+
+  return (
+    <Screen>
+      <Header title={t("account.title")} onBack={() => nav.pop()} />
+
+      <Card>
+        <AppText variant="label" color={colors.textMuted}>
+          {t("account.email")}
+        </AppText>
+        <AppText variant="heading">{email ?? (emailFailed ? "—" : t("common.loading"))}</AppText>
+      </Card>
+
+      <Card>
+        <AppText variant="heading">{t("account.language")}</AppText>
+        <LanguageSwitcher />
+      </Card>
+
+      <Card>
+        <AppText variant="heading">{t("account.reminders")}</AppText>
+        <AppText color={colors.textMuted}>{t("account.remindersText")}</AppText>
+      </Card>
+
+      <SectionTitle title={t("account.privacy")} />
+      <Card>
+        <AppText color={colors.textMuted}>{t("account.privacyText")}</AppText>
+        <Button variant="secondary" label={t("account.export")} onPress={() => void exportData()} />
+      </Card>
+
+      <View>
+        <Button variant="secondary" label={t("account.signOut")} onPress={() => session.endSession()} />
+      </View>
+      <Button variant="danger" label={t("account.delete")} onPress={confirmDelete} />
+      <AppText variant="caption" color={colors.textSubtle}>
+        {t("account.version", { version: APP_VERSION })}
+      </AppText>
+    </Screen>
+  );
+}

@@ -1,4 +1,15 @@
-import type { ObligationDto, ObligationInput, Page, TransactionDto, TransactionInput } from "@money-memory/shared";
+import type {
+  BudgetDto,
+  BudgetInput,
+  GoalDeposit,
+  GoalDto,
+  GoalInput,
+  ObligationDto,
+  ObligationInput,
+  Page,
+  TransactionDto,
+  TransactionInput,
+} from "@money-memory/shared";
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
@@ -81,6 +92,8 @@ export const entriesApi = {
   updateObligation: (id: string, input: ObligationInput) =>
     apiRequest<ObligationDto>("PUT", `/obligations/${id}`, input),
   deleteObligation: (id: string) => apiRequest<void>("DELETE", `/obligations/${id}`),
+  cancelSubscription: (id: string) => apiRequest<ObligationDto>("POST", `/obligations/${id}/cancel`),
+  restoreSubscription: (id: string) => apiRequest<ObligationDto>("POST", `/obligations/${id}/restore`),
   markDone: (id: string) =>
     apiRequest<{ done: ObligationDto; next: ObligationDto | null }>("POST", `/obligations/${id}/done`),
   listTransactions: () => fetchAllPages<TransactionDto>("/transactions"),
@@ -88,4 +101,20 @@ export const entriesApi = {
   updateTransaction: (id: string, input: TransactionInput) =>
     apiRequest<TransactionDto>("PUT", `/transactions/${id}`, input),
   deleteTransaction: (id: string) => apiRequest<void>("DELETE", `/transactions/${id}`),
+};
+
+export const planApi = {
+  listBudgets: () => fetchAllPages<BudgetDto>("/budgets"),
+  setBudget: (category: string, input: BudgetInput) => apiRequest<BudgetDto>("PUT", `/budgets/${category}`, input),
+  deleteBudget: (category: string) => apiRequest<void>("DELETE", `/budgets/${category}`),
+  listGoals: () => fetchAllPages<GoalDto>("/goals"),
+  createGoal: (input: GoalInput) => apiRequest<GoalDto>("POST", "/goals", input),
+  updateGoal: (id: string, input: GoalInput) => apiRequest<GoalDto>("PUT", `/goals/${id}`, input),
+  deleteGoal: (id: string) => apiRequest<void>("DELETE", `/goals/${id}`),
+  deposit: (id: string, input: GoalDeposit) => apiRequest<GoalDto>("POST", `/goals/${id}/deposit`, input),
+};
+
+export const accountApi = {
+  me: () => apiRequest<{ id: string; email: string; locale: string }>("GET", "/me"),
+  deleteAccount: () => apiRequest<void>("DELETE", "/me"),
 };

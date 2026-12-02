@@ -7,10 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Alert } from "react-native";
 import { entriesApi } from "../api/client";
-import { errorKey } from "../api/errors";
-import { useLocale } from "../i18n/LocaleProvider";
 import {
   isObligationKind,
   type EditTarget,
@@ -18,6 +15,7 @@ import {
   type Obligation,
   type Transaction,
 } from "../lib/types";
+import { useFailAlert } from "./useFailAlert";
 
 interface EntriesApi {
   obligations: Obligation[];
@@ -29,6 +27,9 @@ interface EntriesApi {
   /** Each action resolves to true when the server accepted it; failures already showed an alert. */
   save: (draft: EntryDraft, editing?: EditTarget) => Promise<boolean>;
   remove: (target: EditTarget) => Promise<boolean>;
+  /** Marks a subscription cancelled, or brings it back (Undo). */
+  cancelSubscription: (id: string) => Promise<boolean>;
+  restoreSubscription: (id: string) => Promise<boolean>;
   /** Marks a bill as paid or a debt as received. The server creates the next bill of a repeating bill. */
   markDone: (id: string) => Promise<boolean>;
 }
@@ -40,18 +41,12 @@ function byDueDate(a: Obligation, b: Obligation): number {
 }
 
 export function EntriesProvider({ children }: { children: ReactNode }) {
-  const { t } = useLocale();
   const [obligations, setObligations] = useState<Obligation[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  const fail = useCallback(
-    (error: unknown) => {
-      Alert.alert(t("app.name"), t(errorKey(error)), [{ text: t("common.ok") }]);
-    },
-    [t],
-  );
+  const fail = useFailAlert();
 
   const reload = useCallback(async () => {
     const [o, tx] = await Promise.all([entriesApi.listObligations(), entriesApi.listTransactions()]);
@@ -113,12 +108,17 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
         const existingId = editing && sameSource ? editing.id : undefined;
 
         if (isObligationKind(draft.kind)) {
+          const isDebt = draft.kind === "i_owe" || draft.kind === "owed_to_me";
+          const hasPlan = isDebt && draft.installmentTotal !== null && draft.installmentNumber !== null;
+          const repeatsOnItsOwn = draft.kind === "bill" || draft.kind === "subscription";
           const input = {
             kind: draft.kind,
             name: draft.name,
             amountAgorot: draft.amountAgorot,
             dueDate: draft.date,
-            repeat: draft.kind === "bill" ? draft.repeat : ("none" as const),
+            repeat: hasPlan ? ("monthly" as const) : repeatsOnItsOwn ? draft.repeat : ("none" as const),
+            installmentNumber: hasPlan ? draft.installmentNumber : null,
+            installmentTotal: hasPlan ? draft.installmentTotal : null,
           };
           const saved = existingId
             ? await entriesApi.updateObligation(existingId, input)
@@ -150,6 +150,36 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
     [fail],
   );
 
+  const replaceObligation = useCallback((saved: Obligation) => {
+    setObligations((prev) => prev.map((o) => (o.id === saved.id ? saved : o)));
+  }, []);
+
+  const cancelSubscription = useCallback(
+    async (id: string) => {
+      try {
+        replaceObligation(await entriesApi.cancelSubscription(id));
+        return true;
+      } catch (error) {
+        fail(error);
+        return false;
+      }
+    },
+    [fail, replaceObligation],
+  );
+
+  const restoreSubscription = useCallback(
+    async (id: string) => {
+      try {
+        replaceObligation(await entriesApi.restoreSubscription(id));
+        return true;
+      } catch (error) {
+        fail(error);
+        return false;
+      }
+    },
+    [fail, replaceObligation],
+  );
+
   const markDone = useCallback(
     async (id: string) => {
       try {
@@ -168,8 +198,19 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<EntriesApi>(
-    () => ({ obligations, transactions, loading, loadError, retry: load, save, remove, markDone }),
-    [obligations, transactions, loading, loadError, load, save, remove, markDone],
+    () => ({
+      obligations,
+      transactions,
+      loading,
+      loadError,
+      retry: load,
+      save,
+      remove,
+      markDone,
+      cancelSubscription,
+      restoreSubscription,
+    }),
+    [obligations, transactions, loading, loadError, load, save, remove, markDone, cancelSubscription, restoreSubscription],
   );
   return <EntriesContext.Provider value={value}>{children}</EntriesContext.Provider>;
 }

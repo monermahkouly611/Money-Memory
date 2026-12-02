@@ -1,4 +1,4 @@
-export type ObligationKind = "bill" | "i_owe" | "owed_to_me";
+export type ObligationKind = "bill" | "i_owe" | "owed_to_me" | "subscription";
 export type TransactionType = "expense" | "income";
 export type EntryKind = ObligationKind | TransactionType;
 export type Repeat = "none" | "weekly" | "monthly" | "yearly";
@@ -11,8 +11,8 @@ export type Category =
   | "fun"
   | "other";
 
-export const OBLIGATION_KINDS: readonly ObligationKind[] = ["bill", "i_owe", "owed_to_me"];
-export const ENTRY_KINDS: readonly EntryKind[] = ["bill", "expense", "income", "i_owe", "owed_to_me"];
+export const OBLIGATION_KINDS: readonly ObligationKind[] = ["bill", "i_owe", "owed_to_me", "subscription"];
+export const ENTRY_KINDS: readonly EntryKind[] = ["bill", "expense", "income", "i_owe", "owed_to_me", "subscription"];
 export const REPEATS: readonly Repeat[] = ["none", "weekly", "monthly", "yearly"];
 export const CATEGORIES: readonly Category[] = [
   "groceries",
@@ -33,6 +33,11 @@ export interface Obligation {
   dueDate: string;
   repeat: Repeat;
   paidAt: string | null;
+  /** Set when a subscription was marked cancelled. */
+  cancelledAt: string | null;
+  /** Installment plan, for example payment 2 of 4. */
+  installmentNumber: number | null;
+  installmentTotal: number | null;
   previousId: string | null;
 }
 
@@ -53,6 +58,8 @@ export interface EntryDraft {
   date: string;
   category: Category;
   repeat: Repeat;
+  installmentNumber: number | null;
+  installmentTotal: number | null;
 }
 
 export interface EditTarget {
@@ -61,5 +68,21 @@ export interface EditTarget {
 }
 
 export function isObligationKind(kind: EntryKind): kind is ObligationKind {
-  return kind === "bill" || kind === "i_owe" || kind === "owed_to_me";
+  return kind === "bill" || kind === "i_owe" || kind === "owed_to_me" || kind === "subscription";
+}
+
+/** Savings goal, as the API returns it. */
+export interface Goal {
+  id: string;
+  name: string;
+  targetAgorot: number;
+  savedAgorot: number;
+  targetDate: string | null;
+}
+
+/** Monthly limit of one category. */
+export interface Budget {
+  id: string;
+  category: Category;
+  limitAgorot: number;
 }
