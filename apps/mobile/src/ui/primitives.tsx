@@ -1,6 +1,7 @@
 import type { Locale } from "@money-memory/shared";
 import { Children, type ReactNode } from "react";
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -16,7 +17,7 @@ import {
 } from "react-native";
 import { LOCALES } from "../i18n";
 import { useLocale } from "../i18n/LocaleProvider";
-import { colors, radius, spacing } from "../theme";
+import { colors, radius, spacing, TOUCH_TARGET } from "../theme";
 
 const TOP_INSET = Platform.OS === "ios" ? 56 : (StatusBar.currentHeight ?? 24) + 8;
 
@@ -64,8 +65,10 @@ export function AppText({
   onPress?: () => void;
 }) {
   const dir = useDir();
+  const isHeading = variant === "display" || variant === "title" || variant === "heading";
   return (
     <Text
+      accessibilityRole={isHeading ? "header" : undefined}
       numberOfLines={numberOfLines}
       onPress={onPress}
       style={[styles.text, textVariants[variant], dir.textAlign, color ? { color } : null, style]}
@@ -91,9 +94,9 @@ export function BackButton({ onPress }: { onPress: () => void }) {
         accessibilityLabel={t("common.back")}
         hitSlop={12}
         style={{
-          width: 44,
-          height: 44,
-          borderRadius: 22,
+          width: TOUCH_TARGET,
+          height: TOUCH_TARGET,
+          borderRadius: TOUCH_TARGET / 2,
           backgroundColor: colors.surface,
           alignItems: "center",
           justifyContent: "center",
@@ -108,6 +111,41 @@ export function BackButton({ onPress }: { onPress: () => void }) {
           {rtl ? "\u203A" : "\u2039"}
         </Text>
       </Pressable>
+    </View>
+  );
+}
+
+/** Shown while the first load runs. Screen readers announce it. */
+export function LoadingState() {
+  const { t } = useLocale();
+  return (
+    <Card>
+      <View accessible accessibilityRole="progressbar" accessibilityLabel={t("state.loading")} style={styles.stateBody}>
+        <ActivityIndicator color={colors.primary} />
+        <AppText color={colors.textMuted}>{t("state.loading")}</AppText>
+      </View>
+    </Card>
+  );
+}
+
+/** Shown when the data could not be loaded, with a way to try again. */
+export function ErrorState({ onRetry }: { onRetry: () => void }) {
+  const { t } = useLocale();
+  return (
+    <Card>
+      <View accessibilityLiveRegion="polite" style={styles.stateBody}>
+        <AppText color={colors.error}>{t("state.error")}</AppText>
+      </View>
+      <Button label={t("state.retry")} onPress={onRetry} variant="secondary" />
+    </Card>
+  );
+}
+
+/** Short confirmation (saved, deleted). Screen readers announce it when it appears. */
+export function Notice({ text }: { text: string }) {
+  return (
+    <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.notice}>
+      <Text style={styles.noticeText}>{text}</Text>
     </View>
   );
 }
@@ -176,7 +214,8 @@ export function Field({
     <View style={styles.field}>
       <AppText variant="label">{label}</AppText>
       <TextInput
-        placeholderTextColor={colors.outline}
+        placeholderTextColor={colors.textSubtle}
+        accessibilityLabel={label}
         {...input}
         style={[styles.input, dir.textAlign, error ? styles.inputError : null]}
       />
@@ -185,7 +224,7 @@ export function Field({
           {error}
         </AppText>
       ) : hint ? (
-        <AppText variant="caption" color={colors.outline}>
+        <AppText variant="caption" color={colors.textSubtle}>
           {hint}
         </AppText>
       ) : null}
@@ -302,7 +341,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.lg,
   },
-  buttonSmall: { minHeight: 40, borderRadius: radius.sm, paddingHorizontal: spacing.md },
+  buttonSmall: { minHeight: TOUCH_TARGET, borderRadius: radius.sm, paddingHorizontal: spacing.md },
   buttonLabel: { fontSize: 16, fontWeight: "700" },
   buttonLabelSmall: { fontSize: 14 },
   field: { gap: spacing.sm },
@@ -316,7 +355,7 @@ const styles = StyleSheet.create({
   },
   inputError: { borderWidth: 1, borderColor: colors.error },
   chip: {
-    minHeight: 40,
+    minHeight: TOUCH_TARGET,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceLow,
@@ -339,5 +378,17 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: colors.primary },
   checkmark: { color: colors.onPrimary, fontSize: 18, fontWeight: "700" },
   checkboxBody: { flex: 1 },
+  stateBody: { gap: spacing.md, alignItems: "center" },
+  notice: {
+    position: "absolute",
+    top: TOP_INSET,
+    alignSelf: "center",
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    elevation: 8,
+  },
+  noticeText: { color: colors.onPrimary, fontSize: 15, fontWeight: "700" },
   langRow: { gap: spacing.sm, justifyContent: "center" },
 });

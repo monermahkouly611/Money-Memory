@@ -15,7 +15,7 @@ function formatCountdown(seconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code: string) => void; label: string }) {
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -44,6 +44,7 @@ function CodeBoxes({ value, onChange }: { value: string; onChange: (code: string
         maxLength={6}
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
+        accessibilityLabel={label}
         caretHidden
         selectionColor="transparent"
         style={styles.overlayInput}
@@ -149,10 +150,11 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
           <BackButton onPress={() => setStep("email")} />
           <AppText variant="heading">{t("auth.codeTitle")}</AppText>
           <AppText color={colors.textMuted}>{t("auth.codeSubtitle")}</AppText>
-          <AppText variant="caption" color={colors.outline}>
+          <AppText variant="caption" color={colors.textSubtle}>
             {email.trim()}
           </AppText>
           <CodeBoxes
+            label={t("auth.codeTitle")}
             value={code}
             onChange={(next) => {
               setCode(next);
@@ -189,14 +191,14 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
             </AppText>
           </Pressable>
           {__DEV__ ? (
-            <AppText variant="caption" color={colors.outline} style={styles.centerText}>
+            <AppText variant="caption" color={colors.textSubtle} style={styles.centerText}>
               {t("auth.devHint", { code: DEV_CODE })}
             </AppText>
           ) : null}
         </Card>
       )}
 
-      <AppText variant="caption" color={colors.outline} style={[styles.centerText, dir.textAlign]}>
+      <AppText variant="caption" color={colors.textSubtle} style={[styles.centerText, dir.textAlign]}>
         {t("auth.privacyNote")}
       </AppText>
     </Screen>

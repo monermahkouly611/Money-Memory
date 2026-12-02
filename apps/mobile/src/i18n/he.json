@@ -105,5 +105,10 @@
   "suggest.expense.fun": "קולנוע|משחקים|טיול",
   "suggest.expense.other": "מתנה|עמלה",
   "form.example": "לדוגמה: {list}",
-  "form.suggestions": "בחירה מהירה"
+  "form.suggestions": "בחירה מהירה",
+  "state.loading": "טוענים את הנתונים…",
+  "state.error": "לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.",
+  "state.retry": "נסו שוב",
+  "form.saved": "נשמר",
+  "form.deleted": "נמחק"
 }

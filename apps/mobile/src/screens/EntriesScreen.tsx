@@ -5,7 +5,7 @@ import { formatAgorot } from "../lib/money";
 import type { EditTarget } from "../lib/types";
 import { useEntries } from "../state/EntriesProvider";
 import { colors, spacing } from "../theme";
-import { AppText, Card, Row, Screen } from "../ui/primitives";
+import { AppText, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
 
 interface Item {
   key: string;
@@ -20,7 +20,7 @@ interface Item {
 
 export function EntriesScreen({ onEdit }: { onEdit: (target: EditTarget) => void }) {
   const { t } = useLocale();
-  const { obligations, transactions } = useEntries();
+  const { obligations, transactions, loading, loadError, retry } = useEntries();
 
   const items: Item[] = [
     ...obligations.map<Item>((o) => ({
@@ -48,13 +48,22 @@ export function EntriesScreen({ onEdit }: { onEdit: (target: EditTarget) => void
   return (
     <Screen>
       <AppText variant="display">{t("entries.title")}</AppText>
-      {items.length === 0 ? (
+      {loading ? (
+        <LoadingState />
+      ) : loadError ? (
+        <ErrorState onRetry={retry} />
+      ) : items.length === 0 ? (
         <Card>
           <AppText color={colors.textMuted}>{t("entries.empty")}</AppText>
         </Card>
       ) : (
         items.map((item) => (
-          <Pressable key={item.key} onPress={() => onEdit(item.target)}>
+          <Pressable
+            key={item.key}
+            onPress={() => onEdit(item.target)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.name}, ${item.kindLabel}, ${formatDate(item.date)}, ${item.positive ? "+" : ""}${item.amount}`}
+          >
             <Card>
               <Row style={styles.between}>
                 <View style={styles.grow}>

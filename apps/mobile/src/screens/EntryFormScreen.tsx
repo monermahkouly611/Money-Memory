@@ -17,7 +17,7 @@ import { useEntries } from "../state/EntriesProvider";
 import { colors } from "../theme";
 import { AppText, BackButton, Button, Card, Chip, ChipRow, Field, Screen } from "../ui/primitives";
 
-export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; onClose: () => void }) {
+export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; onClose: (result?: "saved" | "deleted") => void }) {
   const { t } = useLocale();
   const { obligations, transactions, save, remove } = useEntries();
 
@@ -62,7 +62,7 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
     setSaving(true);
     const ok = await save({ kind, name: trimmed, amountAgorot: agorot, date: date.trim(), category, repeat }, editing);
     setSaving(false);
-    if (ok) onClose();
+    if (ok) onClose("saved");
   }
 
   function confirmDelete() {
@@ -73,7 +73,7 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
         text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
-          if (await remove(editing)) onClose();
+          if (await remove(editing)) onClose("deleted");
         },
       },
     ]);
@@ -81,7 +81,7 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
 
   return (
     <Screen>
-      <BackButton onPress={onClose} />
+      <BackButton onPress={() => onClose()} />
       <AppText variant="display">{editing ? t("form.titleEdit") : t("form.titleAdd")}</AppText>
 
       <Card>
@@ -110,7 +110,7 @@ export function EntryFormScreen({ editing, onClose }: { editing?: EditTarget; on
           placeholder={t("form.example", { list: suggestions.slice(0, 3).join(", ") })}
           error={errors.name}
         />
-        <AppText variant="caption" color={colors.outline}>
+        <AppText variant="caption" color={colors.textSubtle}>
           {t("form.suggestions")}
         </AppText>
         <ChipRow>

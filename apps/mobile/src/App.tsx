@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { LocaleProvider, useLocale } from "./i18n/LocaleProvider";
 import type { EditTarget } from "./lib/types";
@@ -9,7 +9,7 @@ import { HomeScreen } from "./screens/HomeScreen";
 import { SignInScreen } from "./screens/SignInScreen";
 import { EntriesProvider } from "./state/EntriesProvider";
 import { colors, radius, spacing } from "./theme";
-import { AppText, useDir } from "./ui/primitives";
+import { AppText, Notice, useDir } from "./ui/primitives";
 
 type Stage = "signin" | "consent" | "main";
 type Tab = "home" | "entries";
@@ -20,9 +20,25 @@ function Main() {
   const dir = useDir();
   const [tab, setTab] = useState<Tab>("home");
   const [form, setForm] = useState<FormState>({ open: false });
+  const [notice, setNotice] = useState<"saved" | "deleted" | null>(null);
+
+  // A short confirmation after saving or deleting; it goes away by itself.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 2500);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   if (form.open) {
-    return <EntryFormScreen editing={form.editing} onClose={() => setForm({ open: false })} />;
+    return (
+      <EntryFormScreen
+        editing={form.editing}
+        onClose={(result) => {
+          setForm({ open: false });
+          setNotice(result ?? null);
+        }}
+      />
+    );
   }
 
   return (
@@ -34,7 +50,7 @@ function Main() {
       )}
       <View style={[dir.row, styles.tabBar]}>
         <Pressable style={styles.tab} onPress={() => setTab("home")} accessibilityRole="button">
-          <AppText variant="label" color={tab === "home" ? colors.primary : colors.outline} style={styles.tabLabel}>
+          <AppText variant="label" color={tab === "home" ? colors.primary : colors.textSubtle} style={styles.tabLabel}>
             {t("tab.home")}
           </AppText>
         </Pressable>
@@ -49,11 +65,12 @@ function Main() {
           </AppText>
         </Pressable>
         <Pressable style={styles.tab} onPress={() => setTab("entries")} accessibilityRole="button">
-          <AppText variant="label" color={tab === "entries" ? colors.primary : colors.outline} style={styles.tabLabel}>
+          <AppText variant="label" color={tab === "entries" ? colors.primary : colors.textSubtle} style={styles.tabLabel}>
             {t("tab.entries")}
           </AppText>
         </Pressable>
       </View>
+      {notice ? <Notice text={t(`form.${notice}`)} /> : null}
     </View>
   );
 }

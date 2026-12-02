@@ -105,5 +105,10 @@
   "suggest.expense.fun": "سينما|ألعاب|رحلة",
   "suggest.expense.other": "هدية|رسوم",
   "form.example": "مثلًا: {list}",
-  "form.suggestions": "اختيار سريع"
+  "form.suggestions": "اختيار سريع",
+  "state.loading": "جارٍ تحميل البيانات…",
+  "state.error": "تعذّر تحميل البيانات. تحقّق من الاتصال وحاول مجددًا.",
+  "state.retry": "حاول مجددًا",
+  "form.saved": "تم الحفظ",
+  "form.deleted": "تم الحذف"
 }

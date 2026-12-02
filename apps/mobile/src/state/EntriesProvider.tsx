@@ -23,6 +23,9 @@ interface EntriesApi {
   obligations: Obligation[];
   transactions: Transaction[];
   loading: boolean;
+  /** True when the first load failed; the screens show a retry button. */
+  loadError: boolean;
+  retry: () => void;
   /** Each action resolves to true when the server accepted it; failures already showed an alert. */
   save: (draft: EntryDraft, editing?: EditTarget) => Promise<boolean>;
   remove: (target: EditTarget) => Promise<boolean>;
@@ -41,6 +44,7 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
   const [obligations, setObligations] = useState<Obligation[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const fail = useCallback(
     (error: unknown) => {
@@ -55,13 +59,18 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
     setTransactions(tx);
   }, []);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
+    setLoadError(false);
     reload()
-      .catch(fail)
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
-    // Load once after sign-in.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reload]);
+
+  // Load once after sign-in; the screens offer a retry if it fails.
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const remove = useCallback(
     async (target: EditTarget) => {
@@ -159,8 +168,8 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<EntriesApi>(
-    () => ({ obligations, transactions, loading, save, remove, markDone }),
-    [obligations, transactions, loading, save, remove, markDone],
+    () => ({ obligations, transactions, loading, loadError, retry: load, save, remove, markDone }),
+    [obligations, transactions, loading, loadError, load, save, remove, markDone],
   );
   return <EntriesContext.Provider value={value}>{children}</EntriesContext.Provider>;
 }

@@ -105,5 +105,10 @@
   "suggest.expense.fun": "Cinema|Games|Trip",
   "suggest.expense.other": "Gift|Fee",
   "form.example": "For example: {list}",
-  "form.suggestions": "Quick picks"
+  "form.suggestions": "Quick picks",
+  "state.loading": "Loading your data…",
+  "state.error": "We could not load your data. Check your connection and try again.",
+  "state.retry": "Try again",
+  "form.saved": "Saved",
+  "form.deleted": "Deleted"
 }

@@ -6,7 +6,7 @@ import { groupObligations, summarizeMonth } from "../lib/summary";
 import type { Category, Obligation } from "../lib/types";
 import { useEntries } from "../state/EntriesProvider";
 import { colors, radius, spacing } from "../theme";
-import { AppText, Button, Card, LanguageSwitcher, Row, Screen } from "../ui/primitives";
+import { AppText, Button, Card, ErrorState, LanguageSwitcher, LoadingState, Row, Screen } from "../ui/primitives";
 
 function DueRow({ item, today, onDone }: { item: Obligation; today: string; onDone: (id: string) => void }) {
   const { t } = useLocale();
@@ -69,7 +69,7 @@ function Section({
 
 export function HomeScreen() {
   const { t } = useLocale();
-  const { obligations, transactions, markDone } = useEntries();
+  const { obligations, transactions, markDone, loading, loadError, retry } = useEntries();
   const today = todayISO();
   const groups = groupObligations(obligations, today);
   const month = summarizeMonth(transactions, today);
@@ -80,6 +80,10 @@ export function HomeScreen() {
     <Screen>
       <LanguageSwitcher />
       <AppText variant="display">{t("home.thisMonth")}</AppText>
+      {loading ? <LoadingState /> : null}
+      {!loading && loadError ? <ErrorState onRetry={retry} /> : null}
+      {loading || loadError ? null : (
+        <>
 
       <Row style={styles.summaryRow}>
         <Card style={styles.summaryCard}>
@@ -125,6 +129,8 @@ export function HomeScreen() {
           <AppText color={colors.textMuted}>{t("home.nothingDue")}</AppText>
         </Card>
       ) : null}
+        </>
+      )}
     </Screen>
   );
 }
