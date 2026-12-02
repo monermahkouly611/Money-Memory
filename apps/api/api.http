@@ -97,6 +97,63 @@ Authorization: Bearer {{token}}
 GET {{host}}/obligations
 Authorization: Bearer {{token}}
 
+### 17b. Subscription: expect 201. Then POST .../cancel and .../restore on its id: expect 200 each (cancelledAt set, then null)
+POST {{api}}/obligations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "subscription", "name": "Netflix", "amountAgorot": 4500, "dueDate": "2026-12-22", "repeat": "monthly" }
+
+### 17c. Installment plan, payment 2 of 4: expect 201. Mark paid until the last: no "next" at the end
+POST {{api}}/obligations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "i_owe", "name": "TV", "amountAgorot": 60000, "dueDate": "2026-12-10", "repeat": "monthly", "installmentNumber": 2, "installmentTotal": 4 }
+
+### 17d. Failure: installment number bigger than the total: expect 400
+POST {{api}}/obligations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "i_owe", "name": "Bad", "amountAgorot": 60000, "dueDate": "2026-12-10", "repeat": "monthly", "installmentNumber": 5, "installmentTotal": 4 }
+
+### 17e. Set the groceries limit: expect 200. A second call changes it. DELETE .../budgets/groceries: 204, then 404
+PUT {{api}}/budgets/groceries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "limitAgorot": 150000 }
+
+### 17f. List limits: expect 200 and { items, page, limit, total }
+GET {{api}}/budgets
+Authorization: Bearer {{token}}
+
+### 17g. Failure: limit 0 expect 400, unknown category expect 404
+PUT {{api}}/budgets/groceries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "limitAgorot": 0 }
+
+### 17h. Create a savings goal: expect 201
+POST {{api}}/goals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Emergency fund", "targetAgorot": 1000000, "targetDate": "2027-08-20" }
+
+### 17i. Move 100 shekel into the goal (use the goal id from 17h): expect 200, savedAgorot 10000. A negative amount bigger than the saved money: 400
+POST {{api}}/goals/PASTE_GOAL_ID/deposit
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "amountAgorot": 10000 }
+
+### 17j. List goals: expect 200
+GET {{api}}/goals
+Authorization: Bearer {{token}}
+
 ### 18. Delete the account and everything in it (do this last, on a test account): expect 204. Then GET {{api}}/me expects 401
 DELETE {{api}}/me
 Authorization: Bearer {{token}}

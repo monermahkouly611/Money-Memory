@@ -145,3 +145,79 @@ describe("transactions", () => {
     expect((await request(ctx.app).get("/v1/transactions").set(b).expect(200)).body.items).toHaveLength(0);
   });
 });
+
+describe("subscriptions and installments", () => {
+  const sub = { kind: "subscription", name: "Netflix", amountAgorot: 4500, dueDate: "2026-12-22", repeat: "monthly" };
+  const plan = {
+    kind: "i_owe",
+    name: "TV",
+    amountAgorot: 60000,
+    dueDate: "2026-12-10",
+    repeat: "monthly",
+    installmentNumber: 2,
+    installmentTotal: 4,
+  };
+
+  it("cancels and restores a subscription; a cancelled one creates no next payment", async () => {
+    const { ctx, a } = await twoUsers();
+    const created = await request(ctx.app).post("/v1/obligations").set(a).send(sub).expect(201);
+    expect(created.body.cancelledAt).toBeNull();
+    const cancelled = await request(ctx.app).post(`/v1/obligations/${created.body.id}/cancel`).set(a).expect(200);
+    expect(cancelled.body.cancelledAt).not.toBeNull();
+    const done = await request(ctx.app).post(`/v1/obligations/${created.body.id}/done`).set(a).expect(200);
+    expect(done.body.next).toBeNull();
+    const restored = await request(ctx.app).post(`/v1/obligations/${created.body.id}/restore`).set(a).expect(200);
+    expect(restored.body.cancelledAt).toBeNull();
+  });
+
+  it("only subscriptions can be cancelled", async () => {
+    const { ctx, a } = await twoUsers();
+    const created = await request(ctx.app).post("/v1/obligations").set(a).send(bill).expect(201);
+    await request(ctx.app).post(`/v1/obligations/${created.body.id}/cancel`).set(a).expect(400);
+  });
+
+  it("another user gets 404 when cancelling or restoring", async () => {
+    const { ctx, a, b } = await twoUsers();
+    const created = await request(ctx.app).post("/v1/obligations").set(a).send(sub).expect(201);
+    await request(ctx.app).post(`/v1/obligations/${created.body.id}/cancel`).set(b).expect(404);
+    await request(ctx.app).post(`/v1/obligations/${created.body.id}/restore`).set(b).expect(404);
+  });
+
+  it("a subscription must repeat monthly or yearly", async () => {
+    const { ctx, a } = await twoUsers();
+    await request(ctx.app).post("/v1/obligations").set(a).send({ ...sub, repeat: "none" }).expect(400);
+    await request(ctx.app).post("/v1/obligations").set(a).send({ ...sub, repeat: "yearly" }).expect(201);
+  });
+
+  it("marking an installment paid creates the next one until the last", async () => {
+    const { ctx, a } = await twoUsers();
+    const first = await request(ctx.app).post("/v1/obligations").set(a).send(plan).expect(201);
+    expect(first.body).toMatchObject({ installmentNumber: 2, installmentTotal: 4 });
+    const one = await request(ctx.app).post(`/v1/obligations/${first.body.id}/done`).set(a).expect(200);
+    expect(one.body.next).toMatchObject({ installmentNumber: 3, installmentTotal: 4, dueDate: "2027-01-10" });
+    const two = await request(ctx.app).post(`/v1/obligations/${one.body.next.id}/done`).set(a).expect(200);
+    expect(two.body.next).toMatchObject({ installmentNumber: 4, installmentTotal: 4 });
+    const last = await request(ctx.app).post(`/v1/obligations/${two.body.next.id}/done`).set(a).expect(200);
+    expect(last.body.next).toBeNull();
+  });
+
+  it("rejects broken installment plans", async () => {
+    const { ctx, a } = await twoUsers();
+    const post = (body: object) => request(ctx.app).post("/v1/obligations").set(a).send(body);
+    await post({ ...plan, installmentNumber: 5 }).expect(400);
+    await post({ ...plan, installmentTotal: 1 }).expect(400);
+    await post({ ...plan, installmentNumber: undefined }).expect(400);
+    await post({ ...plan, repeat: "none" }).expect(400);
+    await post({ ...plan, kind: "bill" }).expect(400);
+  });
+
+  it("editing without installment fields clears the plan", async () => {
+    const { ctx, a } = await twoUsers();
+    const created = await request(ctx.app).post("/v1/obligations").set(a).send(plan).expect(201);
+    const { installmentNumber, installmentTotal, ...plain } = plan;
+    void installmentNumber;
+    void installmentTotal;
+    const upd = await request(ctx.app).put(`/v1/obligations/${created.body.id}`).set(a).send(plain).expect(200);
+    expect(upd.body.installmentTotal).toBeNull();
+  });
+});

@@ -5,6 +5,7 @@ import type { SendLoginCode } from "./email.js";
 import { sendError } from "./http.js";
 import { authRouter } from "./routes/auth.js";
 import { entriesRouter } from "./routes/entries.js";
+import { planRouter } from "./routes/plan.js";
 
 export interface AppDeps {
   db: Db;
@@ -59,6 +60,7 @@ export function createApp({ db, config, sendLoginCode, log = console.log }: AppD
   // Version 1 of the API. A breaking change gets /v2; the old version keeps working until the app moves.
   app.use("/v1", authRouter(db, config, sendLoginCode));
   app.use("/v1", entriesRouter(db));
+  app.use("/v1", planRouter(db));
 
   app.use((_req, res) => {
     sendError(res, 404, "not_found");

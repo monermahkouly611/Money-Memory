@@ -21,6 +21,7 @@ enum ObligationKind {
   bill
   i_owe
   owed_to_me
+  subscription
 }
 enum Repeat {
   none
@@ -52,6 +53,8 @@ model User {
   sessions       Session[]
   obligations    Obligation[]
   transactions   Transaction[]
+  budgets        Budget[]
+  goals          SavingsGoal[]
 }
 
 model Consent {
@@ -95,6 +98,9 @@ model Obligation {
   dueDate      DateTime       @db.Date
   repeat       Repeat         @default(none)
   paidAt       DateTime?
+  cancelledAt  DateTime?
+  installmentNumber Int?
+  installmentTotal  Int?
   previousId   String?        @unique
   previous     Obligation?    @relation("Series", fields: [previousId], references: [id], onDelete: SetNull)
   next         Obligation?    @relation("Series")
@@ -115,4 +121,28 @@ model Transaction {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   @@index([userId, date])
+}
+
+model Budget {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category
+  limitAgorot Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([userId, category])
+}
+
+model SavingsGoal {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  targetAgorot Int
+  savedAgorot  Int       @default(0)
+  targetDate   DateTime? @db.Date
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  @@index([userId])
 }

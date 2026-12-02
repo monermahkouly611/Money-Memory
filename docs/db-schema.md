@@ -1,6 +1,6 @@
 # Money Memory: database schema (version 1.0)
 
-PostgreSQL + Prisma. Only what version 1.0 needs. Budgets, goals, subscriptions screen, AI and billing tables come later.
+PostgreSQL + Prisma. Version 1.0 plus the Stitch screens added in D38/D42 (subscriptions, installments, budgets, savings goals). AI and billing tables come later.
 
 ```mermaid
 erDiagram
@@ -42,12 +42,15 @@ erDiagram
   OBLIGATION {
     uuid id PK
     uuid userId FK
-    string kind "bill | i_owe | owed_to_me"
+    string kind "bill | i_owe | owed_to_me | subscription"
     string name
     int amountAgorot
     date dueDate
     string repeat "none | weekly | monthly | yearly"
     datetime paidAt
+    datetime cancelledAt "subscriptions only"
+    int installmentNumber "2 of 4"
+    int installmentTotal
     uuid previousId FK
     datetime createdAt
   }
@@ -77,7 +80,7 @@ datasource db {
 
 enum Locale { he ar en }
 enum ConsentType { terms privacy }
-enum ObligationKind { bill i_owe owed_to_me }
+enum ObligationKind { bill i_owe owed_to_me subscription }
 enum Repeat { none weekly monthly yearly }
 enum TransactionType { expense income }
 enum Category { groceries transport eating_out health housing fun other }
@@ -164,3 +167,13 @@ model Transaction {
 - `onDelete: Cascade` on every user relation makes account deletion (task 9) remove all rows.
 - Category labels are translation keys (`category.groceries`), not stored text.
 - Subscriptions in 1.0 are entered as repeating bills; a dedicated subscriptions screen is 1.1.
+
+## Added 2 Dec 2026 (D42)
+Migrations `20261202000000_subscription_kind` and `20261202000100_installments_budgets_goals`. The live schema is `apps/api/prisma/schema.prisma`.
+
+- `Obligation.kind` gains `subscription` (a monthly or yearly repeating bill that can be cancelled and restored).
+- `Obligation.cancelledAt`: set when a subscription is marked cancelled. A cancelled subscription creates no next payment.
+- `Obligation.installmentNumber` and `installmentTotal`: an installment plan ("payment 2 of 4"), only for `i_owe` and `owed_to_me`, always monthly. Marking one paid creates the next until the last. A check constraint keeps both set or both empty, 2 to 120 payments.
+- `Budget`: one monthly limit per user and category (`@@unique([userId, category])`), `limitAgorot > 0`.
+- `SavingsGoal`: `name`, `targetAgorot > 0`, `savedAgorot >= 0`, optional `targetDate`.
+- Both new tables cascade-delete with the user (delete account).

@@ -87,8 +87,17 @@ export function createFakeDb(): { db: Db; tables: Record<string, Table> } {
     user: new Table(),
     loginCode: new Table(() => ({ attempts: 0, usedAt: null })),
     session: new Table(),
-    obligation: new Table(() => ({ paidAt: null, previousId: null, repeat: "none" })),
+    obligation: new Table(() => ({
+      paidAt: null,
+      cancelledAt: null,
+      installmentNumber: null,
+      installmentTotal: null,
+      previousId: null,
+      repeat: "none",
+    })),
     transaction: new Table(),
+    budget: new Table(),
+    savingsGoal: new Table(() => ({ savedAgorot: 0, targetDate: null })),
   };
   const fake = {
     ...tables,
@@ -98,7 +107,7 @@ export function createFakeDb(): { db: Db; tables: Record<string, Table> } {
   const deleteUser = tables.user.delete;
   tables.user.delete = async (args) => {
     const row = await deleteUser(args);
-    for (const t of [tables.session, tables.obligation, tables.transaction]) {
+    for (const t of [tables.session, tables.obligation, tables.transaction, tables.budget, tables.savingsGoal]) {
       await t.deleteMany({ where: { userId: row.id } });
     }
     return row;

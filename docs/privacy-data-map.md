@@ -1,6 +1,6 @@
 # Privacy data map (Meeting 18)
 
-Status: draft of 2 Dec 2026. Source of truth for the privacy policy drafts (`privacy-policy.he.md`, `privacy-policy.en.md`). Update this file in the same change whenever a field, table, provider or log changes.
+Status: draft of 2 Dec 2026 (updated for D42). Source of truth for the privacy policy drafts (`privacy-policy.he.md`, `privacy-policy.en.md`). Update this file in the same change whenever a field, table, provider or log changes.
 
 Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in force since 14 Aug 2025), the Data Security Regulations 2017, and the Spam Law (not relevant now: no marketing messages, see CLAUDE.md "Never").
 
@@ -16,6 +16,8 @@ Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in
 | 6 | Session token, stored as a hash | `Session` | Keep the person signed in (30 days) | Yes | 30 days, then removed | Sign out, delete account, cleanup |
 | 7 | Bills, debts, money owed: name the person types, amount (agorot), due date, repeat, paid time | `Obligation` | The product itself | Entering them is the person's choice | Until the person deletes them or the account | Delete entry, delete account |
 | 8 | Income and spending: name the person types, amount, date, category | `Transaction` | The product itself | The person's choice | Same | Same |
+| 7b | Subscriptions (a bill that repeats and can be cancelled) and installment plans: same fields as row 7 plus cancelled time, payment number and total | `Obligation` | Subscriptions and debts screens | The person's choice | Until the person deletes them or the account | Delete entry, delete account |
+| 8b | Monthly category limits and savings goals: category, amount, goal name, amount saved, target date | `Budget`, `SavingsGoal` | Plan screen | The person's choice | Until deleted or the account is deleted | Delete limit or goal, delete account |
 | 9 | Server request log: method, route pattern, status code, duration | Render log stream | Find faults | Automatic | [TO CONFIRM] Render's log retention for the plan | Expires with the host |
 | 10 | Network address of the request | Render platform (host, outside our code) | Hosting and abuse protection | Automatic | [TO CONFIRM] set by Render | Expires with the host |
 
@@ -23,7 +25,7 @@ Not collected in version 1.0: phone number, name, address, ID number, location, 
 
 ## 2. Which data needs extra care
 
-- **Spending, income, debts and the names the person types** are personal financial data. Amendment 13 lists some financial data as "data of special sensitivity". We treat all of rows 7 and 8 that way: access only by the signed-in owner, filtered by `userId` in every query, tested with another user's data returning 404.
+- **Spending, income, debts and the names the person types** are personal financial data. Amendment 13 lists some financial data as "data of special sensitivity". We treat all of rows 7, 7b, 8 and 8b that way: access only by the signed-in owner, filtered by `userId` in every query, tested with another user's data returning 404.
 - Free-text names can contain anything (for example "Dr. Cohen loan"). The log never contains them. Keep it that way.
 - No AI processing, no profiling, no automated decisions, no sale of data.
 

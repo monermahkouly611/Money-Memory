@@ -3,9 +3,9 @@ import {
   obligationInputSchema,
   pageQuerySchema,
   parseISODate,
-  toISODate,
   transactionInputSchema,
   type ObligationDto,
+  type ObligationInput,
   type Page,
   type TransactionDto,
 } from "@money-memory/shared";
@@ -14,19 +14,10 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db.js";
 import { requireAuth, userIdOf } from "../auth/sessions.js";
+import { dbDateOf, isoOfDbDate } from "../dbDates.js";
 import { sendError } from "../http.js";
 
 const idParamsSchema = z.object({ id: z.string().uuid() });
-
-function isoOfDbDate(date: Date): string {
-  return toISODate({ y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() });
-}
-
-function dbDateOf(iso: string): Date {
-  const p = parseISODate(iso);
-  if (!p) throw new Error("Invalid date");
-  return new Date(Date.UTC(p.y, p.m - 1, p.d));
-}
 
 function obligationDto(row: Obligation): ObligationDto {
   return {
@@ -37,6 +28,9 @@ function obligationDto(row: Obligation): ObligationDto {
     dueDate: isoOfDbDate(row.dueDate),
     repeat: row.repeat,
     paidAt: row.paidAt ? row.paidAt.toISOString() : null,
+    cancelledAt: row.cancelledAt ? row.cancelledAt.toISOString() : null,
+    installmentNumber: row.installmentNumber,
+    installmentTotal: row.installmentTotal,
     previousId: row.previousId,
   };
 }
@@ -49,6 +43,19 @@ function transactionDto(row: Transaction): TransactionDto {
     amountAgorot: row.amountAgorot,
     date: isoOfDbDate(row.date),
     category: row.category,
+  };
+}
+
+/** Columns written from a validated obligation body (missing installment fields clear the plan). */
+function obligationData(input: ObligationInput) {
+  return {
+    kind: input.kind,
+    name: input.name,
+    amountAgorot: input.amountAgorot,
+    repeat: input.repeat,
+    dueDate: dbDateOf(input.dueDate),
+    installmentNumber: input.installmentNumber ?? null,
+    installmentTotal: input.installmentTotal ?? null,
   };
 }
 
@@ -86,7 +93,7 @@ export function entriesRouter(db: Db): Router {
       return;
     }
     const row = await db.obligation.create({
-      data: { ...body.data, dueDate: dbDateOf(body.data.dueDate), userId: userIdOf(res) },
+      data: { ...obligationData(body.data), userId: userIdOf(res) },
     });
     res.status(201).json(obligationDto(row));
   });
@@ -101,7 +108,7 @@ export function entriesRouter(db: Db): Router {
     }
     const result = await db.obligation.updateMany({
       where: { id: params.data.id, userId: userIdOf(res) },
-      data: { ...body.data, dueDate: dbDateOf(body.data.dueDate) },
+      data: obligationData(body.data),
     });
     if (result.count === 0) {
       sendError(res, 404, "not_found");
@@ -148,7 +155,9 @@ export function entriesRouter(db: Db): Router {
       const row = await tx.obligation.findFirst({ where: { id: params.data.id, userId } });
       if (!row) return null;
       if (claimed.count === 0) return { row, next: null };
-      if (row.repeat === "none") return { row, next: null };
+      if (row.repeat === "none" || row.cancelledAt) return { row, next: null };
+      // The last installment closes the plan: no next payment.
+      if (row.installmentTotal && (row.installmentNumber ?? 0) >= row.installmentTotal) return { row, next: null };
       // Walk back to the first bill in the series to get the anchor day.
       let anchor = row;
       for (let i = 0; i < 1000 && anchor.previousId; i += 1) {
@@ -164,6 +173,8 @@ export function entriesRouter(db: Db): Router {
           name: row.name,
           amountAgorot: row.amountAgorot,
           repeat: row.repeat,
+          installmentTotal: row.installmentTotal,
+          installmentNumber: row.installmentTotal ? (row.installmentNumber ?? 0) + 1 : null,
           previousId: row.id,
           dueDate: dbDateOf(nextDueDate(anchorDay, isoOfDbDate(row.dueDate), row.repeat)),
         },
@@ -180,6 +191,37 @@ export function entriesRouter(db: Db): Router {
       next: outcome.next ? obligationDto(outcome.next) : null,
     });
   });
+
+  /** Mark a subscription cancelled (it stops repeating) or bring it back (Undo). */
+  for (const action of ["cancel", "restore"] as const) {
+    router.post(`/obligations/:id/${action}`, async (req, res) => {
+      const params = idParamsSchema.safeParse(req.params);
+      if (!params.success) {
+        sendError(res, 404, "not_found");
+        return;
+      }
+      const userId = userIdOf(res);
+      const row = await db.obligation.findFirst({ where: { id: params.data.id, userId } });
+      if (!row) {
+        sendError(res, 404, "not_found");
+        return;
+      }
+      if (row.kind !== "subscription") {
+        sendError(res, 400, "invalid_request");
+        return;
+      }
+      await db.obligation.updateMany({
+        where: { id: row.id, userId },
+        data: { cancelledAt: action === "cancel" ? new Date() : null },
+      });
+      const updated = await db.obligation.findFirst({ where: { id: row.id, userId } });
+      if (!updated) {
+        sendError(res, 404, "not_found");
+        return;
+      }
+      res.json(obligationDto(updated));
+    });
+  }
 
   // ---- transactions (income and spending) ----
 
