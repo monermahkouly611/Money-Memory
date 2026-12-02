@@ -78,10 +78,11 @@ describe("obligations", () => {
 
 describe("v1 conventions", () => {
   it("answers errors as { error: { code, message } }", async () => {
-    const { app } = setup();
-    const res = await request(app).get("/v1/obligations").expect(401);
+    const { ctx, a } = await twoUsers();
+    const res = await request(ctx.app).get("/v1/obligations").expect(401);
     expect(res.body).toEqual({ error: { code: "unauthorized", message: expect.any(String) } });
-    const missing = await request(app).get("/v1/nothing-here").expect(404);
+    // Not signed in, every /v1 path answers 401 first; signed in, an unknown path is a 404.
+    const missing = await request(ctx.app).get("/v1/nothing-here").set(a).expect(404);
     expect(missing.body.error.code).toBe("not_found");
   });
 
