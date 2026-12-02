@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import type { Config } from "./config.js";
 import type { Db } from "./db.js";
 import type { SendLoginCode } from "./email.js";
+import { sendError } from "./http.js";
 import { authRouter } from "./routes/auth.js";
 import { entriesRouter } from "./routes/entries.js";
 
@@ -9,11 +10,35 @@ export interface AppDeps {
   db: Db;
   config: Config;
   sendLoginCode: SendLoginCode;
+  /** Where request log lines go. Tests pass a no-op. */
+  log?: (line: string) => void;
 }
 
-export function createApp({ db, config, sendLoginCode }: AppDeps) {
+export function createApp({ db, config, sendLoginCode, log = console.log }: AppDeps) {
   const app = express();
-  app.use(express.json({ limit: "50kb" }));
+  app.disable("x-powered-by");
+
+  // Request log: method, route pattern, status and duration only. The route pattern (for example
+  // /v1/obligations/:id) never holds ids, query strings, bodies, headers, names, amounts, emails, codes or tokens.
+  app.use((req, res, next) => {
+    const started = Date.now();
+    res.on("finish", () => {
+      const pattern = req.route ? `${req.baseUrl}${String(req.route.path)}` : "unmatched";
+      log(`${req.method} ${pattern} ${res.statusCode} ${Date.now() - started}ms`);
+    });
+    next();
+  });
+
+  // Basic security headers. The API only returns JSON, so it is never framed or sniffed, and nothing is cached.
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
+
+  app.use(express.json({ limit: "100kb" }));
 
   // The mobile app is not a browser, but Expo web and tools may call from other origins.
   app.use((req, res, next) => {
@@ -31,13 +56,28 @@ export function createApp({ db, config, sendLoginCode }: AppDeps) {
     res.type("text/plain").send("ok");
   });
 
-  app.use(authRouter(db, config, sendLoginCode));
-  app.use(entriesRouter(db));
+  // Version 1 of the API. A breaking change gets /v2; the old version keeps working until the app moves.
+  app.use("/v1", authRouter(db, config, sendLoginCode));
+  app.use("/v1", entriesRouter(db));
+
+  app.use((_req, res) => {
+    sendError(res, 404, "not_found");
+  });
 
   // Express 5 forwards rejected async handlers here. Logs never contain request data.
-  app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status = typeof err === "object" && err !== null && "status" in err ? Number((err as { status: unknown }).status) : 500;
+    if (status === 413) {
+      sendError(res, 413, "payload_too_large");
+      return;
+    }
+    if (status === 400) {
+      // Broken JSON from body-parser.
+      sendError(res, 400, "invalid_request");
+      return;
+    }
     console.error("request failed");
-    res.status(500).json({ error: "server_error" });
+    sendError(res, 500, "server_error");
   });
 
   return app;

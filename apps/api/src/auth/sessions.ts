@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { Db } from "../db.js";
+import { sendError } from "../http.js";
 import { SESSION_TTL_MS, hashToken, newSessionToken } from "./crypto.js";
 
 export async function createSession(db: Db, userId: string): Promise<string> {
@@ -16,12 +17,12 @@ export function requireAuth(db: Db) {
     const header = req.header("authorization") ?? "";
     const match = /^Bearer (\S+)$/.exec(header);
     if (!match?.[1]) {
-      res.status(401).json({ error: "unauthorized" });
+      sendError(res, 401, "unauthorized");
       return;
     }
     const session = await db.session.findUnique({ where: { tokenHash: hashToken(match[1]) } });
     if (!session || session.expiresAt.getTime() <= Date.now()) {
-      res.status(401).json({ error: "unauthorized" });
+      sendError(res, 401, "unauthorized");
       return;
     }
     res.locals.userId = session.userId;

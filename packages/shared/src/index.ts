@@ -87,3 +87,22 @@ export interface TransactionDto {
 export type VerifyCodeResponse =
   | { status: "signed_in"; token: string }
   | { status: "consent_required"; signupToken: string };
+
+/** Answer of every list endpoint. */
+export interface Page<T> {
+  items: T[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
+/** Shape of every error answer from the API. */
+export interface ApiErrorBody {
+  error: { code: string; message: string };
+}
+
+/** ?page=1&limit=50. Lists never return more than 100 rows at once. */
+export const pageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100_000).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});

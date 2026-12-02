@@ -34,7 +34,10 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - `index.ts` starts the server; `app.ts` builds the Express app and mounts the routers; `config.ts` reads and validates env vars; `db.ts` creates the Prisma client; `email.ts` sends sign-in codes.
 - `auth/`: code hashing, session tokens and the `requireAuth` middleware.
 - `routes/`: one file per area (`auth.ts`, `entries.ts`). For now a route validates the body with Zod, talks to Prisma and answers; there are no separate controller and service layers yet (planned when logic grows, see D39).
-- Status codes: 200 OK, 201 created, 204 no content (deletes, request-code), 400 invalid body, 401 not signed in, 404 not found or not yours, 409 already registered, 429 too many attempts, 500 unexpected (generic message, no details).
+- Routes live under `/v1` (only `/health` is at the root). Lists take `?page` and `?limit` (default 50, max 100) and answer `{ items, page, limit, total }`. A breaking change gets `/v2`.
+- Errors always answer `{ error: { code, message } }` through `sendError` in `http.ts`; the app reads `code`. Never send error text built from user data.
+- Request log line: method, route pattern, status, duration. Nothing else.
+- Status codes: 200 OK, 201 created, 204 no content (deletes, request-code), 400 invalid body, 401 not signed in, 404 not found or not yours, 409 already registered, 429 too many attempts, 413 body too large, 500 unexpected (generic message, no details).
 - `apps/api/api.http` holds a manual check for every route, including failures. Update it when a route changes.
 
 ## Code rules

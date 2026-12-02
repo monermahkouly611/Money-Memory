@@ -22,6 +22,7 @@ import {
 } from "../auth/crypto.js";
 import { createSession, requireAuth, userIdOf } from "../auth/sessions.js";
 import type { SendLoginCode } from "../email.js";
+import { sendError } from "../http.js";
 
 export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode): Router {
   const router = Router();
@@ -29,7 +30,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
   router.post("/auth/request-code", async (req, res) => {
     const body = requestCodeBodySchema.safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: "invalid_request" });
+      sendError(res, 400, "invalid_request");
       return;
     }
     const { email } = body.data;
@@ -37,7 +38,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
       where: { email, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
     });
     if (recent >= MAX_CODES_PER_HOUR) {
-      res.status(429).json({ error: "too_many_requests" });
+      sendError(res, 429, "too_many_requests");
       return;
     }
     const code = config.devCodeEnabled ? DEV_CODE : generateCode();
@@ -52,7 +53,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
       try {
         await sendLoginCode(email, code);
       } catch {
-        res.status(502).json({ error: "email_failed" });
+        sendError(res, 502, "email_failed");
         return;
       }
     }
@@ -63,7 +64,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
   router.post("/auth/verify", async (req, res) => {
     const body = verifyCodeBodySchema.safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: "invalid_request" });
+      sendError(res, 400, "invalid_request");
       return;
     }
     const { email, code } = body.data;
@@ -72,16 +73,16 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
       orderBy: { createdAt: "desc" },
     });
     if (!record) {
-      res.status(400).json({ error: "invalid_code" });
+      sendError(res, 400, "invalid_code");
       return;
     }
     if (record.attempts >= MAX_CODE_ATTEMPTS) {
-      res.status(429).json({ error: "too_many_attempts" });
+      sendError(res, 429, "too_many_attempts");
       return;
     }
     if (!safeEqualHex(record.codeHash, hashCode(config.sessionSecret, email, code))) {
       await db.loginCode.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
-      res.status(400).json({ error: "invalid_code" });
+      sendError(res, 400, "invalid_code");
       return;
     }
     // Single use: only one request can flip usedAt from null.
@@ -90,7 +91,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
       data: { usedAt: new Date() },
     });
     if (claimed.count === 0) {
-      res.status(400).json({ error: "invalid_code" });
+      sendError(res, 400, "invalid_code");
       return;
     }
     const user = await db.user.findUnique({ where: { email } });
@@ -104,16 +105,16 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
     const body = signupBodySchema.safeParse(req.body);
     if (!body.success) {
       // Includes ageConfirmed or acceptedTerms not exactly true: signup cannot finish without them.
-      res.status(400).json({ error: "invalid_request" });
+      sendError(res, 400, "invalid_request");
       return;
     }
     const email = verifySignupToken(config.sessionSecret, body.data.signupToken);
     if (!email) {
-      res.status(400).json({ error: "invalid_signup_token" });
+      sendError(res, 400, "invalid_signup_token");
       return;
     }
     if (await db.user.findUnique({ where: { email } })) {
-      res.status(409).json({ error: "already_registered" });
+      sendError(res, 409, "already_registered");
       return;
     }
     const now = new Date();
@@ -138,7 +139,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
   router.get("/me", authed, async (_req, res) => {
     const user = await db.user.findUnique({ where: { id: userIdOf(res) } });
     if (!user) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     res.json({ id: user.id, email: user.email, locale: user.locale });
@@ -147,7 +148,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
   router.patch("/me", authed, async (req, res) => {
     const body = updateMeBodySchema.safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: "invalid_request" });
+      sendError(res, 400, "invalid_request");
       return;
     }
     const user = await db.user.update({ where: { id: userIdOf(res) }, data: { locale: body.data.locale } });

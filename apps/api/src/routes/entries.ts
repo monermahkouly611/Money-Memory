@@ -1,10 +1,12 @@
 import {
   nextDueDate,
   obligationInputSchema,
+  pageQuerySchema,
   parseISODate,
   toISODate,
   transactionInputSchema,
   type ObligationDto,
+  type Page,
   type TransactionDto,
 } from "@money-memory/shared";
 import type { Obligation, Transaction } from "@prisma/client";
@@ -12,6 +14,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Db } from "../db.js";
 import { requireAuth, userIdOf } from "../auth/sessions.js";
+import { sendError } from "../http.js";
 
 const idParamsSchema = z.object({ id: z.string().uuid() });
 
@@ -55,18 +58,31 @@ export function entriesRouter(db: Db): Router {
 
   // ---- obligations (bills, money I owe, money owed to me) ----
 
-  router.get("/obligations", async (_req, res) => {
-    const rows = await db.obligation.findMany({
-      where: { userId: userIdOf(res) },
-      orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
-    });
-    res.json(rows.map(obligationDto));
+  router.get("/obligations", async (req, res) => {
+    const query = pageQuerySchema.safeParse(req.query);
+    if (!query.success) {
+      sendError(res, 400, "invalid_request");
+      return;
+    }
+    const { page, limit } = query.data;
+    const where = { userId: userIdOf(res) };
+    const [rows, total] = await Promise.all([
+      db.obligation.findMany({
+        where,
+        orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      db.obligation.count({ where }),
+    ]);
+    const body: Page<ObligationDto> = { items: rows.map(obligationDto), page, limit, total };
+    res.json(body);
   });
 
   router.post("/obligations", async (req, res) => {
     const body = obligationInputSchema.safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: "invalid_request" });
+      sendError(res, 400, "invalid_request");
       return;
     }
     const row = await db.obligation.create({
@@ -79,7 +95,8 @@ export function entriesRouter(db: Db): Router {
     const params = idParamsSchema.safeParse(req.params);
     const body = obligationInputSchema.safeParse(req.body);
     if (!params.success || !body.success) {
-      res.status(params.success ? 400 : 404).json({ error: params.success ? "invalid_request" : "not_found" });
+      if (params.success) sendError(res, 400, "invalid_request");
+      else sendError(res, 404, "not_found");
       return;
     }
     const result = await db.obligation.updateMany({
@@ -87,12 +104,12 @@ export function entriesRouter(db: Db): Router {
       data: { ...body.data, dueDate: dbDateOf(body.data.dueDate) },
     });
     if (result.count === 0) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     const row = await db.obligation.findFirst({ where: { id: params.data.id, userId: userIdOf(res) } });
     if (!row) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     res.json(obligationDto(row));
@@ -101,12 +118,12 @@ export function entriesRouter(db: Db): Router {
   router.delete("/obligations/:id", async (req, res) => {
     const params = idParamsSchema.safeParse(req.params);
     if (!params.success) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     const result = await db.obligation.deleteMany({ where: { id: params.data.id, userId: userIdOf(res) } });
     if (result.count === 0) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     res.status(204).end();
@@ -119,7 +136,7 @@ export function entriesRouter(db: Db): Router {
   router.post("/obligations/:id/done", async (req, res) => {
     const params = idParamsSchema.safeParse(req.params);
     if (!params.success) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     const userId = userIdOf(res);
@@ -154,7 +171,7 @@ export function entriesRouter(db: Db): Router {
       return { row, next };
     });
     if (!outcome) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     const paid = await db.obligation.findFirst({ where: { id: params.data.id, userId } });
@@ -166,18 +183,31 @@ export function entriesRouter(db: Db): Router {
 
   // ---- transactions (income and spending) ----
 
-  router.get("/transactions", async (_req, res) => {
-    const rows = await db.transaction.findMany({
-      where: { userId: userIdOf(res) },
-      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-    });
-    res.json(rows.map(transactionDto));
+  router.get("/transactions", async (req, res) => {
+    const query = pageQuerySchema.safeParse(req.query);
+    if (!query.success) {
+      sendError(res, 400, "invalid_request");
+      return;
+    }
+    const { page, limit } = query.data;
+    const where = { userId: userIdOf(res) };
+    const [rows, total] = await Promise.all([
+      db.transaction.findMany({
+        where,
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      db.transaction.count({ where }),
+    ]);
+    const body: Page<TransactionDto> = { items: rows.map(transactionDto), page, limit, total };
+    res.json(body);
   });
 
   router.post("/transactions", async (req, res) => {
     const body = transactionInputSchema.safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: "invalid_request" });
+      sendError(res, 400, "invalid_request");
       return;
     }
     const row = await db.transaction.create({
@@ -190,7 +220,8 @@ export function entriesRouter(db: Db): Router {
     const params = idParamsSchema.safeParse(req.params);
     const body = transactionInputSchema.safeParse(req.body);
     if (!params.success || !body.success) {
-      res.status(params.success ? 400 : 404).json({ error: params.success ? "invalid_request" : "not_found" });
+      if (params.success) sendError(res, 400, "invalid_request");
+      else sendError(res, 404, "not_found");
       return;
     }
     const userId = userIdOf(res);
@@ -200,7 +231,7 @@ export function entriesRouter(db: Db): Router {
     });
     const row = result.count ? await db.transaction.findFirst({ where: { id: params.data.id, userId } }) : null;
     if (!row) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     res.json(transactionDto(row));
@@ -209,12 +240,12 @@ export function entriesRouter(db: Db): Router {
   router.delete("/transactions/:id", async (req, res) => {
     const params = idParamsSchema.safeParse(req.params);
     if (!params.success) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     const result = await db.transaction.deleteMany({ where: { id: params.data.id, userId: userIdOf(res) } });
     if (result.count === 0) {
-      res.status(404).json({ error: "not_found" });
+      sendError(res, 404, "not_found");
       return;
     }
     res.status(204).end();

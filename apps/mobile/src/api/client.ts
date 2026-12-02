@@ -1,4 +1,4 @@
-import type { ObligationDto, ObligationInput, TransactionDto, TransactionInput } from "@money-memory/shared";
+import type { ObligationDto, ObligationInput, Page, TransactionDto, TransactionInput } from "@money-memory/shared";
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
@@ -18,6 +18,18 @@ export class ApiError extends Error {
   }
 }
 
+/** Reads the code from the API's { error: { code, message } } answer. */
+function errorCodeOf(data: unknown): string {
+  if (typeof data === "object" && data !== null && "error" in data) {
+    const inner = (data as { error: unknown }).error;
+    if (typeof inner === "object" && inner !== null && "code" in inner) return String((inner as { code: unknown }).code);
+  }
+  return "error";
+}
+
+/** Every route lives under /v1. */
+const V1 = "/v1";
+
 export async function apiRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (!BASE_URL) throw new ApiError(0, "api_url_missing");
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -27,7 +39,7 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 150_000);
   try {
-    response = await fetch(`${BASE_URL}${path}`, {
+    response = await fetch(`${BASE_URL}${V1}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -46,21 +58,32 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
     data = null;
   }
   if (!response.ok) {
-    const code = typeof data === "object" && data !== null && "error" in data ? String((data as { error: unknown }).error) : "error";
-    throw new ApiError(response.status, code);
+    throw new ApiError(response.status, errorCodeOf(data));
   }
   return data as T;
 }
 
+/** The app shows everything it has, so it reads list pages until the last one. */
+async function fetchAllPages<T>(path: string): Promise<T[]> {
+  const limit = 100;
+  const all: T[] = [];
+  for (let page = 1; page <= 1000; page += 1) {
+    const result = await apiRequest<Page<T>>("GET", `${path}?page=${page}&limit=${limit}`);
+    all.push(...result.items);
+    if (all.length >= result.total || result.items.length === 0) break;
+  }
+  return all;
+}
+
 export const entriesApi = {
-  listObligations: () => apiRequest<ObligationDto[]>("GET", "/obligations"),
+  listObligations: () => fetchAllPages<ObligationDto>("/obligations"),
   createObligation: (input: ObligationInput) => apiRequest<ObligationDto>("POST", "/obligations", input),
   updateObligation: (id: string, input: ObligationInput) =>
     apiRequest<ObligationDto>("PUT", `/obligations/${id}`, input),
   deleteObligation: (id: string) => apiRequest<void>("DELETE", `/obligations/${id}`),
   markDone: (id: string) =>
     apiRequest<{ done: ObligationDto; next: ObligationDto | null }>("POST", `/obligations/${id}/done`),
-  listTransactions: () => apiRequest<TransactionDto[]>("GET", "/transactions"),
+  listTransactions: () => fetchAllPages<TransactionDto>("/transactions"),
   createTransaction: (input: TransactionInput) => apiRequest<TransactionDto>("POST", "/transactions", input),
   updateTransaction: (id: string, input: TransactionInput) =>
     apiRequest<TransactionDto>("PUT", `/transactions/${id}`, input),

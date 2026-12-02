@@ -49,8 +49,11 @@ class Table {
     return found[0] ? { ...found[0] } : null;
   };
   findUnique = async ({ where }: { where: Where }): Promise<Row | null> => this.findFirst({ where });
-  findMany = async ({ where }: { where?: Where } = {}): Promise<Row[]> =>
-    this.rows.filter((r) => matches(r, where)).map((r) => ({ ...r }));
+  findMany = async ({ where, skip = 0, take }: { where?: Where; orderBy?: unknown; skip?: number; take?: number } = {}): Promise<Row[]> =>
+    this.rows
+      .filter((r) => matches(r, where))
+      .slice(skip, take === undefined ? undefined : skip + take)
+      .map((r) => ({ ...r }));
   count = async ({ where }: { where?: Where } = {}): Promise<number> =>
     this.rows.filter((r) => matches(r, where)).length;
   update = async ({ where, data }: { where: Where; data: Row }): Promise<Row> => {

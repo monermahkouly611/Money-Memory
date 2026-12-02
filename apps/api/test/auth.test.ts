@@ -6,7 +6,7 @@ import { setup, signUp } from "./helpers.js";
 describe("sign-in", () => {
   it("sends a 6-digit code, stores it hashed, and signs a new user up with consent", async () => {
     const ctx = setup();
-    await request(ctx.app).post("/auth/request-code").send({ email: "A@Example.com" }).expect(204);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "A@Example.com" }).expect(204);
     expect(ctx.sent[0]?.code).toMatch(/^\d{6}$/);
     expect(ctx.tables.loginCode.rows[0]?.codeHash).not.toContain(ctx.sent[0]?.code ?? "?");
     const token = await signUp(setup(), "b@example.com");
@@ -16,35 +16,35 @@ describe("sign-in", () => {
   it("existing users sign in without the consent step", async () => {
     const ctx = setup();
     await signUp(ctx, "a@example.com");
-    await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     const code = ctx.sent[ctx.sent.length - 1]?.code ?? "";
-    const res = await request(ctx.app).post("/auth/verify").send({ email: "a@example.com", code }).expect(200);
+    const res = await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code }).expect(200);
     expect(res.body.status).toBe("signed_in");
   });
 
   it("rejects a wrong code, locks after 5 attempts, and a code works only once", async () => {
     const ctx = setup();
-    await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     const code = ctx.sent[0]?.code ?? "";
     const wrong = code === "000000" ? "111111" : "000000";
     for (let i = 0; i < 5; i += 1) {
-      await request(ctx.app).post("/auth/verify").send({ email: "a@example.com", code: wrong }).expect(400);
+      await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code: wrong }).expect(400);
     }
-    await request(ctx.app).post("/auth/verify").send({ email: "a@example.com", code }).expect(429);
+    await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code }).expect(429);
 
     const ctx2 = setup();
-    await request(ctx2.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    await request(ctx2.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     const c2 = ctx2.sent[0]?.code ?? "";
-    await request(ctx2.app).post("/auth/verify").send({ email: "a@example.com", code: c2 }).expect(200);
-    await request(ctx2.app).post("/auth/verify").send({ email: "a@example.com", code: c2 }).expect(400);
+    await request(ctx2.app).post("/v1/auth/verify").send({ email: "a@example.com", code: c2 }).expect(200);
+    await request(ctx2.app).post("/v1/auth/verify").send({ email: "a@example.com", code: c2 }).expect(400);
   });
 
   it("rejects an expired code", async () => {
     const ctx = setup();
-    await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     ctx.tables.loginCode.rows[0]!.expiresAt = new Date(Date.now() - 1000);
     await request(ctx.app)
-      .post("/auth/verify")
+      .post("/v1/auth/verify")
       .send({ email: "a@example.com", code: ctx.sent[0]?.code ?? "" })
       .expect(400);
   });
@@ -52,23 +52,23 @@ describe("sign-in", () => {
   it("limits code requests per hour", async () => {
     const ctx = setup();
     for (let i = 0; i < 5; i += 1) {
-      await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+      await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     }
-    await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(429);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(429);
   });
 
   it("signup needs 18+ and terms to be true, and a valid token", async () => {
     const ctx = setup();
-    await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     const v = await request(ctx.app)
-      .post("/auth/verify")
+      .post("/v1/auth/verify")
       .send({ email: "a@example.com", code: ctx.sent[0]?.code ?? "" })
       .expect(200);
     const base = { signupToken: v.body.signupToken, locale: "he" };
-    await request(ctx.app).post("/auth/signup").send({ ...base, ageConfirmed: false, acceptedTerms: true }).expect(400);
-    await request(ctx.app).post("/auth/signup").send({ ...base, ageConfirmed: true, acceptedTerms: false }).expect(400);
+    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ageConfirmed: false, acceptedTerms: true }).expect(400);
+    await request(ctx.app).post("/v1/auth/signup").send({ ...base, ageConfirmed: true, acceptedTerms: false }).expect(400);
     await request(ctx.app)
-      .post("/auth/signup")
+      .post("/v1/auth/signup")
       .send({ ...base, signupToken: "x.y", ageConfirmed: true, acceptedTerms: true })
       .expect(400);
     expect(ctx.tables.user.rows).toHaveLength(0);
@@ -76,9 +76,9 @@ describe("sign-in", () => {
 
   it("dev code works only when enabled and never in production", async () => {
     const ctx = setup({ devCodeEnabled: true });
-    await request(ctx.app).post("/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     expect(ctx.sent).toHaveLength(0);
-    await request(ctx.app).post("/auth/verify").send({ email: "a@example.com", code: "123456" }).expect(200);
+    await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code: "123456" }).expect(200);
     expect(() =>
       loadConfig({ DATABASE_URL: "x", SESSION_SECRET: "x".repeat(20), APP_ENV: "production", ALLOW_DEV_CODE: "true" }),
     ).toThrow();
@@ -86,16 +86,16 @@ describe("sign-in", () => {
 
   it("requires a session for /me and deletes the account with its data", async () => {
     const ctx = setup();
-    await request(ctx.app).get("/me").expect(401);
+    await request(ctx.app).get("/v1/me").expect(401);
     const token = await signUp(ctx, "a@example.com");
-    await request(ctx.app).get("/me").set("Authorization", `Bearer ${token}`).expect(200);
+    await request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${token}`).expect(200);
     await request(ctx.app)
-      .post("/transactions")
+      .post("/v1/transactions")
       .set("Authorization", `Bearer ${token}`)
       .send({ type: "expense", name: "x", amountAgorot: 100, date: "2026-11-01" })
       .expect(201);
-    await request(ctx.app).delete("/me").set("Authorization", `Bearer ${token}`).expect(204);
+    await request(ctx.app).delete("/v1/me").set("Authorization", `Bearer ${token}`).expect(204);
     expect(ctx.tables.transaction.rows).toHaveLength(0);
-    await request(ctx.app).get("/me").set("Authorization", `Bearer ${token}`).expect(401);
+    await request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${token}`).expect(401);
   });
 });

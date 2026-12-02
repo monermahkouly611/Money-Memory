@@ -21,6 +21,7 @@ export function setup(overrides: Partial<Config> = {}) {
   const app = createApp({
     db: fake.db,
     config: { ...testConfig, ...overrides },
+    log: () => undefined,
     sendLoginCode: async (to, code) => {
       sent.push({ to, code });
     },
@@ -30,11 +31,11 @@ export function setup(overrides: Partial<Config> = {}) {
 
 /** Full sign-up flow; returns the session token. */
 export async function signUp(ctx: ReturnType<typeof setup>, email: string): Promise<string> {
-  await request(ctx.app).post("/auth/request-code").send({ email }).expect(204);
+  await request(ctx.app).post("/v1/auth/request-code").send({ email }).expect(204);
   const code = ctx.sent[ctx.sent.length - 1]?.code ?? "";
-  const verified = await request(ctx.app).post("/auth/verify").send({ email, code }).expect(200);
+  const verified = await request(ctx.app).post("/v1/auth/verify").send({ email, code }).expect(200);
   const signup = await request(ctx.app)
-    .post("/auth/signup")
+    .post("/v1/auth/signup")
     .send({ signupToken: verified.body.signupToken, ageConfirmed: true, acceptedTerms: true, locale: "he" })
     .expect(201);
   return signup.body.token as string;
