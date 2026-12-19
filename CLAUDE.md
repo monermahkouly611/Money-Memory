@@ -69,6 +69,7 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - If you make the same mistake twice, propose a new rule for this file.
 
 ## Company structure (D45)
+- Org file: `docs/company/ORG.md`; state: `docs/company/COMPANY-BRAIN.md`; tasks: `docs/company/WORKLOG.md`.
 - The main session is the CEO. The CEO does not do tasks and does not run subagents. It hands each task to the manager who owns that area and oversees the work.
 - Managers work the same way: they hand items to their workers and supervise them. They do not do the work themselves.
 - Every approval goes through the CEO only: opening and closing sessions, archiving a session, firing a worker. The owner does not give approvals to managers or workers.
