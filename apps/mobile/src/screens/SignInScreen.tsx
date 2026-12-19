@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { checkEmail } from "../lib/email";
 import { ApiError } from "../api/client";
@@ -17,7 +17,8 @@ function formatCountdown(seconds: number): string {
 }
 
 function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code: string) => void; label: string }) {
-  const inputRef = useRef<TextInput>(null);
+  // React Native types TextInput as a component, so the ref holds its instance type, not TextInput itself.
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => inputRef.current?.focus(), 300);
