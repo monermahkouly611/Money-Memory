@@ -67,6 +67,16 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
           </AppText>
         </Checkbox>
       </Card>
+      {/* The same links again outside the checkboxes: a screen reader reads each checkbox as one control,
+          so links nested inside it cannot be opened on their own. */}
+      <View style={[dir.row, styles.links]}>
+        <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("terms")}>
+          {t("consent.termsLink")}
+        </AppText>
+        <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("privacy")}>
+          {t("consent.privacyLink")}
+        </AppText>
+      </View>
       {locale === "ar" ? (
         <AppText variant="caption" color={colors.textMuted} style={styles.center}>
           {t("consent.legalLangNote")}
@@ -81,5 +91,6 @@ const styles = StyleSheet.create({
   header: { gap: 8, paddingTop: 24 },
   center: { textAlign: "center" },
   gap: { gap: 24 },
-  link: { fontWeight: "700", textDecorationLine: "underline" },
+  link: { fontWeight: "700", textDecorationLine: "underline", minHeight: 44, textAlignVertical: "center" },
+  links: { justifyContent: "center", gap: 24 },
 });

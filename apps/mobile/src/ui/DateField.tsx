@@ -20,6 +20,7 @@ export function DateField({
       value={value}
       onChangeText={onChange}
       placeholder={t("form.datePlaceholder")}
+      hint={t("form.datePlaceholder")}
       keyboardType="numbers-and-punctuation"
       autoCapitalize="none"
       error={error}

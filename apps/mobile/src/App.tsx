@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     left: spacing.md,
     right: spacing.md,
     bottom: spacing.xl,
-    height: 68,
+    minHeight: 68,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: "center",
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  tab: { flex: 1, alignItems: "center", justifyContent: "center", height: 68, minWidth: TOUCH_TARGET },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 68, minWidth: TOUCH_TARGET, paddingVertical: spacing.xs },
   glyph: { fontSize: 20, textAlign: "center" },
   tabLabel: { textAlign: "center" },
   addButton: {

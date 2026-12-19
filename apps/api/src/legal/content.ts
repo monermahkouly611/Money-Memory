@@ -445,7 +445,7 @@ const accessibilityEn: LegalDoc = {
     {
       heading: "Known limits",
       items: [
-        "We have not yet completed a full test with screen readers on every screen, and we have not had an independent accessibility audit.",
+        "In December 2026 we reviewed the code of every screen against IS 5568 level AA and fixed what we found. We have not yet completed a full test with screen readers on a phone, and we have not had an independent accessibility audit.",
         "Dates are typed as year-month-day. A calendar picker is planned.",
         "Some icons are emoji, which screen readers read in their own way. Their buttons have text labels.",
         "The Terms and Privacy Policy are available in Hebrew and English only. Arabic users are shown the Hebrew version, which prevails.",
@@ -487,7 +487,7 @@ const accessibilityHe: LegalDoc = {
     {
       heading: "מגבלות ידועות",
       items: [
-        "עדיין לא סיימנו בדיקה מלאה עם קוראי מסך בכל מסך, ולא עברנו בדיקת נגישות עצמאית.",
+        "בדצמבר 2026 בדקנו את הקוד של כל מסך מול ת\"י 5568 ברמה AA ותיקנו את מה שמצאנו. עדיין לא סיימנו בדיקה מלאה עם קוראי מסך בטלפון, ולא עברנו בדיקת נגישות עצמאית.",
         "תאריכים מוקלדים כשנה-חודש-יום. בחירת תאריך מלוח שנה מתוכננת.",
         "חלק מהסמלים הם אימוג'י, שקוראי מסך מקריאים בדרכם. לכפתורים שלהם יש תוויות טקסט.",
         "תנאי השימוש ומדיניות הפרטיות זמינים בעברית ובאנגלית בלבד. משתמשי ערבית רואים את הגרסה העברית, והיא הגוברת.",
