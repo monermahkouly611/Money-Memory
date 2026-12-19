@@ -59,9 +59,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   };
   if (parsed.APP_ENV === "production") {
     // Never publish a privacy policy with blanks in it.
-    const missing = Object.entries(legal)
-      .filter(([, value]) => value.length === 0)
-      .map(([key]) => key);
+    // Name the env vars, not the internal keys, so the message says exactly what to set in Render.
+    const envNames: Record<keyof LegalConfig, string> = {
+      name: "LEGAL_NAME",
+      id: "LEGAL_ID",
+      address: "LEGAL_ADDRESS",
+      email: "PRIVACY_EMAIL",
+      emailProvider: "LEGAL_EMAIL_PROVIDER",
+      effectiveDate: "LEGAL_EFFECTIVE_DATE",
+    };
+    const missing = (Object.keys(envNames) as (keyof LegalConfig)[])
+      .filter((key) => legal[key].length === 0)
+      .map((key) => envNames[key]);
     if (missing.length > 0) {
       throw new Error(`Legal details are required when APP_ENV=production: ${missing.join(", ")}`);
     }
