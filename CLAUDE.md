@@ -68,6 +68,8 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
   - Do not open a PR from `develop` to `main` right after a merge. Open it only when a planned group of tasks is all merged to `develop` and has sat there for several days (at least 3) with no new problems.
   - Only after that PR is merged: deploy the server (through `gh` and Render) and build the app.
   - Never deploy or build every day or every two days. The owner has up to 15 builds a month for Android and for iOS; plan builds to fit that budget and say how many are left before starting one.
+  - Before the first release under this rule, turn off Render auto-deploy, so merges to `develop` do not go live. After the first `develop` -> `main` merge, point Render at `main` and deploy by hand.
+  - No `staging` step for now (the old `staging` branch stays as it is, unused). Add it back only if the owner asks.
   - Never push to `main` directly.
 - After each task, write the actual hours next to the estimate in `docs/tasks.md`.
 - When I make or change a decision, add an entry to `docs/decisions.md`.
