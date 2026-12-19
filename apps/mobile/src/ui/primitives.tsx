@@ -68,7 +68,7 @@ export function AppText({
   const isHeading = variant === "display" || variant === "title" || variant === "heading";
   return (
     <Text
-      accessibilityRole={isHeading ? "header" : undefined}
+      accessibilityRole={onPress ? "link" : isHeading ? "header" : undefined}
       numberOfLines={numberOfLines}
       onPress={onPress}
       style={[styles.text, textVariants[variant], dir.textAlign, color ? { color } : null, style]}
@@ -216,13 +216,17 @@ export function Field({
       <TextInput
         placeholderTextColor={colors.textSubtle}
         accessibilityLabel={label}
+        accessibilityHint={error ?? hint}
         {...input}
         style={[styles.input, dir.textAlign, error ? styles.inputError : null]}
       />
       {error ? (
-        <AppText variant="caption" color={colors.error}>
-          {error}
-        </AppText>
+        // Announced when it appears, so a screen reader user hears the error without moving focus.
+        <View accessibilityLiveRegion="polite">
+          <AppText variant="caption" color={colors.error}>
+            {error}
+          </AppText>
+        </View>
       ) : hint ? (
         <AppText variant="caption" color={colors.textSubtle}>
           {hint}
@@ -371,11 +375,14 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: colors.surface,
+    // A 2-point outline keeps the empty box visible (at least 3:1 against the card).
+    borderWidth: 2,
+    borderColor: colors.outline,
     alignItems: "center",
     justifyContent: "center",
   },
-  checkboxChecked: { backgroundColor: colors.primary },
+  checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkmark: { color: colors.onPrimary, fontSize: 18, fontWeight: "700" },
   checkboxBody: { flex: 1 },
   stateBody: { gap: spacing.md, alignItems: "center" },

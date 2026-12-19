@@ -6,7 +6,7 @@ import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
 import { useOpenLegal } from "../ui/useOpenLegal";
 import { useLocale } from "../i18n/LocaleProvider";
-import { colors, radius, spacing } from "../theme";
+import { colors, radius, spacing, TOUCH_TARGET } from "../theme";
 import { AppText, Button, Card, BackButton, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
 
 
@@ -188,7 +188,13 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
           ) : null}
           <Row style={styles.codeFooter}>
             <AppText variant="label">{t("auth.codeExpires", { time: formatCountdown(secondsLeft) })}</AppText>
-            <Pressable onPress={sendCode} disabled={busy}>
+            <Pressable
+              onPress={sendCode}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy }}
+              style={styles.textButton}
+            >
               <AppText variant="label" color={colors.primary}>
                 {t("auth.resend")}
               </AppText>
@@ -199,7 +205,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
             onPress={() => void submitCode(code)}
             disabled={busy || code.length !== 6 || secondsLeft === 0}
           />
-          <Pressable onPress={() => setStep("email")}>
+          <Pressable onPress={() => setStep("email")} accessibilityRole="button" style={styles.textButton}>
             <AppText variant="label" color={colors.primary} style={styles.centerText}>
               {t("auth.changeEmail")}
             </AppText>
@@ -232,10 +238,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   logoGlyph: { textAlign: "center" },
+  textButton: { minHeight: TOUCH_TARGET, justifyContent: "center" },
   boxes: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   box: {
     flex: 1,
-    height: 56,
+    minHeight: 56,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceLow,
     alignItems: "center",
