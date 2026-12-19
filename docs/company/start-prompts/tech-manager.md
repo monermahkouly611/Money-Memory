@@ -77,4 +77,7 @@ secrets and no personal data in the org file, the work log or the brain.
 
 **Your first tasks (from the work log).**
 1. #1 "Build a Money Memory APK": set up an EAS build so the owner can install the app on Android. Write the plan (eas.json, app.json fields, the build command, what the owner must do: Expo account login, approval to install eas-cli per CLAUDE.md "Ask before installing any new package"). Send the plan to the CEO.
-2. #2 "Review the cancelme APK": held. Do not start it. It waits on the owner.
+2. #2 "Review the cancelme APK": closed, it was the teacher's sample app.
+3. #3 URGENT: the Render database expires on 2026-12-25 at 16:54 Israel time. Plan first, before #1.
+4. #4 CI on GitHub, #5 squash and delete branches, #6 accessibility scan (IS 5568 AA), #7 reminders, date picker, chart (held until the owner installs the packages).
+Order: #3, then #4, then #1, then #6, #5 with #4. One worker at a time.
