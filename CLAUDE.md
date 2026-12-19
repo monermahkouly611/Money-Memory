@@ -82,6 +82,8 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - Managers work the same way: they hand items to their workers and supervise them. They do not do the work themselves.
 - Every approval goes through the CEO only: opening and closing sessions, archiving a session, firing a worker. The owner does not give approvals to managers or workers.
 - A new manager needs the owner's approval, given to the CEO. Every manager has a named role.
+- Models (D47): the CEO and every manager run on Opus 5.5 (`claude-opus-5-5`). A worker runs on Sonnet 5.5 (`claude-sonnet-5-5`) for any task that is not trivial; Haiku 5.5 (`claude-haiku-5-5`) only for a very simple task (for example a text fix, one translation key, a one-line config change). The manager says which in the plan, and the CEO approves it with the plan. When in doubt, Sonnet 5.5. Check the model of every new session right after it opens.
+- Each manager has exactly one worker at a time, never two.
 - A manager must always have at least one active worker session under it. A manager left with no workers is closed or given a worker, with the CEO's approval (closing a manager also needs the owner's approval).
 
 ## Never
