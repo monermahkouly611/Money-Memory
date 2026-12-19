@@ -64,7 +64,8 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - Ask before installing any new package.
 - Branches and releases (D46):
   - Every new task (a feature, a category, a deletion, any change) gets its own branch from `develop`, named `<type>/<short-name>` (for example `feat/reminders`, `fix/consent-text`). Never commit a task directly to `develop` or `main`.
-  - Only when the task is finished and ready to merge, open a PR from its branch to `develop`.
+  - Only when the task is finished and ready to merge, open a PR from its branch to `develop`. CI (`.github/workflows/ci.yml`: typecheck, tests, migrations on a fresh Postgres) must pass before merging (D48).
+  - After merging, delete the task branch (D48).
   - Do not open a PR from `develop` to `main` right after a merge. Open it only when a planned group of tasks is all merged to `develop` and has sat there for several days (at least 3) with no new problems.
   - Only after that PR is merged: deploy the server (through `gh` and Render) and build the app.
   - Never deploy or build every day or every two days. The owner has up to 15 builds a month for Android and for iOS; plan builds to fit that budget and say how many are left before starting one.
