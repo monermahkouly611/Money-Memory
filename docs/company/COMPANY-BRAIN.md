@@ -12,7 +12,7 @@ State file, not a rules file. Rules live in CLAUDE.md (D45) and docs/decisions.m
 - 2026-12-19, D45: "As the CEO, you do not execute tasks or run sub-agents yourself. Instead, you delegate tasks to managers and oversee their execution. All approvals ... are handled exclusively through you."
 - 2026-12-19: plan approval. No architect agent or global rule file is installed. Until one is, every plan is written by the manager and approved by the CEO (D45). Changes to more than one file still need an approved plan (CLAUDE.md "How we work").
 - 2026-12-19, D46: "כאשר יש משימה חדשה אנחנו לא פותחים אותה על ענף develop ... ואסור ככלל ש deploy או build יתבצעו כל יום או כל יומיים, יש לי עד 15 בניות בחודש עבור אנדרואיד ועבור ios". Full rule: CLAUDE.md "Branches and releases (D46)".
-- Builds used this month (December 2026): Android 0, iOS 0. Deploys from main: 0.
+- Builds used this month (December 2026): Android 0 (1 planned: test APK, D49), iOS 0. Deploys from main: 0.
 - 2026-12-19, D47: "תוודא שהעובדים הם במודל סונט 5.5 והמנהלים ב אופיוס 5.5 ולכל מנהל יש עובד אחד ולא 2. אם המשימה היא מורכבת שהעובד ייפתח רגיל במודל סונט 5.5 ואם המשימה היא פשוטה מדי שהעובד ייפתח במודל הייקו 5.5".
 
 ## 3. Head counts (written by the CEO only)

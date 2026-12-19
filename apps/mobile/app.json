@@ -5,8 +5,16 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": false },
-    "android": {},
-    "extra": { "supportsRTL": true }
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.moneymemory.app"
+    },
+    "android": {
+      "package": "com.moneymemory.app",
+      "versionCode": 1
+    },
+    "extra": {
+      "supportsRTL": true
+    }
   }
 }
