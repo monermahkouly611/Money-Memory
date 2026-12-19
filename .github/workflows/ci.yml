@@ -1,0 +1,57 @@
+# Checks every pull request to develop and main (D48). A failing job should block the merge
+# once branch protection is turned on in GitHub (Settings -> Branches).
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # No lockfile is committed yet, so the install cannot be frozen.
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --filter api exec prisma generate
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  migrations:
+    name: Migrations on a fresh Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: money_memory_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway database that exists only inside this CI run.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/money_memory_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --filter api exec prisma migrate deploy
+      - run: pnpm --filter api exec prisma migrate status
