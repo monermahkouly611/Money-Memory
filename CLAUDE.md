@@ -68,6 +68,13 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - When I ask to add, change or remove a rule here: update this file, then log it in `docs/decisions.md` ("CLAUDE.md updated: ...").
 - If you make the same mistake twice, propose a new rule for this file.
 
+## Company structure (D45)
+- The main session is the CEO. The CEO does not do tasks and does not run subagents. It hands each task to the manager who owns that area and oversees the work.
+- Managers work the same way: they hand items to their workers and supervise them. They do not do the work themselves.
+- Every approval goes through the CEO only: opening and closing sessions, archiving a session, firing a worker. The owner does not give approvals to managers or workers.
+- A new manager needs the owner's approval, given to the CEO. Every manager has a named role.
+- A manager must always have at least one active worker session under it. A manager left with no workers is closed or given a worker, with the CEO's approval (closing a manager also needs the owner's approval).
+
 ## Never
 - Secrets, API keys or passwords in code or in this file. Use `.env` (in `.gitignore`); keep `.env.example` without real values.
 - Store passwords. Sign-in is by one-time code only.
