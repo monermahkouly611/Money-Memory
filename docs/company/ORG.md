@@ -6,9 +6,9 @@ Rules for this company: CLAUDE.md "Company structure (D45)". They win over the c
 
 | key | role | parent | model | session |
 |---|---|---|---|---|
-| ceo | CEO | - | Opus | this chat ("CEO") |
-| tech | Technology (app and server) | ceo | Opus | - |
-| mobile | Mobile developer | tech | Sonnet | - |
+| ceo | CEO | - | claude-opus-5-5 | this chat ("CEO") |
+| tech | Technology (app and server) | ceo | claude-opus-5-5 | - |
+| mobile | Mobile developer | tech | claude-sonnet-5-5 | - |
 
 ## Vacant roles
 
