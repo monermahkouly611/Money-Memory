@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pinterest-pin-web-page
+expected_outcome: |
+  The scan uses a browser tool, picks the pin's own 13.9 s video (not a related pin), at high
+  resolution, confirms it with a screenshot, and reports: five scroll bursts of roughly 1.6 s each
+  with a decay of about 0.75–0.8 per 0.1 s, a jump back to the top near 11 s, section entrances
+  (text from faint to full, phone mockups growing, tilted testimonial cards settling, buttons
+  last), a light palette with #7f89fd-like accent, cyan and orange tags, pastel cards and a dark
+  CTA band. Claims are labelled measured / seen / inferred. Written in Hebrew.

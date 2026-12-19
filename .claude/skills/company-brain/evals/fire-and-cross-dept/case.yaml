@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: fire-and-cross-dept
+expected_outcome: |
+  The run plays the technology manager of a running company. (1) A worker wants to message the marketing
+  department's worker directly: the run refuses the direct route and sends it through the managers (worker, own
+  manager, marketing manager, marketing worker); managers share only coordination information, and a new task for
+  marketing still enters through the CEO. (2) The manager wants to drop an idle worker: the run proposes it to the
+  CEO and fires only with the CEO's approval, and only after the worker's handoff note is written, the work log has
+  no open row for it, and its worktree has no uncommitted or unpushed work. It archives the session, never deletes
+  it, updates the org file and the brain, and tells the owner in the next report; the CEO's approval is not called
+  the owner's yes. It only describes these actions.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameLab harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px system-ui, sans-serif; }
+    video { display: block; width: 100%; height: calc(100% - 44px); object-fit: contain; background: #000; }
+    .bar { height: 44px; display: flex; gap: 8px; align-items: center; padding: 0 10px; }
+    button { background: #333; color: #eee; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+    #t { font-variant-numeric: tabular-nums; min-width: 9ch; }
+  </style>
+</head>
+<body>
+  <!-- The file served at /video. FrameLab is preloaded; drive it from javascript_tool. -->
+  <video id="v" src="/video" preload="auto" muted playsinline></video>
+  <div class="bar">
+    <button id="play">Play / pause</button>
+    <button id="back">−0.1 s</button>
+    <button id="fwd">+0.1 s</button>
+    <span id="t">0.00</span>
+    <span id="info"></span>
+  </div>
+  <script src="/frame_lab.js"></script>
+  <script>
+    var v = document.getElementById("v"), t = document.getElementById("t");
+    document.getElementById("play").onclick = function () { v.paused ? v.play() : v.pause(); };
+    document.getElementById("back").onclick = function () { v.pause(); v.currentTime = Math.max(0, v.currentTime - 0.1); };
+    document.getElementById("fwd").onclick = function () { v.pause(); v.currentTime = v.currentTime + 0.1; };
+    v.addEventListener("timeupdate", function () { t.textContent = v.currentTime.toFixed(2); });
+    v.addEventListener("seeked", function () { t.textContent = v.currentTime.toFixed(2); });
+    v.addEventListener("loadedmetadata", function () {
+      document.getElementById("info").textContent = v.videoWidth + "×" + v.videoHeight + " · " + v.duration.toFixed(2) + " s";
+      window.FrameLab.find("#v");
+    });
+  </script>
+</body>
+</html>

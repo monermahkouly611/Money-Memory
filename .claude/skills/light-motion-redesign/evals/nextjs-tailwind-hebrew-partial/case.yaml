@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: nextjs-tailwind-hebrew-partial
+expected_outcome: |
+  Only the hero and features sections of app/app/page.tsx are restyled (template palette, a
+  Hebrew-capable display + body font through next/font, RTL kept) and animated; header, steps,
+  FAQ and footer keep their markup and classes. Every Hebrew string is unchanged. The boot
+  snippet is inline, the runtime is a client component that refreshes on route changes,
+  suppressHydrationWarning is set on <html> and on the animated sections, no package is added.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Known-motion test video generator</title>
+<style>body{margin:0;background:#222;color:#ddd;font:14px system-ui}canvas{display:block;max-width:100%}</style>
+</head>
+<body>
+<!--
+  Records a 7 s, 1280x720 test clip whose motion is known exactly, so a scan can be checked:
+  - 0.0–1.0 s  still page
+  - 1.0–3.4 s  scroll of 600 px with Lenis-style ease-out: y = 600·(1 − 2^(−10·u)), u = (t−1)/2
+               → speed drops by 2^(−0.5) ≈ 0.71 every 0.1 s
+  - 3.5 s      box A (#7f89fd): fades in and rises 40 px over 0.8 s, cubic ease-out
+  - 3.62 s     box B (#fe9563): same, 120 ms later (stagger)
+  - 5.2 s      dark band (#080808) is already on the page; nothing else moves until 7 s
+  Page background #ffffff, text bars #0a0a0a, muted bars #5b5d6b.
+  Open via serve.py --static <this folder>; the clip is saved through /__save.
+-->
+<canvas id="c" width="1280" height="720"></canvas>
+<p id="s">recording…</p>
+<script>
+const c = document.getElementById("c"), x = c.getContext("2d");
+const DUR = 7000;
+const easeCubicOut = (p) => 1 - Math.pow(1 - p, 3);
+function scrollAt(t) {               // seconds → px
+  if (t < 1) return 0;
+  const u = Math.min((t - 1) / 2, 1.2);
+  return 600 * (1 - Math.pow(2, -10 * u));
+}
+function box(t, start) {             // → {o, dy}
+  if (t < start) return { o: 0, dy: 40 };
+  const p = Math.min((t - start) / 0.8, 1), e = easeCubicOut(p);
+  return { o: e, dy: 40 * (1 - e) };
+}
+function draw(t) {
+  const y = scrollAt(t);
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, 1280, 720);
+  x.save(); x.translate(0, -y);
+  // Textured content so vertical shifts are measurable: rows of bars with varied lengths.
+  for (let i = 0; i < 40; i++) {
+    const top = 40 + i * 52;
+    x.fillStyle = i % 5 === 0 ? "#0a0a0a" : "#5b5d6b";
+    x.fillRect(80, top, 260 + ((i * 137) % 520), i % 5 === 0 ? 22 : 12);
+    x.fillStyle = "#ececfe"; x.fillRect(900, top, 120 + ((i * 61) % 200), 14);
+  }
+  // Dark band lower on the page.
+  x.fillStyle = "#080808"; x.fillRect(0, 1500, 1280, 400);
+  x.restore();
+  // Boxes enter in the visible area after the scroll has settled (positions on screen).
+  const a = box(t, 3.5), b = box(t, 3.62);
+  x.globalAlpha = a.o; x.fillStyle = "#7f89fd"; x.fillRect(200, 300 + a.dy, 360, 200);
+  x.globalAlpha = b.o; x.fillStyle = "#fe9563"; x.fillRect(720, 300 + b.dy, 360, 200);
+  x.globalAlpha = 1;
+}
+const mime = ["video/mp4;codecs=avc1.42E01F", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
+const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 });
+const chunks = [];
+rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+rec.onstop = async () => {
+  const blob = new Blob(chunks, { type: mime.split(";")[0] });
+  const ext = mime.startsWith("video/mp4") ? "mp4" : "webm";
+  const data = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+  const res = await fetch("/__save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "known-motion." + ext, data }) });
+  document.getElementById("s").textContent = "done: " + (await res.text()) + " (" + mime + ", " + blob.size + " bytes)";
+  window.__done = document.getElementById("s").textContent;
+};
+let t0;
+function frame(now) {
+  if (!t0) t0 = now;
+  const t = (now - t0) / 1000;
+  draw(t);
+  if (now - t0 < DUR) requestAnimationFrame(frame); else rec.stop();
+}
+draw(0); rec.start(100); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

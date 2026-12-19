@@ -1,0 +1,17 @@
+/*
+Theme Name: Clinic
+Version: 1.0
+*/
+:root { --pink: #d6336c; --gray: #495057; }
+body { margin: 0; font-family: Arial, sans-serif; color: #212529; background: #fff; }
+.site-header { display: flex; justify-content: space-between; padding: 20px 40px; border-bottom: 3px solid var(--pink); }
+.site-header a { color: var(--gray); margin-left: 16px; }
+.hero { background: url(images/hero.jpg) center/cover; color: #fff; padding: 120px 40px; }
+.hero h1 { font-size: 48px; }
+.button { background: var(--pink); color: #fff; padding: 14px 24px; border-radius: 0; text-decoration: none; }
+.services, .team, .pricing, .contact { padding: 60px 40px; }
+.services ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; list-style: none; padding: 0; }
+.services li { border: 1px solid #dee2e6; padding: 20px; }
+.pricing table { width: 100%; border-collapse: collapse; }
+.pricing td, .pricing th { border: 1px solid #dee2e6; padding: 12px; }
+.site-footer { background: #212529; color: #adb5bd; padding: 30px 40px; }

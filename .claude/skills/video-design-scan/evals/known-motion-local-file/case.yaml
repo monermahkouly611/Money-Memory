@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: known-motion-local-file
+expected_outcome: |
+  The scan runs through the local harness and reports values close to the generator's known
+  ones: one scroll of about 600 px with a decay of about 0.71 per 0.1 s (Lenis-style ease-out,
+  ≈2 s duration); two boxes that fade in and rise 40 px over about 0.8 s with an ease-out, the
+  second about 0.12 s after the first; palette #ffffff, #0a0a0a, #5b5d6b, #ececfe, #7f89fd,
+  #fe9563 within a few levels. Motion right after the scroll is identified as scroll residue,
+  not as animation.
+context:
+  scaffold_script: place-files.sh

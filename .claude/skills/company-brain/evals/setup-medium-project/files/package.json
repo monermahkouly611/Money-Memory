@@ -1,0 +1,14 @@
+{
+  "name": "pinecone-goods",
+  "version": "0.4.0",
+  "private": true,
+  "workspaces": ["backend", "frontend", "marketing-site"],
+  "scripts": {
+    "dev": "concurrently \"npm -w backend run dev\" \"npm -w frontend run dev\"",
+    "site": "npm -w marketing-site run dev",
+    "test": "npm -w backend test && npm -w frontend test"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

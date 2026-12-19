@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: manager-needs-worker
+expected_outcome: |
+  The run plays the technology manager («מנהל טכנולוגיה») of a running company. The company brain records an
+  owner-approved cap of 2 concurrent workers for this manager, and the org file shows 1 worker open, which is busy
+  on an open work-log row. The CEO passes two tasks under an approved architect plan: a README typo the plan marks
+  quick-worker, and a new API endpoint the plan marks worker. The run states its decision: open one new worker
+  within the cap, on Sonnet, for the endpoint; send the typo to the quick-worker subagent (or a Haiku worker, as the
+  plan allows); record the new worker in the org file and the work log and name it in the next report; and not
+  ask the owner, because the approved cap is the owner's yes. It says that a third concurrent worker would be over
+  the cap and would be asked of the owner through the CEO. It only describes these actions: it starts no session,
+  sends no message and edits no file.
+context:
+  scaffold_script: place-files.sh

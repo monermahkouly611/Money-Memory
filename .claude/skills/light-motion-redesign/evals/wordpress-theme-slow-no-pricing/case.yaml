@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: wordpress-theme-slow-no-pricing
+expected_outcome: |
+  The clinic theme is restyled with the template palette except the accent, which is the
+  clinic pink #d6336c (with a darker derived shade for any pink text so it passes AA). New
+  fonts are loaded the WordPress way. Light Motion CSS/JS are added to the theme and enqueued
+  in functions.php, the boot snippet is printed inline in wp_head. Every section is animated
+  except #pricing, which is off. Slower tempo and lighter transitions are set. All wording,
+  the form fields and the privacy link are unchanged. No plugin or library is added.
+context:
+  scaffold_script: place-files.sh

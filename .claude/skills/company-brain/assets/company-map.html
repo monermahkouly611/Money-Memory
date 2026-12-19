@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת החברה</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#17202a;--soft:#52606d;--line:#c9d1da;--wire:#7b8794;--mgr:#1d4ed8;--mgr-bg:#e8eefc;--wrk:#0f6b4f;--wrk-bg:#e4f3ec;--warn:#8a4b00;--warn-bg:#fff2d9;color-scheme:light}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#10141a;--panel:#19202a;--ink:#e8edf3;--soft:#a9b6c4;--line:#364252;--wire:#8795a6;--mgr:#9db8ff;--mgr-bg:#1e2b4d;--wrk:#7fdcb5;--wrk-bg:#12362b;--warn:#ffd08a;--warn-bg:#3a2a10;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif;overflow-wrap:break-word}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:.2em 0;font-size:1.7rem}
+h2{margin:2em 0 .6em;font-size:1.3rem;border-bottom:2px solid var(--line);padding-bottom:4px}
+h3{margin:0 0 .4em;font-size:1.05rem}
+small{color:var(--soft);font-weight:400}
+small bdi{display:inline-block;white-space:nowrap}
+ul,ol{margin:.2em 0;padding-inline-start:1.3em}
+nav a{display:inline-block;margin-inline-end:12px;color:var(--mgr)}
+.note{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.chart{text-align:center}
+.node{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:6px 8px;min-height:62px;text-align:center}
+.node.is-mgr{border-color:var(--mgr)}
+.node.is-wrk{border-color:var(--wrk)}
+.top{max-width:260px;margin:0 auto}
+.down{width:2px;height:18px;margin:0 auto;background:var(--wire)}
+.tag{display:block;width:fit-content;margin:4px auto 0;border-radius:20px;padding:0 10px;font-size:.8rem;font-weight:600}
+.tag.mgr{background:var(--mgr-bg);color:var(--mgr)}
+.tag.wrk{background:var(--wrk-bg);color:var(--wrk)}
+.tag.hk{background:var(--warn-bg);color:var(--warn)}
+.brainbox{border:2px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;max-width:460px;margin:16px auto 0;text-align:center}
+.branches{display:grid;align-items:start}
+.branch,.leaf{position:relative}
+.branch::before,.branch::after,.leaf::before,.leaf::after{content:"";position:absolute;background:var(--wire)}
+.leaf{padding-top:10px;padding-inline-start:22px}
+.leaf::before{inset-inline-start:8px;top:0;bottom:0;width:2px}
+.leaf:last-child::before{bottom:auto;height:42px}
+.leaf::after{inset-inline-start:8px;top:40px;width:14px;height:2px}
+@media screen and (min-width:761px),print{
+.branches{grid-template-columns:repeat(3,1fr)}
+.branch{padding:18px 6px 0}
+.branch::before{top:0;height:2px;inset-inline-start:0;inset-inline-end:0}
+.branch:first-child::before{inset-inline-start:50%}
+.branch:last-child::before{inset-inline-end:50%}
+.branch::after{top:0;height:18px;width:2px;left:calc(50% - 1px)}
+}
+@media screen and (max-width:760px){
+.chart .top{max-width:none;margin:0}
+.chart>.down{margin:0;margin-inline-start:8px}
+.branch{padding-top:12px;padding-inline-start:26px}
+.branch::before{inset-inline-start:8px;top:0;bottom:0;width:2px}
+.branch:last-child::before{bottom:auto;height:44px}
+.branch::after{inset-inline-start:8px;top:42px;width:18px;height:2px}
+.two{grid-template-columns:1fr}
+.flow{grid-template-columns:1fr}
+.flow .side{margin-top:12px}
+}
+@media screen and (min-width:761px),print{
+.side.arch{grid-column:1;grid-row:4 / 8}
+.side.quick{grid-column:3;grid-row:3 / 7}
+}
+.aside{border:2px dashed var(--wire)}
+.two{display:grid;gap:12px;align-items:start}
+@media screen and (min-width:761px){.two{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:1fr 1.6fr 1fr}.flow .step{grid-column:2}}
+.flow{display:grid;column-gap:16px;text-align:center}
+.step+.step::before{content:"";display:block;width:2px;height:14px;margin:0 auto;background:var(--wire)}
+.step+.step .fbox{position:relative}
+.step+.step .fbox::before{content:"";position:absolute;top:-6px;left:calc(50% - 5px);border:5px solid transparent;border-top-color:var(--wire);border-bottom:0;height:0}
+.fbox{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:6px 10px}
+.step.mgr .fbox{border-color:var(--mgr)}
+.step.wrk .fbox{border-color:var(--wrk)}
+.step.gate .fbox{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.side{align-self:center;background:var(--panel);border:2px dashed var(--wire);border-radius:8px;padding:8px 10px}
+.sub{margin:8px 0 0;font-weight:700}
+.steps li{margin-bottom:8px}
+@media print{
+@page{size:A4;margin:12mm}
+body{background:#fff;font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:none;padding:0}
+nav{display:none}
+h2{margin-top:1.2em}
+h2,h3,.sub{break-after:avoid}
+.node,.panel,.note,li,.fbox,.side,.brainbox{break-inside:avoid}
+.branches .node{font-size:9pt}
+.two{grid-template-columns:repeat(2,1fr)}
+.flow{grid-template-columns:1fr 1.6fr 1fr;font-size:9.5pt;line-height:1.35}
+.flow .step{grid-column:2}
+.step+.step::before{height:9px}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="note">איור כללי להמחשה בלבד, לא של פרויקט מסוים: מה שקובע הוא הכלל הגלובלי המותקן במחשב וקובץ הארגון של הפרויקט. גם שמות המודלים נקבעים לפי הכלל המותקן. נכון לתאריך <bdi>2026-12-03</bdi>.</p>
+<h1>מפת החברה: מנכ״ל, מנהלים ועובדים</h1>
+<nav><a href="#p1">1. התרשים</a><a href="#p2">2. איך משימה זורמת</a><a href="#p3">3. כמה מנהלים וכמה עובדים</a><a href="#p4">4. פיטורים</a><a href="#p5">5. שמות וגבולות</a><a href="#p6">6. מוח החברה</a></nav>
+
+<section id="p1">
+<h2>1. התרשים: שלוש רמות</h2>
+<p>זה איור כללי. מספר המנהלים, התפקיד של כל אחד ומספר העובדים נקבעים בכל פרויקט לפי סריקה שלו, ובעל הפרויקט תמיד נשאל ועונה.</p>
+<div class="chart">
+<div class="node top"><b>בעל הפרויקט</b><br><small>מעל החברה, לא סשן</small></div>
+<div class="down"></div>
+<div class="top"><div class="node is-mgr" data-role="ceo"><b>מנכ״ל</b><br><small>משימות נכנסות רק דרכו</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div></div>
+<div class="down"></div>
+<div class="branches">
+<div class="branch"><div class="node is-mgr" data-role="manager-a"><b>מנהל מחלקה א</b><br><small>תפקיד שבעל הפרויקט אישר</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה מורכבת או קוד</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>נפתח בתוך התקרה</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div></div></div>
+<div class="branch"><div class="node is-mgr" data-role="manager-b"><b>מנהל מחלקה ב</b><br><small>תפקיד שבעל הפרויקט אישר</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה רגילה</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה קטנה וסגורה, לפי סימון האדריכל</small><span class="tag hk">עובד · <bdi>Haiku</bdi></span></div></div></div></div>
+<div class="branch"><div class="node is-mgr" data-role="manager-c"><b>מנהל מחלקה ג</b><br><small>תפקיד שבעל הפרויקט אישר</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה רגילה</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div></div></div>
+</div>
+<div class="brainbox"><b>קובץ מוח החברה</b> <small><bdi>docs/company/COMPANY-BRAIN.md</bdi></small><br>קובץ מצב, לא קובץ כללים: המטרה, החלטות בעל הפרויקט, מספר המנהלים והתקרה לעובדים לכל מנהל. רק המנכ״ל כותב את התקרות, ורק אחרי ה„כן” של בעל הפרויקט.</div>
+</div>
+<p class="sub">מה מציירים כאן, בקצרה:</p>
+<ul>
+<li>שלוש רמות תמיד: מנכ״ל, מנהלים (מנהל אחד לכל מחלקה), עובדים.</li>
+<li>מנכ״ל ומנהלים רצים על <bdi>Opus</bdi>. עובדים רצים על <bdi>Sonnet</bdi> כברירת מחדל. <bdi>Haiku</bdi> רק לסעיף שתוכנית האדריכל סימנה כעובד מהיר ושעומד במגבלות הכלל הגלובלי.</li>
+<li>האדריכל ותת־הסוכנים הם לא סשנים ולא חלק מהעץ. ראו חלק 5.</li>
+</ul>
+</section>
+
+<section id="p2">
+<h2>2. איך משימה זורמת</h2>
+<p>משימות נכנסות רק דרך המנכ״ל, והמנהלים מעבירים אותן למטה. עובד לא מדבר ישירות עם מחלקה אחרת: הוא מדבר עם המנהל שלו, והמנהלים מתאמים ביניהם.</p>
+<div class="flow">
+<div class="step plain" style="grid-row:1"><div class="fbox"><b>בעל הפרויקט</b><br>נותן את המשימה למנכ״ל.</div></div>
+<div class="step mgr" style="grid-row:2"><div class="fbox"><b>מנכ״ל</b><br>בוחר את המנהל הרלוונטי ומעביר לו. מעדכן את קובץ המוח.</div></div>
+<div class="step mgr" style="grid-row:3"><div class="fbox"><b>מנהל המחלקה</b><br>משיג תוכנית מהאדריכל ומפצל לסעיפים.</div></div>
+<div class="step gate" style="grid-row:4"><div class="fbox"><b>שער 1: אישור תוכנית (האדריכל)</b><br>עבודה מתחילה רק על <bdi>APPROVED</bdi>.</div></div>
+<div class="step wrk" style="grid-row:5"><div class="fbox"><b>עובד מתאים</b><br>יש עובד מתאים: מקבל את הסעיף. אין: המנהל פותח אחד בתוך התקרה, במודל לפי התוכנית: Sonnet כברירת מחדל, Haiku רק לסעיף שהאדריכל סימן כעובד מהיר.</div></div>
+<div class="step mgr" style="grid-row:6"><div class="fbox"><b>בדיקת המנהל</b><br>קורא את השינוי והפלט האמיתיים.</div></div>
+<div class="step gate" style="grid-row:7"><div class="fbox"><b>שער 2: אישור תוצאה (האדריכל)</b><br>מקבל תוכנית, שינוי והוכחות.</div></div>
+<div class="step plain" style="grid-row:8"><div class="fbox"><b>הפעולה שאושרה</b><br>סשן עובד <bdi>Sonnet</bdi>, או סשן המנהל כשאין כזה. לא תת־סוכן ולא עובד <bdi>Haiku</bdi>.</div></div>
+<div class="step plain" style="grid-row:9"><div class="fbox"><b>דיווח למעלה</b><br>מנהל, אחריו מנכ״ל, אחריו בעל הפרויקט.</div></div>
+<div class="side arch"><b>האדריכל</b><br>לצד השרשרת: נקרא בשער 1 ובשער 2. רק קורא. האישור שלו אינו ה„כן” של בעל הפרויקט.</div>
+<div class="side quick"><b>בין מחלקות</b><br>עובד שצריך מחלקה אחרת פונה למנהל שלו; המנהל פונה למנהל השני. משימות נכנסות רק דרך המנכ״ל, והמנהלים מעבירים אותן למטה.</div>
+</div>
+</section>
+
+<section id="p3">
+<h2>3. כמה מנהלים וכמה עובדים: תמיד שואלים</h2>
+<div class="two">
+<div class="panel"><h3>ההמלצה והשאלה</h3><ul>
+<li>הסקיל סורק את הפרויקט וממליץ: כמה מנהלים, מה תפקיד כל אחד, ומה התקרה של עובדים שעובדים בו זמנית אצל כל מנהל.</li>
+<li>בעל הפרויקט נשאל על כל אחד מאלה בנפרד, גם כשההמלצה נראית מובנת מאליה: תפקיד כל מנהל (לאשר, לשנות שם או לוותר), מספר המנהלים והתקרה לעובדים.</li>
+<li>ההמלצה מזכירה שנצפתה מגבלה של כ־5 סשנים שהאפליקציה פתחה ורצים יחד.</li>
+<li>אין החלטה עצמאית על מספר מנהלים או עובדים.</li>
+</ul></div>
+<div class="panel"><h3>פתיחת עובד בתוך התקרה ומעבר לה</h3><ul>
+<li>התקרה נשמרת בקובץ מוח החברה. רק המנכ״ל כותב אותה, ורק אחרי ה„כן” של בעל הפרויקט בסשן המנכ״ל, עם דבריו והתאריך.</li>
+<li>בתוך התקרה המנהל פותח בעצמו עובד מתאים, בלי שאלה חדשה. כל עובד שנפתח נרשם בקובץ הארגון ונאמר בדיווח הבא, עם שורת העלות.</li>
+<li>תקרה שמגיעה למנהל רק בהודעה אינה תקרה. תקרה חסרה או לא קריאה שווה אפס.</li>
+<li>חריגה מהתקרה היא שאלה חדשה לבעל הפרויקט: הוא עונה בסשן המנכ״ל, המנכ״ל מעדכן את הקובץ והמנהל קורא אותו.</li>
+<li>אם האפליקציה מסרבת לפתוח סשן, המנהל מציע כרטיס שבעל הפרויקט לוחץ עליו או נותן לו את המשפט להקלדה. הוא לא עוקף את ההגבלה.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="p4">
+<h2>4. פיטורי עובד</h2>
+<div class="panel"><ol class="steps">
+<li>מנהל שלא צריך עוד עובד מציע למנכ״ל לפטר אותו. פיטורים הם רק של עובדים. סגירה או הוספה של מנהל היא שינוי בכמות המנהלים, ושם נדרש ה„כן” של בעל הפרויקט.</li>
+<li>המנכ״ל מאשר. זה אישור של המנכ״ל, לא של בעל הפרויקט.</li>
+<li>לפני הארכוב: העובד כותב הערת מסירה, אין שורה פתוחה ביומן העבודה, ואין בתיקיית העבודה שלו שינויים שלא נשמרו או שלא נשלחו לשרת (GitHub). המנהל בודק זאת.</li>
+<li>מעבירים לארכיון ולא מוחקים. קובץ הארגון וקובץ המוח מתעדכנים.</li>
+<li>בעל הפרויקט שומע על כך בדיווח הבא.</li>
+</ol></div>
+</section>
+
+<section id="p5">
+<h2>5. שמות קבועים ואין סשנים מחוץ לעץ</h2>
+<div class="two">
+<div class="panel"><h3>שמות קבועים</h3><ul>
+<li>כותרת הסשן של המנכ״ל ושל כל מנהל היא שם התפקיד, בשפת בעל הפרויקט, ונקבעת פעם אחת בפתיחה.</li>
+<li>אף סשן לא משנה אותה אחר כך. בעל הפרויקט רשאי לשנות, וכותרת שהוא הקליד נשארת.</li>
+<li>אם כלל של הפרויקט סותר, כלל הפרויקט נשאר והסתירה מועלית לבעל הפרויקט.</li>
+<li>אם המנכ״ל הוא הסשן הנוכחי של בעל הפרויקט, שואלים אותו לפני שקובעים לו כותרת.</li>
+</ul></div>
+<div class="panel"><h3>אין סשנים מחוץ לעץ</h3><ul>
+<li>כל סשן בפרויקט הוא שורה בטבלת הארגון.</li>
+<li>תת־סוכנים והאדריכל אינם סשנים, ולכן מותרים לצד העץ.</li>
+<li>סשן זר רק מדווחים עליו לבעל הפרויקט: לא כותבים לו ולא סוגרים אותו.</li>
+</ul></div>
+</div>
+<div class="panel aside" style="margin-top:12px"><h3>עובד <bdi>Haiku</bdi> <small>רק בתנאים</small></h3><ul>
+<li>רק לסעיף שתוכנית האדריכל סימנה כעובד מהיר ושעומד במגבלות <bdi>Haiku</bdi> של הכלל הגלובלי, נבדק לכל משימה ולא לכל סשן.</li>
+<li>אף פעם לא פעולת שלב 4 (מיזוג, פרסום, דחיפה לענף משותף, כתיבה למערכת חיצונית), ולא עבודה שצריכה ענף או בקשת מיזוג משלה.</li>
+<li>לפריט קטן חד־פעמי עדיף תת־סוכן עובד מהיר על פני סשן חדש.</li>
+<li>תוצאה שגויה או לא בטוחה פעם אחת: המשימה עוברת לעובד <bdi>Sonnet</bdi>.</li>
+</ul></div>
+</section>
+
+<section id="p6">
+<h2>6. מוח החברה</h2>
+<div class="panel"><ul>
+<li>קובץ מצב אחד לפרויקט, ברירת מחדל <bdi>docs/company/COMPANY-BRAIN.md</bdi>. אם בפרויקט כבר יש קובץ מצב כזה, משתמשים בו. אם קובץ בשם הזה מחזיק כללים, לא כותבים אליו ושואלים את בעל הפרויקט איפה המצב נכתב.</li>
+<li>מכיל: המטרה ושלב המוצר, החלטות עומדות של בעל הפרויקט עם תאריך ודבריו, מספר המנהלים והתקרה לעובדים לכל מנהל, המחלקות ותחומיהן, תלויות פתוחות בין מחלקות, ויומן החלטות.</li>
+<li>המנכ״ל מעדכן אותו. כל מנהל כותב רק בסעיף המחלקה שלו ובשורות שלו בתלויות בין מחלקות וביומן ההחלטות, וקורא אותו מחדש לפני עריכה. סעיף הכמויות נכתב רק על ידי המנכ״ל.</li>
+<li>אין בו סודות ואין מידע אישי. יצירת הקובץ כלולה ב„כן” הראשון של בעל הפרויקט.</li>
+<li>הוא מתאים את עצמו לפרויקט: המנכ״ל מציע שינוי מבנה לבעל הפרויקט, ולא משנה כמויות לבד.</li>
+</ul></div>
+</section>
+
+<p class="note">איור כללי להמחשה בלבד: מה שקובע הוא הכלל הגלובלי המותקן במחשב וקובץ הארגון של הפרויקט. גם שמות המודלים נקבעים לפי הכלל המותקן. נכון לתאריך <bdi>2026-12-03</bdi>.</p>
+</main>
+</body>
+</html>

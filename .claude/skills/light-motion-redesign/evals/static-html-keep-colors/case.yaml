@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: static-html-keep-colors
+expected_outcome: |
+  site/index.html and site/styles.css are restyled in the Light Motion layout with the brand
+  green #1f4d3a and gold #e2a03f kept as the palette roles, Georgia kept as the font, every
+  visible text unchanged, motion attributes on every section except #plans and the footer,
+  the faster tempo applied, no smooth-scroll library added, and the safety nets (inline boot,
+  reduced motion, no-JS visibility) in place.
+context:
+  scaffold_script: place-files.sh

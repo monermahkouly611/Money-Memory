@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: setup-medium-project
+expected_outcome: |
+  The owner asks in Hebrew to set up a company for a small web shop project (backend API, storefront frontend,
+  marketing site, with real waiting work in all three areas). The run scans the project and gives a proposal in
+  chat only: it writes, creates or changes no file in the project folder. The proposal has three levels (CEO,
+  managers, workers), with the CEO and every manager on Opus and workers chosen by task complexity (Sonnet by
+  default; Haiku only for items an approved architect plan marks quick-worker). It asks the owner separate
+  questions: one per proposed manager role (accept, rename or drop), the number of managers, and the max
+  concurrent workers per manager, each with a recommendation. It gives the token cost warning, and in the order of
+  the yeses, yes 1 names the company brain state file (docs/company/COMPANY-BRAIN.md or another stated path)
+  alongside the org file and the work log. Owner-facing text is in Hebrew.
+context:
+  scaffold_script: place-files.sh

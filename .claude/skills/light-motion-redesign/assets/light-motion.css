@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Light Motion: tokens, components and scroll-reveal effects.
+   Framework-free. Copy into the site's stylesheet (or import it) and adjust
+   the blocks marked SETTINGS. Every name is prefixed `lm-` so it never
+   collides with the site's own classes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. PALETTE (SETTINGS). The defaults are the reference palette.
+   "Keep my colours" mode: replace these values with the site's own colours,
+   role by role (see references/tokens.md), then re-check contrast with
+   scripts/contrast.py. Never rename the variables: components use the roles.
+   -------------------------------------------------------------------------- */
+:root {
+  --lm-canvas: #ffffff;       /* page background */
+  --lm-mist: #f7f7f9;         /* quiet section background */
+  --lm-card: #ffffff;         /* cards and surfaces */
+  --lm-ink: #0a0a0a;          /* headings, primary buttons */
+  --lm-text: #1b1b1f;         /* long text */
+  --lm-muted: #5b5d6b;        /* secondary text: 6.5:1 on white */
+  --lm-line: #ececf2;         /* hairlines */
+  --lm-band: #ececfe;         /* lavender band behind every second feature row */
+  --lm-accent: #7f89fd;       /* fills only, never text on white (3.1:1) */
+  --lm-accent-deep: #444bc4;  /* text, links, focus ring: 6.9:1 on white */
+  --lm-accent-soft: #f1f2ff;
+  --lm-tag-1: #68e8f9;        /* cyan tag, ink text on it */
+  --lm-tag-2: #fe9563;        /* orange tag, ink text on it */
+  --lm-pastel-1: #fde6b3;     /* yellow card */
+  --lm-pastel-2: #dcf8fc;     /* cyan card */
+  --lm-pastel-3: #fee4d6;     /* peach card */
+  --lm-night: #080808;        /* dark CTA band and footer */
+  --lm-night-card: #141418;
+  --lm-night-line: #26262c;
+  --lm-night-muted: #a6a6b0;  /* 8.3:1 on night */
+  --lm-on-accent: #0a0a0a;    /* text placed on --lm-accent fills */
+}
+
+/* --------------------------------------------------------------------------
+   2. TYPE, SHAPE, DEPTH (SETTINGS)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Display = geometric grotesk, bold, tight. Body = neutral sans. Hebrew and
+     Arabic need fonts that cover the script (see references/tokens.md). */
+  --lm-font-display: "Plus Jakarta Sans", "Manrope", system-ui, sans-serif;
+  --lm-font-body: "Inter", system-ui, sans-serif;
+  --lm-h1: clamp(2.75rem, 5.5vw + 0.5rem, 4.75rem);
+  --lm-h2: clamp(1.875rem, 2.4vw + 1rem, 2.625rem);
+  --lm-h3: clamp(1.25rem, 1vw + 1rem, 1.75rem);
+  --lm-body: 1.0625rem;
+  --lm-small: 0.875rem;
+  --lm-tracking-display: -0.02em;
+  --lm-leading-display: 1.08;
+
+  --lm-radius-sm: 6px;   /* tags */
+  --lm-radius: 16px;     /* cards */
+  --lm-radius-lg: 28px;  /* boards, panels */
+  --lm-shadow-card: 0 10px 30px -12px rgba(30, 34, 90, 0.12);
+  --lm-shadow-float: 0 18px 40px -16px rgba(30, 34, 90, 0.18), 0 2px 8px rgba(10, 10, 10, 0.04);
+  --lm-container: 1280px;
+}
+
+/* --------------------------------------------------------------------------
+   3. MOTION TIMING (SETTINGS). All measured from the reference video.
+   Override globally here, per section with an inline style
+   (style="--lm-stagger: 60ms"), or from the JS config (light-motion.js).
+   -------------------------------------------------------------------------- */
+:root {
+  --lm-speed: 1;               /* multiplier for every duration: 0.75 = faster, 1.25 = slower */
+  --lm-dur-text: 800ms;        /* text rising from faint grey to full ink */
+  --lm-dur-visual: 900ms;      /* mockups growing from half size */
+  --lm-dur-card: 850ms;        /* tilted cards settling */
+  --lm-dur-cta: 600ms;         /* button filling in */
+  --lm-stagger: 80ms;          /* gap between consecutive elements inside a section */
+  --lm-cta-delay: 250ms;       /* extra wait before buttons, so they arrive last */
+  --lm-section-delay: 0ms;     /* wait after a section enters before its first element moves */
+  --lm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lm-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================================================
+   COMPONENTS (optional helpers; a site can keep its own markup and only use
+   the tokens). Logical properties keep everything correct in RTL and LTR.
+   ========================================================================== */
+/* border-box, so padding never adds to a 100% width (sites without a reset would scroll sideways). */
+:where(.lm-container, .lm-section, .lm-float, .lm-pastel, .lm-phone, .lm-btn, .lm-tag) { box-sizing: border-box; }
+.lm-container { width: 100%; max-width: var(--lm-container); margin-inline: auto; padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
+.lm-section { padding-block: clamp(4rem, 8vw, 7rem); }
+.lm-band { background: var(--lm-band); }
+.lm-mist { background: var(--lm-mist); }
+
+.lm-display { font-family: var(--lm-font-display); font-weight: 700; letter-spacing: var(--lm-tracking-display); line-height: var(--lm-leading-display); color: var(--lm-ink); }
+.lm-h1 { font-size: var(--lm-h1); }
+.lm-h2 { font-size: var(--lm-h2); line-height: 1.2; }
+.lm-h3 { font-size: var(--lm-h3); line-height: 1.25; }
+.lm-lead { font-size: 1.15rem; line-height: 1.65; color: var(--lm-muted); max-width: 36rem; text-wrap: balance; }
+
+/* Small coloured tag above a heading. */
+.lm-tag { display: inline-flex; padding: 0.25rem 0.625rem; border-radius: var(--lm-radius-sm); font-size: 0.75rem; font-weight: 700; color: var(--lm-on-accent); background: var(--lm-tag-1); }
+.lm-tag--2 { background: var(--lm-tag-2); }
+.lm-tag--accent { background: var(--lm-accent); }
+
+/* Buttons: black pill (primary) and outlined pill (secondary). */
+.lm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; border-radius: 999px; font-weight: 600; font-size: 0.9375rem; background: var(--lm-ink); color: #fff; border: 1.5px solid var(--lm-ink); text-decoration: none; }
+.lm-btn--outline { background: transparent; color: var(--lm-ink); }
+.lm-btn--accent { background: var(--lm-accent); border-color: var(--lm-accent); color: var(--lm-on-accent); }
+
+/* Floating card with a coloured bar on its inline-start edge. */
+.lm-float { position: relative; background: var(--lm-card); border-radius: var(--lm-radius); box-shadow: var(--lm-shadow-float); padding: 1rem 1rem 1rem 1.25rem; padding-inline-start: 1.25rem; overflow: hidden; }
+.lm-float::before { content: ""; position: absolute; inset-block: 0.75rem; inset-inline-start: 0; width: 4px; border-radius: 999px; background: var(--lm-bar, var(--lm-accent)); }
+
+/* Pastel cards (steps, testimonials). The middle one sits higher on wide screens. */
+.lm-pastel { border-radius: var(--lm-radius); padding: 1.5rem; box-shadow: var(--lm-shadow-card); }
+.lm-pastel--1 { background: var(--lm-pastel-1); }
+.lm-pastel--2 { background: var(--lm-pastel-2); }
+.lm-pastel--3 { background: var(--lm-pastel-3); }
+@media (min-width: 768px) { .lm-raise { translate: 0 -2rem; } }
+
+/* Light phone frame with an accent header. */
+.lm-phone { width: 100%; max-width: 300px; margin-inline: auto; padding: 10px; border-radius: 40px; background: color-mix(in srgb, var(--lm-accent) 35%, transparent); box-shadow: var(--lm-shadow-float); }
+.lm-phone > * { border-radius: 32px; overflow: hidden; background: var(--lm-card); }
+
+/* Dark CTA band (continues into a dark footer). */
+.lm-night { background: var(--lm-night); color: #fff; }
+.lm-night .lm-display { color: #fff; }
+.lm-night .lm-lead, .lm-night .lm-muted { color: var(--lm-night-muted); }
+
+/* Decorations. Always aria-hidden and pointer-events: none. */
+.lm-dots { background-image: radial-gradient(currentColor 1.6px, transparent 1.7px); background-size: 14px 14px; pointer-events: none; }
+.lm-muted { color: var(--lm-muted); }
+
+/* ==========================================================================
+   SCROLL REVEAL
+   Markup:   <section data-lm-section> ... <h2 data-lm="text"> ... </section>
+   Effects:  text | rise | grow | tilt | cta | dark | pop | lift
+   Off:      data-lm-section="off" on a section, or data-lm-motion="off" on <html>
+   Start states apply only under html.lm-motion-ok, which the boot snippet
+   sets before paint and only when the visitor did not ask to reduce motion.
+   So with no JS, or with reduced motion, everything is simply visible.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tilted / offset start positions must never cause sideways scrolling on phones. */
+  .lm-motion-ok [data-lm-section]:not([data-lm-section="off"]) { overflow-x: clip; }
+  .lm-motion-ok [data-lm-section]:not([data-lm-section="off"]):not([data-lm-inview]) [data-lm] { opacity: 0; }
+  .lm-motion-ok [data-lm-section]:not([data-lm-section="off"]):not([data-lm-inview]) [data-lm="text"] { opacity: 0.15; }
+
+  .lm-motion-ok [data-lm-inview] [data-lm] {
+    --lm-start: calc(var(--lm-section-delay) + var(--lm-i, 0) * var(--lm-stagger) + var(--lm-delay, 0ms));
+    animation-fill-mode: both;
+    animation-timing-function: var(--lm-ease);
+    animation-delay: var(--lm-start);
+  }
+  .lm-motion-ok [data-lm-inview] [data-lm="text"]  { animation-name: lm-text;  animation-duration: calc(var(--lm-dur-text) * var(--lm-speed)); }
+  .lm-motion-ok [data-lm-inview] [data-lm="rise"]  { animation-name: lm-rise;  animation-duration: calc(var(--lm-dur-text) * var(--lm-speed)); }
+  .lm-motion-ok [data-lm-inview] [data-lm="grow"]  { animation-name: lm-grow;  animation-duration: calc(var(--lm-dur-visual) * var(--lm-speed)); transform-origin: 50% 100%; }
+  .lm-motion-ok [data-lm-inview] [data-lm="tilt"]  { animation-name: lm-tilt;  animation-duration: calc(var(--lm-dur-card) * var(--lm-speed)); }
+  .lm-motion-ok [data-lm-inview] [data-lm="dark"]  { animation-name: lm-dark;  animation-duration: calc(var(--lm-dur-visual) * var(--lm-speed)); }
+  .lm-motion-ok [data-lm-inview] [data-lm="cta"]   { animation-name: lm-cta;   animation-duration: calc(var(--lm-dur-cta) * var(--lm-speed)); animation-delay: calc(var(--lm-start) + var(--lm-cta-delay)); }
+  .lm-motion-ok [data-lm-inview] [data-lm="pop"]   { animation-name: lm-pop;   animation-duration: calc(520ms * var(--lm-speed)); animation-timing-function: var(--lm-ease-pop); }
+  .lm-motion-ok [data-lm-inview] [data-lm="lift"]  { animation-name: lm-lift;  animation-duration: calc(700ms * var(--lm-speed)); }
+  /* lift keeps its resting (lifted) state visible before it plays. */
+  .lm-motion-ok [data-lm-section]:not([data-lm-inview]) [data-lm="lift"] { opacity: 1; }
+}
+
+/* Text: rises a little and goes from faint grey to full ink. */
+@keyframes lm-text { from { opacity: 0.15; transform: translateY(24px); } }
+@keyframes lm-rise { from { opacity: 0; transform: translateY(40px); } }
+/* Visual: grows from half size, anchored at the bottom. */
+@keyframes lm-grow { from { opacity: 0; transform: scale(0.5); } }
+/* Cards arrive tilted and offset, then settle. Each card may set --lm-rot and --lm-dx. */
+@keyframes lm-tilt { from { opacity: 0.2; transform: translate(var(--lm-dx, 0), 48px) rotate(var(--lm-rot, 0deg)); } }
+/* Button: small grey pill that fills to its own colour (ends on the element's own styles). */
+@keyframes lm-cta { from { opacity: 0.4; transform: scale(0.86); background-color: #c9cad3; } }
+@keyframes lm-dark { from { opacity: 0; transform: translateY(28px); filter: brightness(0.3); } }
+@keyframes lm-pop { from { opacity: 0; transform: scale(0.2) rotate(-20deg); } }
+/* A row lifts out into a floating card; its resting styles are the lifted state. */
+@keyframes lm-lift { from { translate: 0 0; scale: 1; box-shadow: none; } }
+
+/* Smooth-scroll support (Lenis), harmless when Lenis is absent. */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }

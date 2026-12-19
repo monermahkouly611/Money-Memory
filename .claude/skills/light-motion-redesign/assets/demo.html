@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light Motion demo</title>
+  <!-- Boot: inline, before paint (copy of light-motion.boot.js) -->
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.getAttribute("data-lm-motion")!=="off"){var d=document.documentElement;d.classList.add("lm-motion-ok");window.__lmFallback=setTimeout(function(){d.classList.remove("lm-motion-ok")},4000)}}catch(e){}</script>
+  <link rel="stylesheet" href="light-motion.css">
+  <style>
+    body { margin: 0; background: var(--lm-canvas); color: var(--lm-text); font-family: var(--lm-font-body); }
+    .grid2 { display: grid; gap: 3rem; align-items: center; }
+    .row3 { display: grid; gap: 1.25rem; }
+    @media (min-width: 900px) { .grid2 { grid-template-columns: 1fr 1fr; } .row3 { grid-template-columns: repeat(3, 1fr); } }
+    .stack > * + * { margin-top: 1.25rem; }
+    .btns { display: flex; flex-wrap: wrap; gap: .75rem; }
+  </style>
+</head>
+<body>
+  <!-- Visual reference for the template. Every section shows one recipe. -->
+  <section data-lm-section class="lm-section"><div class="lm-container grid2">
+    <div class="stack">
+      <span class="lm-tag lm-tag--2" data-lm="text">Tag above the heading</span>
+      <h1 class="lm-display lm-h1" data-lm="text">Do your best work</h1>
+      <p class="lm-lead" data-lm="text">Muted lead text, balanced, at most two or three lines on desktop.</p>
+      <div class="btns"><a class="lm-btn" data-lm="cta" href="#steps">Primary</a><a class="lm-btn lm-btn--outline" data-lm="cta" href="#steps">Secondary</a></div>
+    </div>
+    <div class="stack">
+      <div class="lm-float" data-lm="rise"><strong>Floating card</strong><p class="lm-muted">with an accent edge bar</p></div>
+      <div class="lm-float" data-lm="rise" style="--lm-bar: var(--lm-tag-2)"><strong>Second card</strong><p class="lm-muted">orange edge bar</p></div>
+    </div>
+  </div></section>
+
+  <section id="steps" data-lm-section class="lm-section" style="scroll-margin-top: 80px"><div class="lm-container stack">
+    <span class="lm-tag" data-lm="text">How it works</span>
+    <h2 class="lm-display lm-h2" data-lm="text">Three pastel cards arrive tilted</h2>
+    <ol class="row3" style="list-style:none;padding:0">
+      <li class="lm-pastel lm-pastel--1" data-lm="tilt" style="--lm-rot:-14deg;--lm-dx:-28px"><h3 class="lm-display lm-h3">One</h3><p>First step text.</p></li>
+      <li class="lm-pastel lm-pastel--2 lm-raise" data-lm="tilt" style="--lm-rot:11deg"><h3 class="lm-display lm-h3">Two</h3><p>Middle card sits higher.</p></li>
+      <li class="lm-pastel lm-pastel--3" data-lm="tilt" style="--lm-rot:19deg;--lm-dx:36px"><h3 class="lm-display lm-h3">Three</h3><p>Third step text.</p></li>
+    </ol>
+  </div></section>
+
+  <div class="lm-band"><section data-lm-section class="lm-section"><div class="lm-container grid2">
+    <div class="stack"><span class="lm-tag lm-tag--accent" data-lm="text">Feature</span><h2 class="lm-display lm-h2" data-lm="text">Visual grows from half size</h2><p class="lm-lead" data-lm="text">Every second feature row sits on the lavender band.</p></div>
+    <div class="lm-phone" data-lm="grow"><div style="padding:2rem 1.25rem"><div class="lm-float" data-lm="lift" style="translate:-12px 0;scale:1.04">A row that lifts out</div><span data-lm="pop" style="--lm-delay:500ms;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;margin-top:1rem;background:linear-gradient(135deg,var(--lm-accent),var(--lm-accent-deep));color:#fff">✓</span></div></div>
+  </div></section></div>
+
+  <section data-lm-section="off" class="lm-section lm-mist"><div class="lm-container stack">
+    <h2 class="lm-display lm-h2">This section has motion off</h2><p class="lm-lead">data-lm-section="off": nothing here is ever hidden.</p>
+  </div></section>
+
+  <section data-lm-section class="lm-section lm-night" style="text-align:center"><div class="lm-container stack">
+    <h2 class="lm-display lm-h2" data-lm="dark">Dark closing band</h2>
+    <p class="lm-lead" data-lm="dark" style="margin-inline:auto">Content rises out of the dark; buttons fill in last.</p>
+    <div class="btns" style="justify-content:center"><a class="lm-btn lm-btn--accent" data-lm="cta" href="#">Accent pill</a></div>
+  </div></section>
+
+  <script>window.LightMotionConfig = { trigger: 0.3, smoothScroll: true, smoothDuration: 2 };</script>
+  <script src="light-motion.js" defer></script>
+</body>
+</html>
