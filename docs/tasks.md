@@ -6,7 +6,7 @@ Budget: **72 hours** (D32). Estimates in hours: optimistic / likely / pessimisti
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Reminder spike: throwaway test of local-notification limits | Mobile | S | 2 | 4 | 6 | 4.0 | |
 | 1 | Monorepo, environments, deploy api to Render | Infra | S | 2 | 4 | 8 | 4.3 | |
-| 2 | Database tables with Prisma | API | M | 3 | 5 | 8 | 5.2 | |
+| 2 | Database tables with Prisma | API | M | 3 | 5 | 8 | 5.2 | 0.5 |
 | 3 | Email one-time-code sign-in, 18+, consent | Mobile + API | M | 5 | 7 | 14 | 7.8 | |
 | 4 | Add, edit, delete entries | Mobile + API | M | 4 | 7 | 12 | 7.3 | |
 | 5 | Repeating bills and Mark paid | Mobile + API | M | 3 | 5 | 8 | 5.2 | |
