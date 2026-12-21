@@ -65,6 +65,10 @@
 | D34 | 2026-11-18 | Sign-in by email + 6-digit one-time code; a transactional email provider sends codes only | Email + password; ready-made auth service | No stored passwords; small extra vendor | One-tap sign-in (1.1) | Active | Updated: sign-in and one-time-code rules, "Never store passwords" |
 | D35 | 2026-11-18 | Start with task 0: a throwaway reminder spike before product code | Build reminders directly in task 6 | Biggest technical risk (RFC section 8), cheapest early test | About 4 hours | Active | Updated: tasks.md order |
 | D36 | 2026-11-18 | Kickoff pack: CLAUDE.md, docs/ (tasks, prd, rfc, architecture, db-schema, setup, screens, decisions, cto-meeting, reference prototype), .cursor/rules, .nvmrc, .gitignore, .env.example | Start from the course template only | Everything Claude Code needs from the first session | - | Active | Updated: Docs section |
+| D37 | 2026-12-21 | Session length is 30 days | Shorter; longer | Not stated (owner: «30 days is fine.») | Not stated | Active | No change |
+| D38 | 2026-12-21 | Local development delivers sign-in codes to the git-ignored file apps/api/.dev-outbox/latest.txt, never to logs; a real email provider comes in task 3c | Print codes to the server log | Logs must never contain codes (CLAUDE.md rule) | Not stated | Active | No change |
+| D39 | 2026-12-21 | The terms/privacy link on signup may show "not found" while only test users exist; no real users before task 9 and the lawyer review (owner: «Yes, the terms link showing "not found" is OK while there are only test users.») | Build the legal page now | Not stated | A working legal link in task 3 | Active | No change |
+| D40 | 2026-12-21 | Task 3 is checked on iPhone only for now; Android later (owner: «I only have an iPhone for now. Test on iPhone; Android later.») | Check on both platforms now | Only an iPhone is available | Android coverage until a device is available | Active | No change |
 
 ## Open
 
@@ -84,6 +88,7 @@
 | Q12 | Sign in with Apple required? | CTO | Apple's rule targets apps that use third-party sign-in; email one-time code should not trigger it. Verify current guideline before store submission (not blocking) |
 | Q13 | Apple requires in-app account deletion when an app offers account creation: confirm current rule | CTO | Kept as Must (task 9) |
 | Q14 | Estimates are the CTO's first guess, not a session-10 breakdown | Founder | Record actual hours per task to improve the next estimate |
+| Q15 | Android check for tasks 3+ when a device is available | Founder | From D40 |
 
 ## MVP prioritization (session 11, 18 Nov 2026)
 
