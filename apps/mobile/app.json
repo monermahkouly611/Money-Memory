@@ -5,7 +5,16 @@
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": { "supportsTablet": false },
-    "android": {}
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {},
+    "plugins": [
+      "expo-secure-store"
+    ],
+    "extra": {
+      "supportsRTL": true,
+      "forcesRTL": true
+    }
   }
 }
