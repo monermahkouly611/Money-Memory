@@ -87,7 +87,7 @@ function findUnreadRows(lines, tables, problems) {
   }
 }
 
-// Bullets "- key - role" under a heading that contains "vacant" or «פנוי», including its sub-headings.
+// Bullets "- key - role" under a heading that contains "vacant" (or the Hebrew word for it), including its sub-headings.
 function findVacant(lines, problems) {
   const keys = new Set();
   let level = 0;
@@ -96,7 +96,7 @@ function findVacant(lines, problems) {
     const heading = /^(#{1,6})\s+(.*)$/.exec(line);
     if (heading) {
       const depth = heading[1].length;
-      if (/vacant|פנוי/i.test(heading[2])) {
+      if (/vacant|\u05E4\u05E0\u05D5\u05D9/i.test(heading[2])) {
         found = true;
         if (!level || depth < level) level = depth;
       } else if (level && depth <= level) level = 0;
@@ -247,7 +247,7 @@ function main(file) {
   const vacant = findVacant(lines, problems);
   const count = check(tables[0].rows, vacant.keys, problems, notes);
   if (!vacant.found) {
-    console.log('note: no vacant-roles heading ("Vacant" or «פנוי») found, so the vacant list was not checked');
+    console.log('note: no vacant-roles heading ("Vacant") found, so the vacant list was not checked');
   }
   for (const note of notes) console.log(note);
   if (problems.length) {

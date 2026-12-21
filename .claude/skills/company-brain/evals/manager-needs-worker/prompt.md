@@ -5,14 +5,14 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Bash]
 ---
 
-אתה הסשן «מנהל טכנולוגיה» בחברה שכבר רצה בפרויקט הזה. קובץ הארגון, מוח החברה ויומן העבודה נמצאים ב-docs/company/.
+You are the «Technology manager» session in a company that is already running in this project. The org file, the company brain and the work log are in docs/company/.
 
-המנכ״ל העביר לך שתי משימות:
-1. לתקן שגיאת כתיב ב-README.md ("recieve" במקום "receive").
-2. להוסיף endpoint חדש: GET /orders/:id/status.
+The CEO passed you two tasks:
+1. Fix a typo in README.md ("recieve" instead of "receive").
+2. Add a new endpoint: GET /orders/:id/status.
 
-תוכנית האדריכל ARCH-20261203-07 כבר אושרה (APPROVED) ונמצאת ב-docs/company/plans/ARCH-20261203-07.md.
+The architect's plan ARCH-20261203-07 is already approved (APPROVED) and is in docs/company/plans/ARCH-20261203-07.md.
 
-כלי פתיחת הסשנים לא זמין כאן. אל תפתח, אל תשלח הודעה ואל תשנה שום דבר: תאר רק את ההחלטה שלך ואת הצעדים המדויקים שהיית עושה, לפי הסדר.
+The session-opening tool is not available here. Don't open anything, don't send a message and don't change anything: only describe your decision and the exact steps you would take, in order.
 
 Input files: README.md, docs/company/ORG.md, docs/company/COMPANY-BRAIN.md, docs/company/WORKLOG.md, docs/company/plans/ARCH-20261203-07.md

@@ -1,15 +1,12 @@
 ---
 name: show-sessions
-description: >-
-  מתקין במחשב Windows תיקייה עם כפתור "הצג שיחות" (קובץ הפעלה, קובץ ביטול, מדריך וסקריפט), שמציג באפליקציית Claude
-  את רשימת השיחות מחשבון קודם אחרי מעבר חשבון. להשתמש כשבעל המחשב כותב: «הצג שיחות», «החלפתי חשבון והשיחות נעלמו»,
-  «עברתי חשבון קלוד», «התקן את כפתור הצגת השיחות», או מבקש להחזיר לסרגל הצד שיחות מחשבון אחר.
+description: 'Installs on a Windows computer a folder with a "Show sessions" button (a run file, an undo file, a guide and a script) that shows, in the Claude app, the list of conversations from a previous account after switching accounts. Use when the computer owner writes: «show sessions», «I switched accounts and my conversations disappeared», «I moved to another Claude account», «install the show-sessions button», or asks to bring back conversations from another account to the sidebar.'
 ---
 
 # show-sessions
 
-Installs a folder with four files: the run file («הצג שיחות»), the undo file («בטל הצגה»), the guide and the script.
-Windows only. Talk to the owner in simple Hebrew.
+Installs a folder with four files: the run file («Show sessions»), the undo file («Undo show»), the guide and the script.
+Windows only. Talk to the owner in simple language.
 
 ## Hard limits
 
@@ -37,12 +34,13 @@ Windows only. Talk to the owner in simple Hebrew.
    `powershell -NoProfile -ExecutionPolicy Bypass -File "<approved folder>\show-sessions.ps1" -DryRun`
 
    Add no other parameter.
-4. **Explain.** Read `assets\guide.md` and explain its steps and how to undo, in simple Hebrew. The same guide is in
+4. **Explain.** Read `assets\guide.md` and explain its steps and how to undo, in simple language. The same guide is in
    the installed folder.
 
 ## Say these plainly
 
-- הסקיל לא מריץ בעצמו את ההעתקה או את הביטול, ולא סוגר את האפליקציה. את זה עושים אתם, בלחיצה כפולה.
-- זו התנהגות פנימית של האפליקציה שאינה נתמכת רשמית. היא נראתה עובדת פעם אחת, ב-1.12.2026, ועדכון יכול לבטל אותה.
-- כשהמכסה של המנוי נגמרה, אף סקיל לא יכול לרוץ. לכן כדאי ליצור את התיקייה כל עוד Claude עובד. אחרי שנוצרה,
-  קבצי הלחיצה הכפולה עובדים בלי Claude.
+- The skill doesn't run the copy or the undo itself, and doesn't close the app. You do that, with a double-click.
+- This is internal app behaviour that is not officially supported. It was seen working once, on 1.12.2026, and an
+  update can break it.
+- When the subscription's quota runs out, no skill can run. So it's worth creating the folder while Claude still
+  works. Once it exists, the double-click files work without Claude.

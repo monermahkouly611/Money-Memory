@@ -4,11 +4,11 @@ Ask before touching any file. The answers decide everything else, and a redesign
 depth is expensive to undo. Ask in the user's language (Hebrew users get Hebrew questions).
 
 **Skip what is already answered.** If the request already says "keep my colours" or "no animation
-on pricing", don't ask that again. If the user says "use the defaults" / "תעשה לפי ברירת המחדל" /
+on pricing", don't ask that again. If the user says "use the defaults" (in any language) /
 gives no way to answer (an automated run), use the defaults below and list them in the report.
 
 Use the AskUserQuestion tool when it exists (max 4 questions per call, 2–4 options each, the
-recommended option first with "(מומלץ)" / "(Recommended)"). Without it, ask once in chat as a short
+recommended option first with "(Recommended)", in the user's language). Without it, ask once in chat as a short
 numbered list with the default marked, and accept "1b 2a…" style answers.
 
 Put the inventory you built in step 1 into the questions, so the user picks from *their* sections,

@@ -1,7 +1,7 @@
 ---
 name: company-brain
-description: "Sets up and runs a 'company' in any project: an org tree of Claude sessions, CEO (Opus) over department managers (Opus) over workers (Sonnet, or Haiku by task complexity). Use this whenever the owner wants a company, a CEO that manages managers, an org chart, departments, a session tree or a team of agents for a project, asks how the company is doing or what is waiting for them, hands a task to the company, or wants the tree checked, even if they never say the skill's name. Head counts (managers, their roles, concurrent workers) are always recommended from a project scan and always asked of the owner. Hebrew triggers: «תקים לי חברה», «מוח החברה», «מוח לפרויקט», «מנכ״ל שמנהל מנהלים», «צור מנכ״ל», «עץ סשנים», «מבנה ארגוני לפרויקט», «מצב החברה», «בדוק עץ», «משימה לחברה»."
-argument-hint: "[הקם | מצב | משימה <מה לעשות> | בדוק עץ]"
+description: "Sets up and runs a 'company' in any project: an org tree of Claude sessions, CEO (Opus) over department managers (Opus) over workers (Sonnet, or Haiku by task complexity). Use this whenever the owner wants a company, a CEO that manages managers, an org chart, departments, a session tree or a team of agents for a project, asks how the company is doing or what is waiting for them, hands a task to the company, or wants the tree checked, even if they never say the skill's name. Head counts (managers, their roles, concurrent workers) are always recommended from a project scan and always asked of the owner. Also: «set up a company for me», «company brain», «a brain for the project», «a CEO that manages managers», «create a CEO», «session tree», «org structure for the project», «company status», «check the tree», «a task for the company»."
+argument-hint: "[setup | status | task <what to do> | check tree]"
 ---
 
 # Company brain
@@ -43,24 +43,24 @@ summaries. Use everyday words, bottom line first. A report the owner cannot foll
 
 | Argument starts with | Do |
 |---|---|
-| «הקם» | Set up: a proposal only, then stop |
-| «מצב» | Status report (read-only) |
-| «משימה …» | Route a task to the role that owns it |
-| «בדוק עץ» | Check the tree (read-only) |
+| «setup» | Set up: a proposal only, then stop |
+| «status» | Status report (read-only) |
+| «task …» | Route a task to the role that owns it |
+| «check tree» | Check the tree (read-only) |
 
 A plain request that clearly means one of these counts as that command. With no argument, or an unclear one,
-explain the four in one line each, say which fits now (no org file and no proposal: «הקם»; otherwise «מצב»), and wait.
+explain the four in one line each, say which fits now (no org file and no proposal: «setup»; otherwise «status»), and wait.
 In a running company, a plain "I need more hands" or a request to close a role is **none of the four**: go to "Running
 the company" and `references/tree-rules.md`.
 Before proposing head counts, scan the project and measure the waiting work, show the options with each one's
 session count, give the cost warning and the order of the yeses, check which session is the CEO and its model, and
 machine-check each proposed table on a temporary copy outside the project.
 
-[The company map](assets/company-map.html) is a Hebrew page showing the full hierarchy. Whenever you point to it,
+[The company map](assets/company-map.html) is a page showing the full hierarchy. Whenever you point to it,
 say it is a **generic illustration**, not this project's company. When `references/org-template.md` or
 `references/tree-rules.md` changes, regenerate the page in the same change.
 
-## «הקם»: set up, proposal first
+## «setup»: set up, proposal first
 
 Setting up costs tokens and changes how the owner works, so the first run only proposes, and writes nothing in the
 project.
@@ -87,7 +87,7 @@ project.
    - **Saving the proposal** is optional. Only after the owner's yes to saving it, naming the path (default
      `docs/company/ORG.proposal.md`, a name nobody mistakes for the org file), write it through the global flow.
      Ask before replacing an existing one. If the architect cannot run, it stays in chat.
-5. **Check the table:** run the script (see «בדוק עץ») on a saved proposal, or on a copy in a temporary folder
+5. **Check the table:** run the script (see «check tree») on a saved proposal, or on a copy in a temporary folder
    outside the project. If you cannot, say the proposal was not machine-checked.
 6. **STOP and ask.** Show the summary, the questions in the order below, the cost warning, and everything here.
    **If the owner wants no company,** skip the questions below and ask one only: whether to continue without one.
@@ -146,23 +146,23 @@ handoffs) and `references/app-limits.md`. Always:
 - A flat company left from the old defaults, or a manager left without workers: follow `references/tree-rules.md`.
   Never silently accept a mixed level, ask the owner.
 
-## «מצב»: status
+## «status»: status
 
 Read-only. Sources: the session list tools, if present, the org file, the work log, and handoff or status files they
 point to. Report in the owner's language:
 
 1. Bottom line: is anything waiting for the owner.
 2. What waits for the owner, each with the one thing they need to do (including a question over the worker cap).
-3. One line per role: its state from a real source. If no source shows it, write «לא ידוע». **Never invent
+3. One line per role: its state from a real source. If no source shows it, write «unknown». **Never invent
    progress**, and do not guess from a session's title.
 4. Which sources you read, what you could not read, and where they disagree (`references/running.md`, recovery).
 5. Where the company map is: a generic illustration, not a status source.
 
 No org file, but a proposal (a saved file, or one given in this session): report that a proposal is waiting for the
-owner's decision and what it needs; do not offer «הקם» again. Neither: say there is no company here yet and offer
-«הקם». Do not message sessions just to produce a report.
+owner's decision and what it needs; do not offer «setup» again. Neither: say there is no company here yet and offer
+«setup». Do not message sessions just to produce a report.
 
-## «משימה …»: route a task
+## «task …»: route a task
 
 1. Read the org file, the work log and the project's rules. **One task and no company yet:** act as a single
    manager under the global flow; setting up a company is not a condition for doing the task.
@@ -179,7 +179,7 @@ owner's decision and what it needs; do not offer «הקם» again. Neither: say 
    tell the owner it is recorded only in this chat.
 5. Verify delivery (see Safety), then tell the owner who has the task and what happens next.
 
-## «בדוק עץ»: check the tree
+## «check tree»: check the tree
 
 Run, with the base directory of this skill:
 

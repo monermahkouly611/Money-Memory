@@ -1,54 +1,54 @@
-# איך מציגים את השיחות מהחשבון הקודם
+# How to show the conversations from your previous account
 
-הכלי מעתיק את רשימת השיחות (sessions) **מחשבון אחד שאתם בוחרים** אל החשבון שאתם מחוברים אליו עכשיו, כדי שיופיעו בסרגל הצד. זה עובד רק באותו משתמש Windows.
+The tool copies the list of conversations (sessions) **from one account you choose** into the account you are signed in to now, so they appear in the sidebar. It works only within the same Windows user.
 
-**חשוב לדעת:** זו התנהגות פנימית של האפליקציה שאינה נתמכת רשמית. היא נראתה עובדת פעם אחת, ב-1.12.2026. עדכון של האפליקציה יכול לבטל אותה.
+**Important:** this is internal app behaviour that is not officially supported. It was seen working once, on 1.12.2026. An app update can break it.
 
-## הצעדים
+## The steps
 
-1. באפליקציה, מתחברים לחשבון החדש.
-2. בלשונית Code פותחים session חדש אחד, וכותבים בו הודעה ראשונה שקל לזהות, למשל: **זה החשבון החדש שלי**.
-3. מוודאים ששום session לא עובד כרגע. סגירת האפליקציה עוצרת sessions שרצים.
-4. סוגרים את האפליקציה מהמגש ליד השעון (קליק ימני על הסמל של Claude ואז Quit). סגירת החלון לבדה לא מספיקה.
-5. לוחצים פעמיים על **הצג שיחות**.
-6. מופיעה רשימת חשבונות. ליד כל אחד יש תאריך ושלוש הכותרות האחרונות שלו.
-7. **היעד:** מחפשים את השורה עם ה-session שפתחתם בצעד 2 (הכותרת בדרך כלל דומה להודעה שכתבתם). כותבים את המספר שלה ולוחצים Enter. בדרך כלל זו הראשונה. אם לא רואים אותה באף שורה, לא ממשיכים: סוגרים את החלון וחוזרים לצעד 1.
-8. **המקור:** מאיזה חשבון להביא. הכלי מציע אחד. אם לפי הכותרות זה החשבון הנכון, כותבים **כן**. אחרת כותבים את המספר של חשבון אחר.
-9. קוראים את הסיכום: מקור, יעד, כמה יועתקו, וכמה ידולגו ולמה. אם זה בסדר, כותבים **כן** ולוחצים Enter. כל תשובה אחרת לא עושה כלום.
-10. פותחים את האפליקציה מחדש ובודקים שהשיחות מופיעות.
+1. In the app, sign in to the new account.
+2. In the Code tab, open one new session and write a first message that is easy to recognize, for example: **This is my new account**.
+3. Make sure no session is working right now. Closing the app stops running sessions.
+4. Close the app from the tray by the clock (right-click the Claude icon, then Quit). Closing the window alone is not enough.
+5. Double-click **Show sessions**.
+6. A list of accounts appears. Next to each one is a date and its three latest titles.
+7. **The target:** find the line with the session you opened in step 2 (the title is usually similar to the message you wrote). Type its number and press Enter. Usually it is the first one. If you don't see it in any line, don't continue: close the window and go back to step 1.
+8. **The source:** which account to copy from. The tool suggests one. If, judging by the titles, it is the right account, type **yes**. Otherwise type the number of another account.
+9. Read the summary: source, target, how many will be copied, and how many will be skipped and why. If it looks right, type **yes** and press Enter. Any other answer does nothing.
+10. Open the app again and check that the conversations appear.
 
-אם החלון אומר שהאפליקציה עדיין פתוחה, לא נעשה כלום. סוגרים אותה מהמגש ומנסים שוב.
+If the window says the app is still open, nothing was done. Close it from the tray and try again.
 
-אם יש רק חשבון אחד עם שיחות, הכלי אומר שאין מה להעתיק ולא שואל כלום. אם עדיין לא ביצעתם את צעדים 1 ו-2, מבצעים אותם ומריצים שוב.
+If only one account has conversations, the tool says there is nothing to copy and asks nothing. If you haven't done steps 1 and 2 yet, do them and run again.
 
-אם החלון אומר שתיקיית היעד השתנתה בזמן שהשאלה חיכתה, לא נעשה כלום. מריצים שוב.
+If the window says the target folder changed while the question was waiting, nothing was done. Run again.
 
-**מועתקות רק שיחות מהחשבון שבחרתם כמקור.** שיחות מחשבונות אחרים לא מגיעות. אם צריך גם אותן, מריצים שוב ובוחרים מקור אחר.
+**Only conversations from the account you chose as the source are copied.** Conversations from other accounts don't come along. If you need them too, run again and choose another source.
 
-## מה לא יועתק
+## What won't be copied
 
-- שיחות שבארכיון.
-- שיחות שמחקתם, בחשבון החדש או בחשבון אחר.
-- שיחות שכבר מופיעות בחשבון החדש. הכלי לא מעדכן ולא דורס אותן.
-- רשומות שאין להן קובץ שיחה במחשב, או שאי אפשר לקרוא.
+- Archived conversations.
+- Conversations you deleted, in the new account or in another account.
+- Conversations that already appear in the new account. The tool doesn't update or overwrite them.
+- Records that have no conversation file on the computer, or that can't be read.
 
-חשבונות בלי אף שיחה לא מופיעים ברשימה.
+Accounts with no conversations at all don't appear in the list.
 
-## מה לא עובר
+## What doesn't carry over
 
-- קבוצות בסרגל הצד.
-- משימות שרצו ברקע.
-- ייתכן שתצטרכו לחבר מחדש connectors (חיבורים לשירותים).
+- Groups in the sidebar.
+- Tasks that ran in the background.
+- You may need to reconnect connectors (connections to services).
 
-כשממשיכים שיחה, השימוש נספר מהמכסה של **החשבון החדש**.
+When you continue a conversation, the usage counts against the **new account's** quota.
 
-## איך מבטלים
+## How to undo
 
-1. מוודאים ששום session לא עובד, וסוגרים את האפליקציה מהמגש.
-2. לוחצים פעמיים על **בטל הצגה**.
-3. קוראים מאיזה תאריך ההצגה, לאיזו תיקייה וכמה קבצים יוסרו, וכותבים **כן**.
+1. Make sure no session is working, and close the app from the tray.
+2. Double-click **Undo show**.
+3. Read which date the show is from, which folder, and how many files will be removed, and type **yes**.
 
-- הביטול מתחיל מההצגה **האחרונה** שנשאר בה מה להסיר. **הרצה נוספת** של הביטול חוזרת להצגה שלפניה. כשלא נשאר מה לבטל, הכלי אומר זאת ולא משנה כלום.
-- מוסרות רק רשומות שלא השתנו מאז ההעתקה. רשומה שהשתנתה (למשל אחרי שהמשכתם את השיחה) נשארת.
-- קבצי הרישום נשמרים בתיקייה **logs** שליד הכלי. לא מוחקים אותה, כי בלעדיה אי אפשר לבטל. כותרות של שיחות לא נשמרות בהם.
-- מחזיקים את כל הקבצים של הכלי יחד באותה תיקייה.
+- The undo starts from the **latest** show that still has something to remove. **Running the undo again** goes back to the show before it. When there is nothing left to undo, the tool says so and changes nothing.
+- Only records that haven't changed since the copy are removed. A record that changed (for example after you continued the conversation) stays.
+- The log files are kept in the **logs** folder next to the tool. Don't delete it, because without it you can't undo. Conversation titles are not saved in them.
+- Keep all of the tool's files together in the same folder.

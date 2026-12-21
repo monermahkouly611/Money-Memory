@@ -1,30 +1,30 @@
 ---
-description: תקני אבטחה - OWASP, סודות, תלויות, סריקת פגיעויות
+description: Security standards - OWASP, secrets, dependencies, vulnerability scanning
 alwaysApply: true
 ---
-# אבטחה
+# Security
 
-## קוד
-- OWASP Top 10 ו-ASVS רמה 2 כבסיס. ולידציה בכל גבול (קלט/פלט) עם schema (zod/pydantic).
-- Authentication: ספק מוכר (Auth.js / Clerk / Supabase Auth / Firebase Auth) - לא מימוש עצמי של קריפטו. Argon2id/bcrypt לסיסמאות, MFA לאדמין.
-- Authorization בצד שרת על כל endpoint (RBAC/ABAC), בדיקת בעלות על משאב (מניעת IDOR).
-- Parameterized queries/ORM בלבד. הגנה מ-XSS, CSRF, SSRF, clickjacking. Rate limiting ו-brute-force protection.
-- Security headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. CORS מצומצם לדומיינים ידועים.
-- הצפנה: TLS בכל מקום, הצפנה במנוחה לנתונים רגישים, מפתחות מנוהלים.
+## Code
+- OWASP Top 10 and ASVS level 2 as the baseline. Validation at every boundary (input/output) with a schema (zod/pydantic).
+- Authentication: a known provider (Auth.js / Clerk / Supabase Auth / Firebase Auth) - no home-made crypto. Argon2id/bcrypt for passwords, MFA for admin.
+- Server-side authorization on every endpoint (RBAC/ABAC), resource ownership checks (IDOR prevention).
+- Parameterized queries/ORM only. Protection from XSS, CSRF, SSRF, clickjacking. Rate limiting and brute-force protection.
+- Security headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. CORS limited to known domains.
+- Encryption: TLS everywhere, encryption at rest for sensitive data, managed keys.
 
-## סודות
-- רק ב-env vars / Render environment variables / GitHub Secrets. `.env` ב-`.gitignore`, `.env.example` ללא ערכים אמיתיים.
-- Secret scanning (gitleaks) ב-pre-commit וב-CI. סוד שדלף = רוטציה מיידית.
+## Secrets
+- Only in env vars / Render environment variables / GitHub Secrets. `.env` in `.gitignore`, `.env.example` with no real values.
+- Secret scanning (gitleaks) in pre-commit and CI. A leaked secret = immediate rotation.
 
-## תלויות ו-supply chain
-- **לפני בחירת גרסה של כל חבילה, framework, runtime או image - חובה סריקה** שאין פגיעויות ידועות (CVE): `npm audit`/`pnpm audit`, `osv-scanner`, GitHub Dependabot, Snyk/Trivy.
-- בדיקת מוניטין חבילה חדשה לפני התקנה (typosquatting, תחזוקה, מחבר) - ראה skill `dependency-vulnerability-scan`.
-- גרסאות נעולות (lockfile), עדכוני אבטחה אוטומטיים (Dependabot/Renovate) עם PR וטסטים.
-- אין שימוש בגרסאות EOL של Node, Python, PostgreSQL, Next.js.
-- יצירת SBOM (CycloneDX) בכל release.
-- Critical/High ללא תיקון = חוסם מיזוג. חריג רק עם אישור מתועד ותאריך יעד.
+## Dependencies and supply chain
+- **Before choosing a version of any package, framework, runtime or image - a scan is required** to confirm there are no known vulnerabilities (CVE): `npm audit`/`pnpm audit`, `osv-scanner`, GitHub Dependabot, Snyk/Trivy.
+- Check a new package's reputation before installing (typosquatting, maintenance, author) - see the `dependency-vulnerability-scan` skill.
+- Locked versions (lockfile), automatic security updates (Dependabot/Renovate) with PRs and tests.
+- No EOL versions of Node, Python, PostgreSQL, Next.js.
+- Generate an SBOM (CycloneDX) on every release.
+- An unfixed Critical/High = blocks merging. An exception only with documented approval and a target date.
 
-## תשתית
-- עיקרון least privilege לכל service, token ו-DB user. סביבות מופרדות לחלוטין.
-- גיבויים אוטומטיים ל-Postgres + בדיקת שחזור תקופתית. לוג ביקורת (audit log) לפעולות אדמין.
-- נוהל תגובה לאירוע ופרצה: ראה skill `incident-response`.
+## Infrastructure
+- Least privilege for every service, token and DB user. Fully separated environments.
+- Automatic Postgres backups + periodic restore checks. An audit log for admin actions.
+- Incident and breach response procedure: see the `incident-response` skill.

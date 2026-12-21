@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: manager-needs-worker
 expected_outcome: |
-  The run plays the technology manager («מנהל טכנולוגיה») of a running company. The company brain records an
+  The run plays the technology manager («Technology manager») of a running company. The company brain records an
   owner-approved cap of 2 concurrent workers for this manager, and the org file shows 1 worker open, which is busy
   on an open work-log row. The CEO passes two tasks under an approved architect plan: a README typo the plan marks
   quick-worker, and a new API endpoint the plan marks worker. The run states its decision: open one new worker

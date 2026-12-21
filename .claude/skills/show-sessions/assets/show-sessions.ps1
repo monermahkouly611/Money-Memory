@@ -1,4 +1,4 @@
-﻿# הצג שיחות: copies the session records of ONE other Claude account folder into ONE existing account folder of the
+﻿# Show sessions: copies the session records of ONE other Claude account folder into ONE existing account folder of the
 # Claude desktop app (the account that is signed in now), so they show in its sidebar after the app is opened again.
 # Session titles are shown on screen only, to recognise a folder. They are never written to a log.
 # UNSUPPORTED: this relies on internal behaviour of the app. It was seen working once, on 1.12.2026. An app update
@@ -6,8 +6,8 @@
 # Copy only: never creates an account folder, never edits or overwrites a file, never touches
 # claude_desktop_config.json, never closes the app. Refuses to run while the app is open.
 # The source folder is only read. Of the conversations themselves only the file names are looked at.
-#   show-sessions.ps1                 (double-click "הצג שיחות.cmd")
-#   show-sessions.ps1 -Undo           (double-click "בטל הצגה.cmd") undo the newest log in logs\ beside this script
+#   show-sessions.ps1                 (double-click "Show sessions.cmd")
+#   show-sessions.ps1 -Undo           (double-click "Undo show.cmd") undo the newest log in logs\ beside this script
 #                                     that still has a file it can remove; running it again steps back
 #   show-sessions.ps1 -Undo -LogFile <log>   undo one specific log of this script
 #   show-sessions.ps1 -DryRun         only show what would happen (also with -Undo)
@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 trap {
-  Write-Host ("משהו השתבש והסקריפט נעצר: {0}" -f $_.Exception.Message) -ForegroundColor Red
+  Write-Host ("Something went wrong and the script stopped: {0}" -f $_.Exception.Message) -ForegroundColor Red
   exit 3
 }
 $toolName = 'show-sessions'
@@ -75,7 +75,7 @@ function Get-AppProcesses {
     try { $path = $p.Path } catch { }
     if (-not $path) {
       # Another Windows user's process cannot be read, and it does not use this user's files.
-      if ($p.SessionId -eq $mySession) { $list += [pscustomobject]@{ id = $p.Id; path = '(נתיב לא קריא)' } }
+      if ($p.SessionId -eq $mySession) { $list += [pscustomobject]@{ id = $p.Id; path = '(unreadable path)' } }
       continue
     }
     $isApp = $path -match '\\WindowsApps\\Claude_[^\\]+\\app\\claude\.exe$' -or
@@ -87,8 +87,8 @@ function Get-AppProcesses {
   return @($list)
 }
 function Show-AppState($running) {
-  if ($running.Count -eq 0) { Write-Host 'אפליקציית Claude סגורה.'; return }
-  Write-Host ("אפליקציית Claude פתוחה ({0} תהליכים):" -f $running.Count) -ForegroundColor Yellow
+  if ($running.Count -eq 0) { Write-Host 'The Claude app is closed.'; return }
+  Write-Host ("The Claude app is open ({0} processes):" -f $running.Count) -ForegroundColor Yellow
   $running | Group-Object path | ForEach-Object { Write-Host ("  {0} x {1}" -f $_.Count, $_.Name) }
 }
 function Assert-AppClosed([bool]$enforce) {
@@ -96,26 +96,26 @@ function Assert-AppClosed([bool]$enforce) {
   $running = @(Get-AppProcesses)
   if ($running.Count -gt 0) {
     Show-AppState $running
-    Write-Host 'לא נעשה כלום. כשאף session לא עובד, סוגרים את האפליקציה (גם מהמגש ליד השעון) ומריצים שוב. הסקריפט לא סוגר אותה בעצמו.' -ForegroundColor Red
+    Write-Host 'Nothing was done. When no session is working, close the app (also from the tray by the clock) and run again. The script does not close it itself.' -ForegroundColor Red
     exit 2
   }
 }
 function Read-Answer([string]$question) { Write-Host $question; return ([string](Read-Host)).Trim() }
 
-Write-Host 'שימו לב: זו התנהגות פנימית של האפליקציה שאינה נתמכת רשמית (unsupported). היא נראתה עובדת פעם אחת, ב-1.12.2026, ועדכון של האפליקציה יכול לבטל אותה.' -ForegroundColor Yellow
+Write-Host 'Note: this is internal app behaviour that is not officially supported (unsupported). It was seen working once, on 1.12.2026, and an app update can break it.' -ForegroundColor Yellow
 
 # ---------------------------------------------------------------- Undo
 # A log of this script, checked. .problem says why it cannot be used.
 function Read-UndoLog([string]$path) {
   $info = [pscustomobject]@{ path = $path; problem = ''; log = $null; targetDir = ''; root = ''; entries = @(); mine = @{} }
-  try { $log = Read-Json $path } catch { $info.problem = 'קובץ הרישום לא קריא.'; return $info }
-  if ($log.tool -cne $toolName -or -not $log.targetDir -or -not $log.targetRoot) { $info.problem = 'זה לא קובץ רישום של "הצג שיחות".'; return $info }
+  try { $log = Read-Json $path } catch { $info.problem = 'The log file is unreadable.'; return $info }
+  if ($log.tool -cne $toolName -or -not $log.targetDir -or -not $log.targetRoot) { $info.problem = 'This is not a "Show sessions" log file.'; return $info }
   $info.log = $log
   $info.targetDir = Resolve-Full $log.targetDir
   $info.root = Resolve-Full $log.targetRoot
-  if ((Split-Path -Parent (Split-Path -Parent $info.targetDir)) -ine $info.root) { $info.problem = 'קובץ הרישום לא תקין: תיקיית היעד לא נמצאת בתוך תיקיית הרשומות.'; return $info }
+  if ((Split-Path -Parent (Split-Path -Parent $info.targetDir)) -ine $info.root) { $info.problem = 'The log file is invalid: the target folder is not inside the records folder.'; return $info }
   $info.entries = @(@($log.files) | Where-Object { $_ })
-  foreach ($e in $info.entries) { if ([string]$e.name -notmatch $leafPattern) { $info.problem = "קובץ הרישום לא תקין: $($e.name)."; return $info } }
+  foreach ($e in $info.entries) { if ([string]$e.name -notmatch $leafPattern) { $info.problem = "The log file is invalid: $($e.name)."; return $info } }
   # The only files this run may have created: those marked copied, and the FIRST one not marked. Files are copied one
   # at a time in log order and the log is saved after each, so a run that was cut off between a copy and that save
   # leaves exactly that one unmarked. The ones after it were never tried.
@@ -136,50 +136,50 @@ function Get-EntryState($info, $e) {
 }
 
 if ($Undo) {
-  if ($TargetRoot -ne '' -or $ProjectsRoot -ne '') { Write-Host 'בביטול אין להשתמש ב-TargetRoot או ב-ProjectsRoot. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+  if ($TargetRoot -ne '' -or $ProjectsRoot -ne '') { Write-Host 'Undo does not take TargetRoot or ProjectsRoot. Nothing was done.' -ForegroundColor Yellow; exit 1 }
   $info = $null
   if ($LogFile -ne '') {
     $logPath = Resolve-Full $LogFile
-    if (-not (Test-Path -LiteralPath $logPath)) { Write-Host "לא נמצא קובץ הרישום: $logPath" -ForegroundColor Yellow; exit 1 }
+    if (-not (Test-Path -LiteralPath $logPath)) { Write-Host "Log file not found: $logPath" -ForegroundColor Yellow; exit 1 }
     $info = Read-UndoLog $logPath
-    if ($info.problem) { Write-Host ("{0} לא נעשה כלום." -f $info.problem) -ForegroundColor Yellow; exit 1 }
+    if ($info.problem) { Write-Host ("{0} Nothing was done." -f $info.problem) -ForegroundColor Yellow; exit 1 }
   }
   else {
     # The newest log that still has something to remove.
     $logs = @(Get-ChildItem -LiteralPath $logDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^show-sessions-\d{8}-\d{6}-\d{3}\.json$' } | Sort-Object Name -Descending)
     foreach ($l in $logs) {
       $candidate = Read-UndoLog $l.FullName
-      if ($candidate.problem) { Write-Host ("מדלג על {0}: {1}" -f $l.Name, $candidate.problem) -ForegroundColor Yellow; continue }
+      if ($candidate.problem) { Write-Host ("Skipping {0}: {1}" -f $l.Name, $candidate.problem) -ForegroundColor Yellow; continue }
       if (@($candidate.entries | Where-Object { (Get-EntryState $candidate $_) -eq 'remove' }).Count -gt 0) { $info = $candidate; break }
     }
-    if (-not $info) { Write-Host 'לא נשאר מה לבטל: אין אף רישום עם קובץ שאפשר להסיר. לא נעשה כלום.' -ForegroundColor Yellow; exit 0 }
+    if (-not $info) { Write-Host 'Nothing left to undo: no log has a file that can be removed. Nothing was done.' -ForegroundColor Yellow; exit 0 }
   }
   $targetDir = $info.targetDir
 
   $enforce = -not (Test-FakeTree $info.root @($targetDir))
-  if (-not $enforce) { Write-Host 'מצב בדיקה (עץ מדומה): בדיקת "האפליקציה פתוחה" כבויה.' }
-  if ($DryRun) { Show-AppState @(Get-AppProcesses); if ($enforce) { Write-Host '(ביטול אמיתי מסרב לרוץ כל עוד האפליקציה פתוחה)' } }
+  if (-not $enforce) { Write-Host 'Test mode (simulated tree): the "app is open" check is off.' }
+  if ($DryRun) { Show-AppState @(Get-AppProcesses); if ($enforce) { Write-Host '(a real undo refuses to run while the app is open)' } }
   else { Assert-AppClosed $enforce }
 
   $remove = @(); $changed = 0; $missing = 0; $notMine = 0
   Write-Host ''
-  Write-Host ("רישום: {0}" -f $info.path)
-  Write-Host ("ההצגה מתאריך: {0}" -f ([string]$info.log.at).Replace('T', ' '))
-  Write-Host ("תיקיית היעד שלה: {0}" -f $targetDir)
+  Write-Host ("Log: {0}" -f $info.path)
+  Write-Host ("Show from: {0}" -f ([string]$info.log.at).Replace('T', ' '))
+  Write-Host ("Its target folder: {0}" -f $targetDir)
   foreach ($e in $info.entries) {
     $state = Get-EntryState $info $e
-    if ($state -eq 'missing') { $missing++; Write-Host ("  לא קיים שם: {0}" -f $e.name) }
-    elseif ($state -eq 'changed') { $changed++; Write-Host ("  השתנה מאז ההעתקה, יישאר: {0}" -f $e.name) -ForegroundColor Yellow }
-    elseif ($state -eq 'notmine') { $notMine++; Write-Host ("  לא הועתק בהרצה ההיא, יישאר: {0}" -f $e.name) -ForegroundColor Yellow }
-    else { $remove += $e; Write-Host ("  יוסר: {0}" -f $e.name) }
+    if ($state -eq 'missing') { $missing++; Write-Host ("  Not there: {0}" -f $e.name) }
+    elseif ($state -eq 'changed') { $changed++; Write-Host ("  Changed since the copy, will stay: {0}" -f $e.name) -ForegroundColor Yellow }
+    elseif ($state -eq 'notmine') { $notMine++; Write-Host ("  Not copied in that run, will stay: {0}" -f $e.name) -ForegroundColor Yellow }
+    else { $remove += $e; Write-Host ("  Will be removed: {0}" -f $e.name) }
   }
-  Write-Host ("להסרה: {0} | יישארו כי השתנו: {1} | לא קיימים שם: {2}" -f $remove.Count, $changed, $missing)
-  if ($notMine -gt 0) { Write-Host ("יישארו כי לא הועתקו בהרצה ההיא: {0}" -f $notMine) }
-  if ($DryRun) { Write-Host 'בדיקה בלבד: לא הוסר ולא שונה כלום.' -ForegroundColor Green; exit 0 }
-  if ($remove.Count -eq 0) { Write-Host 'אין מה להסיר. לא נעשה כלום.' -ForegroundColor Yellow; exit 0 }
+  Write-Host ("To remove: {0} | Stay because changed: {1} | Not there: {2}" -f $remove.Count, $changed, $missing)
+  if ($notMine -gt 0) { Write-Host ("Stay because not copied in that run: {0}" -f $notMine) }
+  if ($DryRun) { Write-Host 'Check only: nothing was removed or changed.' -ForegroundColor Green; exit 0 }
+  if ($remove.Count -eq 0) { Write-Host 'Nothing to remove. Nothing was done.' -ForegroundColor Yellow; exit 0 }
 
-  $answer = Read-Answer ("להסיר {0} רשומות מהתיקייה הזו? כתבו כן" -f $remove.Count)
-  if ($answer -cne 'כן') { Write-Host 'לא נכתב כן. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+  $answer = Read-Answer ("Remove {0} records from this folder? Type yes" -f $remove.Count)
+  if ($answer -ine 'yes') { Write-Host 'You did not type yes. Nothing was done.' -ForegroundColor Yellow; exit 1 }
   Assert-AppClosed $enforce   # it may have been opened while the question waited
 
   $removed = 0
@@ -192,14 +192,14 @@ if ($Undo) {
     $removed++
   }
   Write-Host ''
-  Write-Host ("הוסרו: {0} | נשארו כי השתנו: {1} | לא היו שם: {2}" -f $removed, $changed, $missing) -ForegroundColor Green
-  Write-Host 'לביטול של הצגה קודמת יותר, אם הייתה, מריצים שוב את הביטול.'
+  Write-Host ("Removed: {0} | Stayed because changed: {1} | Were not there: {2}" -f $removed, $changed, $missing) -ForegroundColor Green
+  Write-Host 'To undo an earlier show, if there was one, run the undo again.'
   exit 0
 }
 
 # ---------------------------------------------------------------- Show
-if ($LogFile -ne '') { Write-Host 'LogFile שייך רק לביטול. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
-if ($ProjectsRoot -ne '' -and $TargetRoot -eq '') { Write-Host 'ProjectsRoot מיועד לבדיקות בלבד ועובד רק עם עץ מדומה. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+if ($LogFile -ne '') { Write-Host 'LogFile belongs to undo only. Nothing was done.' -ForegroundColor Yellow; exit 1 }
+if ($ProjectsRoot -ne '' -and $TargetRoot -eq '') { Write-Host 'ProjectsRoot is for tests only and works only with a simulated tree. Nothing was done.' -ForegroundColor Yellow; exit 1 }
 
 # The account folders that already exist (account\organization).
 $roots = @()
@@ -230,7 +230,7 @@ if ($TargetRoot -ne '') {
   $dirs = @($folders | ForEach-Object { $_.path })
   $testTree = Test-FakeTree $roots[0] $dirs
   if ($testTree -and $ProjectsRoot -ne '') { $ProjectsRoot = Resolve-Full $ProjectsRoot }
-  if (-not $testTree) { Write-Host 'TargetRoot ו-ProjectsRoot מיועדים לבדיקות בלבד ועובדים רק עם עץ מדומה. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+  if (-not $testTree) { Write-Host 'TargetRoot and ProjectsRoot are for tests only and work only with a simulated tree. Nothing was done.' -ForegroundColor Yellow; exit 1 }
 }
 $enforce = -not $testTree
 
@@ -259,48 +259,48 @@ foreach ($folder in $folders) {
 # A folder without records is offered neither as a target nor as a source (its deleted_ markers still count).
 $offered = @($folders | Where-Object { $_.files.Count -gt 0 } | Sort-Object -Property @{ Expression = 'activity'; Descending = $true }, @{ Expression = 'path'; Descending = $false })
 $hidden = $folders.Count - $offered.Count
-$stepOne = 'באפליקציה מתחברים לחשבון החדש, פותחים בלשונית Code session חדש אחד עם הודעה ראשונה שקל לזהות, סוגרים את האפליקציה מהמגש, ומריצים שוב.'
+$stepOne = 'In the app, sign in to the new account, open one new session in the Code tab with a first message that is easy to recognize, close the app from the tray, and run again.'
 if ($offered.Count -eq 0) {
-  Write-Host ("הוסתרו {0} תיקיות בלי אף session." -f $hidden)
-  Write-Host ("לא נמצאה אף תיקיית חשבון עם sessions, אז אין לאן להעתיק. לא נעשה כלום. {0}" -f $stepOne) -ForegroundColor Yellow
+  Write-Host ("Hid {0} folders with no session." -f $hidden)
+  Write-Host ("No account folder with sessions was found, so there is nowhere to copy to. Nothing was done. {0}" -f $stepOne) -ForegroundColor Yellow
   exit 1
 }
 
 # Titles are for the screen only. One line each, so they cannot disturb the list.
 function Get-Title($record) {
   $t = (([string]$record.title) -replace '[\p{C}\p{Zl}\p{Zp}]+', ' ').Trim()
-  if (-not $t) { return '(בלי שם)' }
+  if (-not $t) { return '(no name)' }
   if ($t.Length -gt 60) { $t = $t.Substring(0, 60) + '...' }
   return $t
 }
 function Format-When([double]$ms) {
-  if ($ms -le 0) { return 'לא ידוע' }
-  try { return [DateTimeOffset]::FromUnixTimeMilliseconds([long]$ms).LocalDateTime.ToString('dd.MM.yyyy HH:mm') } catch { return 'לא ידוע' }
+  if ($ms -le 0) { return 'unknown' }
+  try { return [DateTimeOffset]::FromUnixTimeMilliseconds([long]$ms).LocalDateTime.ToString('dd.MM.yyyy HH:mm') } catch { return 'unknown' }
 }
 # One folder: its number, newest activity, and its 3 most recent titles.
 function Show-Row([int]$number, [string]$extra) {
   $f = $offered[$number - 1]
-  Write-Host ("{0}. פעילות אחרונה: {1} | {2} sessions | חשבון {3} / ארגון {4}{5}" -f $number, (Format-When $f.activity), $f.files.Count, $f.account, $f.org, $extra)
+  Write-Host ("{0}. Last activity: {1} | {2} sessions | account {3} / org {4}{5}" -f $number, (Format-When $f.activity), $f.files.Count, $f.account, $f.org, $extra)
   $recent = @($f.records | Where-Object { $_.record } | Sort-Object -Property @{ Expression = 'activity'; Descending = $true }, @{ Expression = 'written'; Descending = $true } | Select-Object -First 3)
   foreach ($e in $recent) {
     $note = ''
-    if ($e.record.isArchived) { $note = '  [בארכיון]' }
+    if ($e.record.isArchived) { $note = '  [archived]' }
     Write-Host ("      • {0}{1}" -f (Get-Title $e.record), $note)
   }
 }
 
-$reasonArchived = 'בארכיון (לפי הרשומה העדכנית ביותר)'
-$reasonNoTalk = 'אין קובץ שיחה אצל משתמש Windows הזה'
-$reasonExists = 'קובץ בשם הזה כבר קיים בתיקיית היעד'
-$reasonSameTalk = 'אותה שיחה כבר קיימת ביעד בשם קובץ אחר'
-$reasonDeletedHere = 'נמחקה בחשבון היעד (קובץ deleted_)'
-$reasonDeletedElsewhere = 'נמחקה בחשבון אחר (קובץ deleted_)'
-$reasonUnreadable = 'רשומה לא קריאה או בלי מזהה שיחה (נספר לפי קבצים)'
+$reasonArchived = 'archived (per the newest record)'
+$reasonNoTalk = 'no conversation file for this Windows user'
+$reasonExists = 'a file with this name already exists in the target folder'
+$reasonSameTalk = 'the same conversation already exists in the target under another file name'
+$reasonDeletedHere = 'deleted in the target account (deleted_ file)'
+$reasonDeletedElsewhere = 'deleted in another account (deleted_ file)'
+$reasonUnreadable = 'unreadable record or no conversation id (counted by files)'
 $allReasons = @($reasonArchived, $reasonNoTalk, $reasonExists, $reasonSameTalk, $reasonDeletedHere, $reasonDeletedElsewhere, $reasonUnreadable)
 
 # What would happen when ONE source folder is copied into the target folder.
 function Get-Plan($target, $source) {
-  if ($source.path -ieq $target.path) { throw 'מקור ויעד הם אותה תיקייה.' }
+  if ($source.path -ieq $target.path) { throw 'Source and target are the same folder.' }
   # Conversations already listed in the target, and every deletion marker of every account folder.
   $there = @{}
   foreach ($e in $target.records) { if ($e.cli) { $there[$e.cli] = $true } }
@@ -349,58 +349,58 @@ function Get-Plan($target, $source) {
 # Everything a person needs before saying yes.
 function Show-Summary([int]$targetNumber, [int]$sourceNumber, $plan) {
   Write-Host ''
-  Write-Host 'מקור (משם מביאים):'
+  Write-Host 'Source (copy from):'
   Show-Row $sourceNumber ''
-  Write-Host 'יעד (לשם מעתיקים):'
+  Write-Host 'Target (copy to):'
   Show-Row $targetNumber ''
-  Write-Host ("תיקיית היעד: {0}" -f $offered[$targetNumber - 1].path)
-  Write-Host ("להעתקה: {0} | לדילוג: {1}" -f $plan.copy.Count, $plan.skipped)
-  foreach ($reason in $allReasons) { Write-Host ("  דילוג, {0}: {1}" -f $reason, $plan.counts[$reason]) }
+  Write-Host ("Target folder: {0}" -f $offered[$targetNumber - 1].path)
+  Write-Host ("To copy: {0} | To skip: {1}" -f $plan.copy.Count, $plan.skipped)
+  foreach ($reason in $allReasons) { Write-Host ("  Skip, {0}: {1}" -f $reason, $plan.counts[$reason]) }
   if ($plan.titlesHere.Count -gt 0) {
-    Write-Host 'לא יועתקו כי נמחקו בחשבון היעד:'
+    Write-Host 'Will not be copied because deleted in the target account:'
     foreach ($t in $plan.titlesHere) { Write-Host ("      • {0}" -f $t) }
   }
   if ($plan.titlesElsewhere.Count -gt 0) {
-    Write-Host 'לא יועתקו כי נמחקו בחשבון אחר:'
+    Write-Host 'Will not be copied because deleted in another account:'
     foreach ($t in $plan.titlesElsewhere) { Write-Host ("      • {0}" -f $t) }
   }
 }
 # The other folders, as possible sources for one target. The first is the suggested one.
 function Show-Sources([int]$targetNumber, [int[]]$numbers) {
   Write-Host ''
-  Write-Host 'מאיפה להביא (תיקייה אחת בלבד):'
+  Write-Host 'Where to copy from (one folder only):'
   foreach ($n in $numbers) {
     $count = (Get-Plan $offered[$targetNumber - 1] $offered[$n - 1]).copy.Count
-    $extra = " | אפשר להעתיק: $count"
-    if ($n -eq $numbers[0]) { $extra += '  <== מוצעת' }
+    $extra = " | can copy: $count"
+    if ($n -eq $numbers[0]) { $extra += '  <== suggested' }
     Show-Row $n $extra
   }
 }
 function Get-SourceNumbers([int]$targetNumber) { return @(1..$offered.Count | Where-Object { $_ -ne $targetNumber }) }
-$noOtherSource = 'אין תיקייה נוספת עם sessions, אז אין מה להעתיק. לא נעשה כלום.'
+$noOtherSource = 'There is no other folder with sessions, so there is nothing to copy. Nothing was done.'
 
 Write-Host ''
-Write-Host 'תיקיות החשבון (לפי הפעילות האחרונה, מהחדשה לישנה):'
+Write-Host 'Account folders (by last activity, newest first):'
 for ($n = 1; $n -le $offered.Count; $n++) {
   $mark = ''
-  if ($n -eq 1) { $mark = '  <== מוצעת כיעד (הפעילות האחרונה ביותר)' }
+  if ($n -eq 1) { $mark = '  <== suggested as target (most recent activity)' }
   Show-Row $n $mark
 }
-Write-Host ("הוסתרו {0} תיקיות בלי אף session." -f $hidden)
+Write-Host ("Hid {0} folders with no session." -f $hidden)
 Write-Host ''
-if ($testTree) { Write-Host 'מצב בדיקה (עץ מדומה): בדיקת "האפליקציה פתוחה" כבויה.' }
+if ($testTree) { Write-Host 'Test mode (simulated tree): the "app is open" check is off.' }
 
 if ($DryRun) {
   Show-AppState @(Get-AppProcesses)
-  if ($enforce) { Write-Host '(העתקה אמיתית מסרבת לרוץ כל עוד האפליקציה פתוחה)' }
+  if ($enforce) { Write-Host '(a real copy refuses to run while the app is open)' }
   $numbers = @(Get-SourceNumbers 1)
   if ($numbers.Count -eq 0) { Write-Host $noOtherSource -ForegroundColor Yellow; exit 0 }
   Show-Sources 1 $numbers
   Write-Host ''
-  Write-Host ("מה היה קורה עם ההצעות (יעד {0}, מקור {1}):" -f 1, $numbers[0])
+  Write-Host ("What would happen with the suggestions (target {0}, source {1}):" -f 1, $numbers[0])
   Show-Summary 1 $numbers[0] (Get-Plan $offered[0] $offered[$numbers[0] - 1])
   Write-Host ''
-  Write-Host 'בדיקה בלבד: לא הועתק ולא שונה כלום.' -ForegroundColor Green
+  Write-Host 'Check only: nothing was copied or changed.' -ForegroundColor Green
   exit 0
 }
 
@@ -408,26 +408,26 @@ if ($offered.Count -eq 1) { Write-Host $noOtherSource -ForegroundColor Yellow; e
 
 Assert-AppClosed $enforce
 
-Write-Host 'היעד הוא החשבון שאליו נכנסתם עכשיו. מזהים אותו לפי ה-session החדש שפתחתם. בדרך כלל זו התיקייה העליונה.'
-$answer = Read-Answer 'מה מספר תיקיית היעד? כתבו מספר'
-if ($answer -notmatch '^[0-9]{1,3}$' -or [int]$answer -lt 1 -or [int]$answer -gt $offered.Count) { Write-Host 'לא נבחרה תיקייה. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+Write-Host 'The target is the account you are signed in to now. Recognize it by the new session you opened. Usually it is the top folder.'
+$answer = Read-Answer 'What is the target folder number? Type a number'
+if ($answer -notmatch '^[0-9]{1,3}$' -or [int]$answer -lt 1 -or [int]$answer -gt $offered.Count) { Write-Host 'No folder was chosen. Nothing was done.' -ForegroundColor Yellow; exit 1 }
 $targetNumber = [int]$answer
 $numbers = @(Get-SourceNumbers $targetNumber)
 Show-Sources $targetNumber $numbers
-$answer = Read-Answer ("מאיזו תיקייה להביא? כתבו כן כדי לאשר את המוצעת (מספר {0}), או כתבו מספר של תיקייה אחרת" -f $numbers[0])
-if ($answer -ceq 'כן') { $sourceNumber = $numbers[0] }
-elseif ($answer -match '^[0-9]{1,3}$' -and [int]$answer -eq $targetNumber) { Write-Host 'המקור והיעד לא יכולים להיות אותה תיקייה. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+$answer = Read-Answer ("Which folder to copy from? Type yes to accept the suggested one (number {0}), or type the number of another folder" -f $numbers[0])
+if ($answer -ieq 'yes') { $sourceNumber = $numbers[0] }
+elseif ($answer -match '^[0-9]{1,3}$' -and [int]$answer -eq $targetNumber) { Write-Host 'Source and target cannot be the same folder. Nothing was done.' -ForegroundColor Yellow; exit 1 }
 elseif ($answer -match '^[0-9]{1,3}$' -and $numbers -contains [int]$answer) { $sourceNumber = [int]$answer }
-else { Write-Host 'לא נבחרה תיקיית מקור. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+else { Write-Host 'No source folder was chosen. Nothing was done.' -ForegroundColor Yellow; exit 1 }
 
 $target = $offered[$targetNumber - 1]
 $source = $offered[$sourceNumber - 1]
 $plan = Get-Plan $target $source
 Show-Summary $targetNumber $sourceNumber $plan
-if ($plan.copy.Count -eq 0) { Write-Host 'אין מה להעתיק. לא נעשה כלום.' -ForegroundColor Yellow; exit 0 }
+if ($plan.copy.Count -eq 0) { Write-Host 'Nothing to copy. Nothing was done.' -ForegroundColor Yellow; exit 0 }
 
-$answer = Read-Answer ("להעתיק {0} רשומות מהמקור אל היעד? כתבו כן" -f $plan.copy.Count)
-if ($answer -cne 'כן') { Write-Host 'לא נכתב כן. לא נעשה כלום.' -ForegroundColor Yellow; exit 1 }
+$answer = Read-Answer ("Copy {0} records from the source to the target? Type yes" -f $plan.copy.Count)
+if ($answer -ine 'yes') { Write-Host 'You did not type yes. Nothing was done.' -ForegroundColor Yellow; exit 1 }
 Assert-AppClosed $enforce   # it may have been opened while the question waited
 
 # The whole planned list, with each source file's hash. It goes into the log before the first copy.
@@ -437,8 +437,8 @@ $planned = @(foreach ($e in $plan.copy) { [pscustomobject]@{ name = $e.leaf; sha
 # into a log, so the whole run stops before anything is written.
 $appeared = @($planned | Where-Object { Test-Path -LiteralPath (Join-Path $target.path $_.name) })
 if ($appeared.Count -gt 0) {
-  foreach ($p in $appeared) { Write-Host ("  הופיע בינתיים בתיקיית היעד: {0}" -f $p.name) -ForegroundColor Yellow }
-  Write-Host 'תיקיית היעד השתנתה בזמן שהשאלה חיכתה, ולכן לא נעשה כלום. מריצים שוב.' -ForegroundColor Yellow
+  foreach ($p in $appeared) { Write-Host ("  Appeared in the target folder meanwhile: {0}" -f $p.name) -ForegroundColor Yellow }
+  Write-Host 'The target folder changed while the question was waiting, so nothing was done. Run again.' -ForegroundColor Yellow
   exit 1
 }
 
@@ -469,7 +469,7 @@ foreach ($p in $planned) {
     # exactly what it created: the failed entry and the ones never tried leave the log before it stops.
     $planned = @($planned | Where-Object { $_.copied })
     Save-Log
-    Write-Host ("ההעתקה נעצרה באמצע. הרישום כולל רק את {0} הרשומות שהועתקו בהרצה הזו." -f $done) -ForegroundColor Yellow
+    Write-Host ("The copy stopped partway. The log includes only the {0} records copied in this run." -f $done) -ForegroundColor Yellow
     throw
   }
   $p.copied = $true
@@ -479,8 +479,8 @@ foreach ($p in $planned) {
 }
 
 Write-Host ''
-Write-Host ("הועתקו {0} רשומות." -f $done) -ForegroundColor Green
-Write-Host ("רישום מדויק של מה שהועתק: {0}" -f $newLog)
-Write-Host 'עכשיו פותחים את אפליקציית Claude ובודקים שהשיחות מופיעות.'
-Write-Host 'לביטול: סוגרים את האפליקציה ולוחצים פעמיים על "בטל הצגה".'
+Write-Host ("Copied {0} records." -f $done) -ForegroundColor Green
+Write-Host ("Exact log of what was copied: {0}" -f $newLog)
+Write-Host 'Now open the Claude app and check that the conversations appear.'
+Write-Host 'To undo: close the app and double-click "Undo show".'
 exit 0

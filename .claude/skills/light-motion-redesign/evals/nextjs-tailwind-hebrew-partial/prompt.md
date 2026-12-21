@@ -5,13 +5,13 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-יש לי אתר Next.js עם Tailwind 4 בתיקייה app/ (בלי node_modules, אל תתקין כלום). תטמיע בו את התבנית העיצובית הבהירה עם אנימציות הגלילה. אני לא זמין לשאלות, אז הנה התשובות מראש:
-- מקטעים: רק ה-hero והיכולות (features). כל השאר נשאר כמו שהוא
-- טיפוגרפיה: מלאה, תחליף גם גופנים
-- צבעים: פלטה חדשה מהתבנית
-- טקסטים: אף מילה לא משתנה
-- אנימציות: רק ב-hero וביכולות
-- טמפו ומעברים: כמו בסרטון
-- בלי ספריית גלילה חלקה
+I have a Next.js site with Tailwind 4 in the app/ folder (no node_modules, don't install anything). Apply the light design template with the scroll animations to it. I'm not available for questions, so here are the answers in advance:
+- Sections: only the hero and the features. Everything else stays as it is
+- Typography: full, replace the fonts too
+- Colours: a new palette from the template
+- Texts: not a single word changes
+- Animations: only in the hero and the features
+- Tempo and transitions: as in the video
+- No smooth-scrolling library
 
 Input files: app/package.json, app/app/layout.tsx, app/app/page.tsx, app/app/globals.css

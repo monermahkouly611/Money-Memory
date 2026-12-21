@@ -1,7 +1,7 @@
 # Running the living company
 
 Read this before opening anything, together with `app-limits.md` and `tree-rules.md`. Nothing here starts before
-the org file is written and verified («הקם» in SKILL.md).
+the org file is written and verified («setup» in SKILL.md).
 
 ## Building it
 
@@ -33,7 +33,7 @@ org file.
 - If the project already has a state file for this, use it, never a second one.
 - If a file of that name or purpose holds **rules** (for example a file that is the home of model and approval
   rules), never write to it: agents appending decisions there would be editing rules. Ask the owner where state goes.
-- Creating the file is named in yes number 1 of «הקם». No secrets and no personal data in it.
+- Creating the file is named in yes number 1 of «setup». No secrets and no personal data in it.
 
 Sections:
 

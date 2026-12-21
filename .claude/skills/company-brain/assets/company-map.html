@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מפת החברה</title>
+<title>Company map</title>
 <style>
 :root{--bg:#f6f7f9;--panel:#fff;--ink:#17202a;--soft:#52606d;--line:#c9d1da;--wire:#7b8794;--mgr:#1d4ed8;--mgr-bg:#e8eefc;--wrk:#0f6b4f;--wrk-bg:#e4f3ec;--warn:#8a4b00;--warn-bg:#fff2d9;color-scheme:light}
 @media screen and (prefers-color-scheme:dark){:root{--bg:#10141a;--panel:#19202a;--ink:#e8edf3;--soft:#a9b6c4;--line:#364252;--wire:#8795a6;--mgr:#9db8ff;--mgr-bg:#1e2b4d;--wrk:#7fdcb5;--wrk-bg:#12362b;--warn:#ffd08a;--warn-bg:#3a2a10;color-scheme:dark}}
@@ -92,116 +92,116 @@ h2,h3,.sub{break-after:avoid}
 </head>
 <body>
 <main>
-<p class="note">איור כללי להמחשה בלבד, לא של פרויקט מסוים: מה שקובע הוא הכלל הגלובלי המותקן במחשב וקובץ הארגון של הפרויקט. גם שמות המודלים נקבעים לפי הכלל המותקן. נכון לתאריך <bdi>2026-12-03</bdi>.</p>
-<h1>מפת החברה: מנכ״ל, מנהלים ועובדים</h1>
-<nav><a href="#p1">1. התרשים</a><a href="#p2">2. איך משימה זורמת</a><a href="#p3">3. כמה מנהלים וכמה עובדים</a><a href="#p4">4. פיטורים</a><a href="#p5">5. שמות וגבולות</a><a href="#p6">6. מוח החברה</a></nav>
+<p class="note">A general illustration only, not of a specific project: what counts is the global rule installed on the computer and the project's org file. Model names are also set by the installed rule. As of <bdi>2026-12-03</bdi>.</p>
+<h1>Company map: CEO, managers and workers</h1>
+<nav><a href="#p1">1. The chart</a><a href="#p2">2. How a task flows</a><a href="#p3">3. How many managers and workers</a><a href="#p4">4. Letting go</a><a href="#p5">5. Names and limits</a><a href="#p6">6. The company brain</a></nav>
 
 <section id="p1">
-<h2>1. התרשים: שלוש רמות</h2>
-<p>זה איור כללי. מספר המנהלים, התפקיד של כל אחד ומספר העובדים נקבעים בכל פרויקט לפי סריקה שלו, ובעל הפרויקט תמיד נשאל ועונה.</p>
+<h2>1. The chart: three levels</h2>
+<p>This is a general illustration. The number of managers, each one's role and the number of workers are set for each project from a scan of it, and the project owner is always asked and answers.</p>
 <div class="chart">
-<div class="node top"><b>בעל הפרויקט</b><br><small>מעל החברה, לא סשן</small></div>
+<div class="node top"><b>Project owner</b><br><small>Above the company, not a session</small></div>
 <div class="down"></div>
-<div class="top"><div class="node is-mgr" data-role="ceo"><b>מנכ״ל</b><br><small>משימות נכנסות רק דרכו</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div></div>
+<div class="top"><div class="node is-mgr" data-role="ceo"><b>CEO</b><br><small>Tasks come in only through the CEO</small><span class="tag mgr">Manager · <bdi>Opus</bdi></span></div></div>
 <div class="down"></div>
 <div class="branches">
-<div class="branch"><div class="node is-mgr" data-role="manager-a"><b>מנהל מחלקה א</b><br><small>תפקיד שבעל הפרויקט אישר</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה מורכבת או קוד</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>נפתח בתוך התקרה</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div></div></div>
-<div class="branch"><div class="node is-mgr" data-role="manager-b"><b>מנהל מחלקה ב</b><br><small>תפקיד שבעל הפרויקט אישר</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה רגילה</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה קטנה וסגורה, לפי סימון האדריכל</small><span class="tag hk">עובד · <bdi>Haiku</bdi></span></div></div></div></div>
-<div class="branch"><div class="node is-mgr" data-role="manager-c"><b>מנהל מחלקה ג</b><br><small>תפקיד שבעל הפרויקט אישר</small><span class="tag mgr">מנהל · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>עובד</b><br><small>משימה רגילה</small><span class="tag wrk">עובד · <bdi>Sonnet</bdi></span></div></div></div></div>
+<div class="branch"><div class="node is-mgr" data-role="manager-a"><b>Department manager A</b><br><small>A role the owner approved</small><span class="tag mgr">Manager · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>Worker</b><br><small>A complex task or code</small><span class="tag wrk">Worker · <bdi>Sonnet</bdi></span></div></div><div class="leaf"><div class="node is-wrk"><b>Worker</b><br><small>Opened within the cap</small><span class="tag wrk">Worker · <bdi>Sonnet</bdi></span></div></div></div></div>
+<div class="branch"><div class="node is-mgr" data-role="manager-b"><b>Department manager B</b><br><small>A role the owner approved</small><span class="tag mgr">Manager · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>Worker</b><br><small>A regular task</small><span class="tag wrk">Worker · <bdi>Sonnet</bdi></span></div></div><div class="leaf"><div class="node is-wrk"><b>Worker</b><br><small>A small, closed task, as the architect marked it</small><span class="tag hk">Worker · <bdi>Haiku</bdi></span></div></div></div></div>
+<div class="branch"><div class="node is-mgr" data-role="manager-c"><b>Department manager C</b><br><small>A role the owner approved</small><span class="tag mgr">Manager · <bdi>Opus</bdi></span></div><div class="leaves"><div class="leaf"><div class="node is-wrk"><b>Worker</b><br><small>A regular task</small><span class="tag wrk">Worker · <bdi>Sonnet</bdi></span></div></div></div></div>
 </div>
-<div class="brainbox"><b>קובץ מוח החברה</b> <small><bdi>docs/company/COMPANY-BRAIN.md</bdi></small><br>קובץ מצב, לא קובץ כללים: המטרה, החלטות בעל הפרויקט, מספר המנהלים והתקרה לעובדים לכל מנהל. רק המנכ״ל כותב את התקרות, ורק אחרי ה„כן” של בעל הפרויקט.</div>
+<div class="brainbox"><b>Company brain file</b> <small><bdi>docs/company/COMPANY-BRAIN.md</bdi></small><br>A state file, not a rules file: the goal, the owner's decisions, the number of managers and the worker cap for each manager. Only the CEO writes the caps, and only after the owner's "yes".</div>
 </div>
-<p class="sub">מה מציירים כאן, בקצרה:</p>
+<p class="sub">What this chart shows, in short:</p>
 <ul>
-<li>שלוש רמות תמיד: מנכ״ל, מנהלים (מנהל אחד לכל מחלקה), עובדים.</li>
-<li>מנכ״ל ומנהלים רצים על <bdi>Opus</bdi>. עובדים רצים על <bdi>Sonnet</bdi> כברירת מחדל. <bdi>Haiku</bdi> רק לסעיף שתוכנית האדריכל סימנה כעובד מהיר ושעומד במגבלות הכלל הגלובלי.</li>
-<li>האדריכל ותת־הסוכנים הם לא סשנים ולא חלק מהעץ. ראו חלק 5.</li>
+<li>Always three levels: CEO, managers (one manager per department), workers.</li>
+<li>The CEO and managers run on <bdi>Opus</bdi>. Workers run on <bdi>Sonnet</bdi> by default. <bdi>Haiku</bdi> only for an item the architect's plan marked as quick-worker and that meets the global rule's limits.</li>
+<li>The architect and subagents are not sessions and not part of the tree. See part 5.</li>
 </ul>
 </section>
 
 <section id="p2">
-<h2>2. איך משימה זורמת</h2>
-<p>משימות נכנסות רק דרך המנכ״ל, והמנהלים מעבירים אותן למטה. עובד לא מדבר ישירות עם מחלקה אחרת: הוא מדבר עם המנהל שלו, והמנהלים מתאמים ביניהם.</p>
+<h2>2. How a task flows</h2>
+<p>Tasks come in only through the CEO, and managers pass them down. A worker doesn't talk directly to another department: it talks to its manager, and the managers coordinate with each other.</p>
 <div class="flow">
-<div class="step plain" style="grid-row:1"><div class="fbox"><b>בעל הפרויקט</b><br>נותן את המשימה למנכ״ל.</div></div>
-<div class="step mgr" style="grid-row:2"><div class="fbox"><b>מנכ״ל</b><br>בוחר את המנהל הרלוונטי ומעביר לו. מעדכן את קובץ המוח.</div></div>
-<div class="step mgr" style="grid-row:3"><div class="fbox"><b>מנהל המחלקה</b><br>משיג תוכנית מהאדריכל ומפצל לסעיפים.</div></div>
-<div class="step gate" style="grid-row:4"><div class="fbox"><b>שער 1: אישור תוכנית (האדריכל)</b><br>עבודה מתחילה רק על <bdi>APPROVED</bdi>.</div></div>
-<div class="step wrk" style="grid-row:5"><div class="fbox"><b>עובד מתאים</b><br>יש עובד מתאים: מקבל את הסעיף. אין: המנהל פותח אחד בתוך התקרה, במודל לפי התוכנית: Sonnet כברירת מחדל, Haiku רק לסעיף שהאדריכל סימן כעובד מהיר.</div></div>
-<div class="step mgr" style="grid-row:6"><div class="fbox"><b>בדיקת המנהל</b><br>קורא את השינוי והפלט האמיתיים.</div></div>
-<div class="step gate" style="grid-row:7"><div class="fbox"><b>שער 2: אישור תוצאה (האדריכל)</b><br>מקבל תוכנית, שינוי והוכחות.</div></div>
-<div class="step plain" style="grid-row:8"><div class="fbox"><b>הפעולה שאושרה</b><br>סשן עובד <bdi>Sonnet</bdi>, או סשן המנהל כשאין כזה. לא תת־סוכן ולא עובד <bdi>Haiku</bdi>.</div></div>
-<div class="step plain" style="grid-row:9"><div class="fbox"><b>דיווח למעלה</b><br>מנהל, אחריו מנכ״ל, אחריו בעל הפרויקט.</div></div>
-<div class="side arch"><b>האדריכל</b><br>לצד השרשרת: נקרא בשער 1 ובשער 2. רק קורא. האישור שלו אינו ה„כן” של בעל הפרויקט.</div>
-<div class="side quick"><b>בין מחלקות</b><br>עובד שצריך מחלקה אחרת פונה למנהל שלו; המנהל פונה למנהל השני. משימות נכנסות רק דרך המנכ״ל, והמנהלים מעבירים אותן למטה.</div>
+<div class="step plain" style="grid-row:1"><div class="fbox"><b>Project owner</b><br>Gives the task to the CEO.</div></div>
+<div class="step mgr" style="grid-row:2"><div class="fbox"><b>CEO</b><br>Picks the relevant manager and passes it on. Updates the brain file.</div></div>
+<div class="step mgr" style="grid-row:3"><div class="fbox"><b>Department manager</b><br>Gets a plan from the architect and splits it into items.</div></div>
+<div class="step gate" style="grid-row:4"><div class="fbox"><b>Gate 1: plan approval (architect)</b><br>Work starts only on <bdi>APPROVED</bdi>.</div></div>
+<div class="step wrk" style="grid-row:5"><div class="fbox"><b>A suitable worker</b><br>If there is one, it gets the item. If not, the manager opens one within the cap, on the model the plan says: Sonnet by default, Haiku only for an item the architect marked quick-worker.</div></div>
+<div class="step mgr" style="grid-row:6"><div class="fbox"><b>Manager's check</b><br>Reads the real change and output.</div></div>
+<div class="step gate" style="grid-row:7"><div class="fbox"><b>Gate 2: result approval (architect)</b><br>Gets the plan, the change and the evidence.</div></div>
+<div class="step plain" style="grid-row:8"><div class="fbox"><b>The approved action</b><br>A <bdi>Sonnet</bdi> worker session, or the manager's session when there is none. Not a subagent and not a <bdi>Haiku</bdi> worker.</div></div>
+<div class="step plain" style="grid-row:9"><div class="fbox"><b>Report upward</b><br>Manager, then CEO, then the project owner.</div></div>
+<div class="side arch"><b>The architect</b><br>Beside the chain: called at gate 1 and gate 2. Read-only. Its approval is not the owner's "yes".</div>
+<div class="side quick"><b>Across departments</b><br>A worker that needs another department asks its manager; the manager asks the other manager. Tasks come in only through the CEO, and managers pass them down.</div>
 </div>
 </section>
 
 <section id="p3">
-<h2>3. כמה מנהלים וכמה עובדים: תמיד שואלים</h2>
+<h2>3. How many managers and workers: always ask</h2>
 <div class="two">
-<div class="panel"><h3>ההמלצה והשאלה</h3><ul>
-<li>הסקיל סורק את הפרויקט וממליץ: כמה מנהלים, מה תפקיד כל אחד, ומה התקרה של עובדים שעובדים בו זמנית אצל כל מנהל.</li>
-<li>בעל הפרויקט נשאל על כל אחד מאלה בנפרד, גם כשההמלצה נראית מובנת מאליה: תפקיד כל מנהל (לאשר, לשנות שם או לוותר), מספר המנהלים והתקרה לעובדים.</li>
-<li>ההמלצה מזכירה שנצפתה מגבלה של כ־5 סשנים שהאפליקציה פתחה ורצים יחד.</li>
-<li>אין החלטה עצמאית על מספר מנהלים או עובדים.</li>
+<div class="panel"><h3>The recommendation and the question</h3><ul>
+<li>The skill scans the project and recommends: how many managers, each one's role, and the cap on workers working at the same time under each manager.</li>
+<li>The owner is asked about each of these separately, even when the recommendation seems obvious: each manager's role (approve, rename or drop), the number of managers and the worker cap.</li>
+<li>The recommendation mentions that a limit of about 5 app-opened sessions running together has been observed.</li>
+<li>No decision on the number of managers or workers is made without the owner.</li>
 </ul></div>
-<div class="panel"><h3>פתיחת עובד בתוך התקרה ומעבר לה</h3><ul>
-<li>התקרה נשמרת בקובץ מוח החברה. רק המנכ״ל כותב אותה, ורק אחרי ה„כן” של בעל הפרויקט בסשן המנכ״ל, עם דבריו והתאריך.</li>
-<li>בתוך התקרה המנהל פותח בעצמו עובד מתאים, בלי שאלה חדשה. כל עובד שנפתח נרשם בקובץ הארגון ונאמר בדיווח הבא, עם שורת העלות.</li>
-<li>תקרה שמגיעה למנהל רק בהודעה אינה תקרה. תקרה חסרה או לא קריאה שווה אפס.</li>
-<li>חריגה מהתקרה היא שאלה חדשה לבעל הפרויקט: הוא עונה בסשן המנכ״ל, המנכ״ל מעדכן את הקובץ והמנהל קורא אותו.</li>
-<li>אם האפליקציה מסרבת לפתוח סשן, המנהל מציע כרטיס שבעל הפרויקט לוחץ עליו או נותן לו את המשפט להקלדה. הוא לא עוקף את ההגבלה.</li>
+<div class="panel"><h3>Opening a worker within the cap and beyond it</h3><ul>
+<li>The cap is kept in the company brain file. Only the CEO writes it, and only after the owner's "yes" in the CEO session, with the owner's words and the date.</li>
+<li>Within the cap the manager opens a suitable worker itself, with no new question. Every worker opened is recorded in the org file and named in the next report, with the cost line.</li>
+<li>A cap that reaches a manager only in a message is not a cap. A missing or unreadable cap counts as zero.</li>
+<li>Going over the cap is a new question for the owner: the owner answers in the CEO session, the CEO updates the file and the manager reads it.</li>
+<li>If the app refuses to open a session, the manager proposes a card the owner can click, or gives the owner the sentence to type. It does not work around the limit.</li>
 </ul></div>
 </div>
 </section>
 
 <section id="p4">
-<h2>4. פיטורי עובד</h2>
+<h2>4. Letting a worker go</h2>
 <div class="panel"><ol class="steps">
-<li>מנהל שלא צריך עוד עובד מציע למנכ״ל לפטר אותו. פיטורים הם רק של עובדים. סגירה או הוספה של מנהל היא שינוי בכמות המנהלים, ושם נדרש ה„כן” של בעל הפרויקט.</li>
-<li>המנכ״ל מאשר. זה אישור של המנכ״ל, לא של בעל הפרויקט.</li>
-<li>לפני הארכוב: העובד כותב הערת מסירה, אין שורה פתוחה ביומן העבודה, ואין בתיקיית העבודה שלו שינויים שלא נשמרו או שלא נשלחו לשרת (GitHub). המנהל בודק זאת.</li>
-<li>מעבירים לארכיון ולא מוחקים. קובץ הארגון וקובץ המוח מתעדכנים.</li>
-<li>בעל הפרויקט שומע על כך בדיווח הבא.</li>
+<li>A manager that no longer needs a worker proposes to the CEO to let it go. Only workers are let go. Closing or adding a manager changes the number of managers, and that needs the owner's "yes".</li>
+<li>The CEO approves. This is the CEO's approval, not the owner's.</li>
+<li>Before archiving: the worker writes a handoff note, there is no open row in the work log, and its working folder has no unsaved or unpushed changes (GitHub). The manager checks this.</li>
+<li>Archive, don't delete. The org file and the brain file are updated.</li>
+<li>The owner hears about it in the next report.</li>
 </ol></div>
 </section>
 
 <section id="p5">
-<h2>5. שמות קבועים ואין סשנים מחוץ לעץ</h2>
+<h2>5. Fixed names and no sessions outside the tree</h2>
 <div class="two">
-<div class="panel"><h3>שמות קבועים</h3><ul>
-<li>כותרת הסשן של המנכ״ל ושל כל מנהל היא שם התפקיד, בשפת בעל הפרויקט, ונקבעת פעם אחת בפתיחה.</li>
-<li>אף סשן לא משנה אותה אחר כך. בעל הפרויקט רשאי לשנות, וכותרת שהוא הקליד נשארת.</li>
-<li>אם כלל של הפרויקט סותר, כלל הפרויקט נשאר והסתירה מועלית לבעל הפרויקט.</li>
-<li>אם המנכ״ל הוא הסשן הנוכחי של בעל הפרויקט, שואלים אותו לפני שקובעים לו כותרת.</li>
+<div class="panel"><h3>Fixed names</h3><ul>
+<li>The title of the CEO's session and of each manager's session is the role name, in the owner's language, set once when it opens.</li>
+<li>No session changes it later. The owner may change it, and a title the owner typed stays.</li>
+<li>If a project rule conflicts, the project rule stays and the conflict is raised with the owner.</li>
+<li>If the CEO is the owner's current session, ask the owner before setting its title.</li>
 </ul></div>
-<div class="panel"><h3>אין סשנים מחוץ לעץ</h3><ul>
-<li>כל סשן בפרויקט הוא שורה בטבלת הארגון.</li>
-<li>תת־סוכנים והאדריכל אינם סשנים, ולכן מותרים לצד העץ.</li>
-<li>סשן זר רק מדווחים עליו לבעל הפרויקט: לא כותבים לו ולא סוגרים אותו.</li>
+<div class="panel"><h3>No sessions outside the tree</h3><ul>
+<li>Every session in the project is a row in the org table.</li>
+<li>Subagents and the architect are not sessions, so they are allowed beside the tree.</li>
+<li>An unknown session is only reported to the owner: don't write to it and don't close it.</li>
 </ul></div>
 </div>
-<div class="panel aside" style="margin-top:12px"><h3>עובד <bdi>Haiku</bdi> <small>רק בתנאים</small></h3><ul>
-<li>רק לסעיף שתוכנית האדריכל סימנה כעובד מהיר ושעומד במגבלות <bdi>Haiku</bdi> של הכלל הגלובלי, נבדק לכל משימה ולא לכל סשן.</li>
-<li>אף פעם לא פעולת שלב 4 (מיזוג, פרסום, דחיפה לענף משותף, כתיבה למערכת חיצונית), ולא עבודה שצריכה ענף או בקשת מיזוג משלה.</li>
-<li>לפריט קטן חד־פעמי עדיף תת־סוכן עובד מהיר על פני סשן חדש.</li>
-<li>תוצאה שגויה או לא בטוחה פעם אחת: המשימה עוברת לעובד <bdi>Sonnet</bdi>.</li>
+<div class="panel aside" style="margin-top:12px"><h3><bdi>Haiku</bdi> worker <small>only under conditions</small></h3><ul>
+<li>Only for an item the architect's plan marked as quick-worker and that meets the global rule's <bdi>Haiku</bdi> limits, checked per task, not per session.</li>
+<li>Never a step 4 action (merge, publish, push to a shared branch, write to an outside system), and never work that needs its own branch or pull request.</li>
+<li>For a small one-off item, a quick-worker subagent is better than a new session.</li>
+<li>A wrong or unsure result once: the task moves to a <bdi>Sonnet</bdi> worker.</li>
 </ul></div>
 </section>
 
 <section id="p6">
-<h2>6. מוח החברה</h2>
+<h2>6. The company brain</h2>
 <div class="panel"><ul>
-<li>קובץ מצב אחד לפרויקט, ברירת מחדל <bdi>docs/company/COMPANY-BRAIN.md</bdi>. אם בפרויקט כבר יש קובץ מצב כזה, משתמשים בו. אם קובץ בשם הזה מחזיק כללים, לא כותבים אליו ושואלים את בעל הפרויקט איפה המצב נכתב.</li>
-<li>מכיל: המטרה ושלב המוצר, החלטות עומדות של בעל הפרויקט עם תאריך ודבריו, מספר המנהלים והתקרה לעובדים לכל מנהל, המחלקות ותחומיהן, תלויות פתוחות בין מחלקות, ויומן החלטות.</li>
-<li>המנכ״ל מעדכן אותו. כל מנהל כותב רק בסעיף המחלקה שלו ובשורות שלו בתלויות בין מחלקות וביומן ההחלטות, וקורא אותו מחדש לפני עריכה. סעיף הכמויות נכתב רק על ידי המנכ״ל.</li>
-<li>אין בו סודות ואין מידע אישי. יצירת הקובץ כלולה ב„כן” הראשון של בעל הפרויקט.</li>
-<li>הוא מתאים את עצמו לפרויקט: המנכ״ל מציע שינוי מבנה לבעל הפרויקט, ולא משנה כמויות לבד.</li>
+<li>One state file per project, by default <bdi>docs/company/COMPANY-BRAIN.md</bdi>. If the project already has such a state file, use it. If a file with this name holds rules, don't write to it; ask the owner where the state should be written.</li>
+<li>It holds: the goal and product stage, the owner's standing decisions with the date and the owner's words, the number of managers and the worker cap for each manager, the departments and their areas, open cross-department dependencies, and a decisions log.</li>
+<li>The CEO updates it. Each manager writes only in its own department section and its own rows in the cross-department dependencies and the decisions log, and re-reads it before editing. The head-count section is written only by the CEO.</li>
+<li>No secrets and no personal data in it. Creating the file is part of the owner's first "yes".</li>
+<li>It adapts to the project: the CEO proposes a structure change to the owner, and doesn't change head counts alone.</li>
 </ul></div>
 </section>
 
-<p class="note">איור כללי להמחשה בלבד: מה שקובע הוא הכלל הגלובלי המותקן במחשב וקובץ הארגון של הפרויקט. גם שמות המודלים נקבעים לפי הכלל המותקן. נכון לתאריך <bdi>2026-12-03</bdi>.</p>
+<p class="note">A general illustration only: what counts is the global rule installed on the computer and the project's org file. Model names are also set by the installed rule. As of <bdi>2026-12-03</bdi>.</p>
 </main>
 </body>
 </html>

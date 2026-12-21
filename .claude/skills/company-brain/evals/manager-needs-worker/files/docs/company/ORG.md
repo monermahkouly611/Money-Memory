@@ -4,11 +4,11 @@
 
 | key | role | parent | model | session |
 |---|---|---|---|---|
-| ceo | מנכ״ל | - | Opus | s-ceo |
-| tech | מנהל טכנולוגיה | ceo | Opus | s-tech |
-| tech-w1 | עובד תשלומים | tech | Sonnet | s-tw1 |
-| mkt | מנהל שיווק | ceo | Opus | s-mkt |
+| ceo | CEO | - | Opus | s-ceo |
+| tech | Technology manager | ceo | Opus | s-tech |
+| tech-w1 | Payments worker | tech | Sonnet | s-tw1 |
+| mkt | Marketing manager | ceo | Opus | s-mkt |
 
 ## Vacant roles
 
-- sales - מכירות
+- sales - Sales

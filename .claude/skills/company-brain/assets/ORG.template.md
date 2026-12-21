@@ -18,40 +18,40 @@ Replace the example rows with the real company. Delete this comment.
 
 | key | role | parent | model | session |
 |---|---|---|---|---|
-| ceo | מנכ״ל | - | Opus | - |
-| tech | טכנולוגיה | ceo | Opus | - |
-| engineering | הנדסה | tech | Sonnet | - |
+| ceo | CEO | - | Opus | - |
+| tech | Technology | ceo | Opus | - |
+| engineering | Engineering | tech | Sonnet | - |
 
 ## Vacant roles
 
-- product - מוצר
-- marketing - שיווק
-- business - עסקים
-- sales - מכירות
-- operations-hr - תפעול ומשאבי אנוש
+- product - Product
+- marketing - Marketing
+- business - Business
+- sales - Sales
+- operations-hr - Operations and HR
 
-## סיכום לבעלים
+## Summary for the owner
 
-**בשורה התחתונה:** <משפט אחד: איזו חברה מוצעת, ומה צריך ממך עכשיו.>
+**Bottom line:** <one sentence: which company is proposed, and what is needed from you now.>
 
-**מי בחברה:** <שורה לכל תפקיד פתוח: מה הוא עושה, ואיזו עבודה אמיתית מחכה לו.>
+**Who is in the company:** <one line per open role: what it does, and what real work is waiting for it.>
 
-**תפקידים פנויים:** <אילו תפקידים לא נפתחים עכשיו, ולמה.>
+**Vacant roles:** <which roles are not opened now, and why.>
 
-**עלות:** כל סשן צורך טוקנים משלו. הרבה סשנים צורכים הרבה, ולכן מתחילים קטן ומוסיפים רק כשיש עבודה שמחכה.
+**Cost:** every session uses its own tokens. Many sessions use many, so start small and add only when work is waiting.
 
-**כמה סשנים:** <N תפקידים = הסשן הזה (המנכ״ל, אם אישרת) ועוד N פחות 1 סשנים חדשים. החברה הקטנה ביותר: מנכ״ל, מנהל אחד ועובד אחד. שים לב: באפליקציה נראה שרצים לכל היותר 5 סשנים שהופעלו על ידה בו־זמנית.>
+**How many sessions:** <N roles = this session (the CEO, if you approved) plus N minus 1 new sessions. The smallest company: a CEO, one manager and one worker. Note: the app appears to run at most 5 sessions it opened at the same time.>
 
-**תפקיד כל מנהל:** לכל מנהל מוצע תפקיד. אתה מחליט לכל אחד: לאשר, לשנות שם או לוותר. אתה גם מחליט כמה מנהלים יהיו. אני ממליץ לפי סריקה של הפרויקט, אבל לא מחליט לבד.
+**Each manager's role:** each manager gets a proposed role. You decide for each one: approve, rename or drop. You also decide how many managers there are. I recommend based on a scan of the project, but I don't decide alone.
 
-**כמה עובדים בו־זמנית:** לכל מנהל מומלץ מספר מרבי של עובדים שעובדים יחד, לפי כמות העבודה שמחכה בתחום שלו. אתה מאשר את המספר. עד המספר הזה המנהל פותח בעצמו עובד מתאים, בלי לבקש ממך אישור על כל עובד. כל עובד שנפתח נרשם בקובץ הארגון ומופיע בדוח הבא אליך, עם שורת העלות. כדי לעבור את המספר צריך לשאול אותך שוב, ורק אתה עונה.
+**How many workers at once:** each manager gets a recommended maximum number of workers working at the same time, based on how much work is waiting in its area. You approve the number. Up to that number the manager opens a suitable worker itself, without asking you about each one. Every worker opened is recorded in the org file and appears in the next report to you, with the cost line. Going over the number needs your approval again, and only you answer.
 
-**מודל לכל עובד:** המנכ״ל והמנהלים ב־Opus. עובד ב־Sonnet כברירת מחדל, ובעבודות קטנות וסגורות שהאדריכל (הבודק שמאשר כל תוכנית עבודה) סימן כמתאימות, ב־Haiku. כשיש ספק, Sonnet.
+**Model for each worker:** the CEO and managers on Opus. A worker on Sonnet by default, and on Haiku for small, closed jobs that the architect (the reviewer who approves every work plan) marked as suitable. When in doubt, Sonnet.
 
-**מה צריך אישור שלך, לפי הסדר, כל דבר בנפרד (כל אישור ניתן בסשן שמבצע אותו; אישור המספר המרבי של עובדים ניתן בסשן של המנכ״ל, והמנהלים הם שפותחים את העובדים):**
-1. לכתוב את קובץ הארגון, את קובץ מוח החברה (ברירת מחדל: docs/company/COMPANY-BRAIN.md, שבו נרשמים המספרים שאישרת, עם התאריך והמילים שלך) ואת יומן העבודה. האישור הזה כולל גם רישום של כל סשן שייפתח בקובץ הארגון (מספר הזיהוי שלו), בלי לשאול שוב.
-2. רק אחרי זה: לפתוח את הסשנים של המנהלים (מהסשן של המנכ״ל). בלי אישור 1 לא נפתחים סשנים.
-3. לפתוח עובדים: המנהלים פותחים עובדים עד המספר המרבי שאישרת. המנכ״ל רושם אותו במוח החברה, ושאלה חדשה נשאלת רק אם צריך לעבור אותו.
-4. להוסיף ל־CLAUDE.md או ל־AGENTS.md שורה שמפנה לקובץ הארגון. <רק אם עוד אין הפניה; אחרת מחק.>
+**What needs your approval, in order, each one separately (each approval is given in the session that carries it out; the maximum number of workers is approved in the CEO's session, and the managers open the workers):**
+1. Write the org file, the company brain file (default: docs/company/COMPANY-BRAIN.md, where the numbers you approve are recorded with the date and your words) and the work log. This approval also covers recording every session that opens (its id) in the org file, without asking again.
+2. Only after that: open the managers' sessions (from the CEO's session). Without approval 1, no sessions are opened.
+3. Open workers: managers open workers up to the maximum you approved. The CEO records it in the company brain, and a new question is asked only to go over it.
+4. Add a line to CLAUDE.md or AGENTS.md that points to the org file. <only if there is no pointer yet; otherwise delete.>
 
-**ההמלצה שלי:** <מה לאשר, במשפט אחד.>
+**My recommendation:** <what to approve, in one sentence.>

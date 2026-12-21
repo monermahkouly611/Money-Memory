@@ -1,297 +1,297 @@
-# RFC: Money Memory, ארכיטקטורה לגרסה 1
+# RFC: Money Memory, architecture for version 1
 
-- **סטטוס:** טיוטה לדיון
-- **מבוסס על:** PRD v7, Wireframes v2, אב טיפוס אינטראקטיבי, החלטות פגישת ה-CTO (D13 עד D22)
-- **כותב:** Claude בתפקיד CTO, לאישור המייסד
-- **תאריך:** 18 בנובמבר 2026
+- **Status:** draft for discussion
+- **Based on:** PRD v7, Wireframes v2, the interactive prototype, CTO meeting decisions (D13 to D22)
+- **Author:** Claude as CTO, for the founder's approval
+- **Date:** 18 November 2026
 
-> המסמך מתאר **מה** המערכת עושה ו**איך החלקים מדברים זה עם זה**. שפות תכנות, ספריות וספקים ייבחרו ב-Design Doc. מחירים ונתונים שלא נמסרו מופיעים כשאלות פתוחות ולא כמספרים.
+> This document describes **what** the system does and **how the parts talk to each other**. Programming languages, libraries and vendors will be chosen in the Design Doc. Prices and data that were not provided appear as open questions, not as numbers.
 
 ---
 
-## 1. רקע
+## 1. Background
 
-אנשים בישראל מאבדים כסף ושקט נפשי כי ההתחייבויות שלהם מפוזרות: הכנסות, הוצאות, חובות, כסף שחייבים להם, חשבונות ומנויים. Money Memory היא אפליקציה לנייד (iOS ו-Android) שמטרתה:
+People in Israel lose money and peace of mind because their obligations are scattered: income, expenses, debts, money owed to them, bills and subscriptions. Money Memory is a mobile app (iOS and Android) whose goals are:
 
-1. לדעת על מה הכסף הולך ולעקוב אחרי ההוצאות.
-2. לתכנן הוצאות עם תקציב לכל קטגוריה.
-3. לחסוך לקראת יעד.
-4. לא לפספס אף תשלום.
+1. Know where the money goes and track spending.
+2. Plan spending with a budget per category.
+3. Save toward a goal.
+4. Never miss a payment.
 
-את כל אלה האפליקציה הופכת ל**פעולות חיות**: כרטיסים במסך הבית, ולכל כרטיס כפתור אחד שמבצע את הפעולה.
+The app turns all of these into **live actions**: cards on the home screen, each with one button that performs the action.
 
-**אילוצים שנקבעו:**
-- מפתח אחד (המייסד, עם Claude ו-Cursor). (D13)
-- שלוש שפות כבר בגרסה 1: עברית, ערבית ואנגלית, עם RTL. (D14)
-- שחרור בשני שלבים. (D15)
-- המידע הפיננסי עשוי להיחשב "מידע בעל רגישות מיוחדת" לפי תיקון 13. (O5, לבדיקת עורך דין)
-- מדד ההצלחה הראשי: פחות תשלומים שפוספסו. תשלום נחשב "פוספס" כשמועד החשבון עבר והמשתמש לא סימן אותו כשולם.
+**Constraints that were set:**
+- One developer (the founder, with Claude and Cursor). (D13)
+- Three languages already in version 1: Hebrew, Arabic and English, with RTL. (D14)
+- Release in two stages. (D15)
+- The financial data may count as "data of special sensitivity" under Amendment 13. (O5, for a lawyer to check)
+- The main success metric: fewer missed payments. A payment counts as "missed" when the bill's due date has passed and the user did not mark it as paid.
 
-## 2. מטרות
+## 2. Goals
 
-**שלב 1:**
-- מעקב ידני אחר כל סוגי הרשומות: חשבון, הוצאה, הכנסה, אני חייב, חייבים לי, מנוי.
-- חשבונות חוזרים: שבועי, חודשי, שנתי.
-- תזכורות אמינות לפני מועד התשלום. ברירת המחדל: יומיים לפני בשעה 09:00 ושוב ביום התשלום, בלי כפילויות.
-- תקציב חודשי לכל קטגוריה, יעד חיסכון, וכרטיסי פעולה במסך הבית.
-- טיפים לחיסכון מבוססי כללים, מהנתונים של המשתמש עצמו.
-- ממשק בשלוש שפות עם RTL מלא.
-- ייצוא נתונים ומחיקת חשבון.
-- מדידת המדד הראשי בלי לשמור שמות או סכומים באירועי המדידה.
+**Stage 1:**
+- Manual tracking of all entry types: bill, expense, income, I owe, owed to me, subscription.
+- Repeating bills: weekly, monthly, yearly.
+- Reliable reminders before the due date. Default: two days before at 09:00 and again on the due date, with no duplicates.
+- A monthly budget per category, a savings goal, and action cards on the home screen.
+- Rule-based saving tips, from the user's own data.
+- A three-language interface with full RTL.
+- Data export and account deletion.
+- Measuring the main metric without storing names or amounts in measurement events.
 
-**שלב 2:**
-- סריקת קבלה וקריאה של SMS בנקאי מודבק. נשמרים רק שם בית העסק, הסכום והתאריך. התמונה וטקסט ה-SMS נמחקים מיד אחרי הקריאה.
-- עוזר AI לקריאה בלבד, שעונה רק מהנתונים של המשתמש.
-- תוכנית בתשלום דרך החנויות, עם מגבלה חודשית לשימוש ב-AI בתוכנית החינמית.
+**Stage 2:**
+- Receipt scanning and reading a pasted bank SMS. Only the merchant name, the amount and the date are kept. The image and the SMS text are deleted right after reading.
+- A read-only AI assistant that answers only from the user's own data.
+- A paid plan through the app stores, with a monthly AI usage limit on the free plan.
 
-**מטרות איכות:**
-- אף משתמש לא יכול לראות נתונים של משתמש אחר, והאכיפה נעשית בצד השרת.
-- מסכים נטענים תוך כשתי שניות. זהו יעד זמני שייבדק אחרי בטא.
-- תשובה מה-AI מתחילה תוך כחמש שניות. גם זה יעד זמני.
+**Quality goals:**
+- No user can see another user's data, and this is enforced on the server side.
+- Screens load within about two seconds. This is a provisional target to be checked after beta.
+- An AI answer starts within about five seconds. Also provisional.
 
-## 3. לא-מטרות (גרסה 1)
+## 3. Non-goals (version 1)
 
-- חיבור אוטומטי לבנק או לכרטיס אשראי (Open Banking).
-- ביצוע תשלומים או העברת כסף. "העברה ליעד" רק מעדכנת מספר באפליקציה.
-- חשבונות משותפים, זוגות, עסקים ופרילנסרים.
-- כמה מטבעות. גרסה 1 היא בשקלים בלבד.
-- תזכורות ב-WhatsApp או ב-SMS.
-- ייעוץ השקעות או המלצות חיסכון שמייצר ה-AI.
-- עוזר AI שמשנה נתונים.
-- עבודה מלאה בלי אינטרנט. אפשר רק לקרוא בלי חיבור.
-- אפליקציית ווב.
-- משתמשים מתחת לגיל 18.
+- Automatic connection to a bank or credit card (Open Banking).
+- Making payments or moving money. "Transfer to goal" only updates a number in the app.
+- Shared accounts, couples, businesses and freelancers.
+- Multiple currencies. Version 1 is in shekels only.
+- Reminders over WhatsApp or SMS.
+- Investment advice or AI-generated saving recommendations.
+- An AI assistant that changes data.
+- Full offline work. Only reading works without a connection.
+- A web app.
+- Users under 18.
 
-## 4. הפתרון המוצע
+## 4. The proposed solution
 
-### 4.1 החלקים הגדולים
+### 4.1 The big parts
 
-| # | רכיב | אחריות | שלב |
+| # | Component | Responsibility | Stage |
 | --- | --- | --- | --- |
-| A | **אפליקציית הנייד** | ממשק בשלוש שפות; מסכים: בית, תכנון, הוספה, שאל AI, חשבון; חישוב כרטיסי הפעולה; שמירת עותק אחרון לקריאה בלי חיבור | 1 |
-| B | **מתזמן התזכורות המקומי** (בטלפון) | מתזמן התראה מקומית לכל חשבון פתוח; מבטל אותה כשהחשבון מסומן כשולם או נדחה | 1 |
-| C | **שירות זהות** | הרשמה וכניסה (אימייל, Apple, Google); אימות גיל 18+; תיעוד הסכמה לתנאים (clickwrap) | 1 |
-| D | **מאגר הנתונים** | רשומות, תקציבים, יעדים, הסכמות; כלל גישה לכל שורה: רק הבעלים קורא וכותב | 1 |
-| E | **שרת האפליקציה** (קטן) | משימות מתוזמנות: תזכורות באימייל, יצירת החשבון הבא בחשבון חוזר; ייצוא ומחיקה; קליטת אירועי מדידה | 1 |
-| F | **ספק אימייל** | שליחת תזכורת אחת לכל מועד, עם קישור להסרה | 1 |
-| G | **שער ה-AI** (חלק מ-E) | הדבר היחיד שמדבר עם ספק ה-AI; מוסיף רק את נתוני המשתמש המחובר; אוכף את המגבלה החודשית; מסנן ומאמת תשובות | 2 |
-| H | **ספק AI** (אחד, מאחורי ממשק) | ניתוח תמונת קבלה; מענה על שאלות | 2 |
-| I | **חיוב דרך החנויות** | מנוי חודשי או שנתי; השרת מקבל מהחנות הודעות על שינוי במנוי | 2 |
-| J | **יומן אירועים** (חלק מ-D) | אירועים כמו "חשבון נוצר", "סומן כשולם", "מועד עבר"; בלי שמות ובלי סכומים | 1 |
+| A | **Mobile app** | Three-language interface; screens: Home, Plan, Add, Ask AI, Account; computing the action cards; keeping a last copy for offline reading | 1 |
+| B | **Local reminder scheduler** (on the phone) | Schedules a local notification for each open bill; cancels it when the bill is marked paid or postponed | 1 |
+| C | **Identity service** | Signup and sign-in (email, Apple, Google); 18+ age confirmation; recording consent to the terms (clickwrap) | 1 |
+| D | **Data store** | Entries, budgets, goals, consents; an access rule on every row: only the owner reads and writes | 1 |
+| E | **App server** (small) | Scheduled jobs: email reminders, creating the next bill of a repeating bill; export and deletion; receiving measurement events | 1 |
+| F | **Email provider** | Sends one reminder per due date, with an unsubscribe link | 1 |
+| G | **AI gateway** (part of E) | The only thing that talks to the AI provider; adds only the signed-in user's data; enforces the monthly limit; filters and validates answers | 2 |
+| H | **AI provider** (one, behind an interface) | Reading a receipt image; answering questions | 2 |
+| I | **Billing through the stores** | Monthly or yearly subscription; the server receives subscription-change notices from the store | 2 |
+| J | **Event log** (part of D) | Events like "bill created", "marked paid", "due date passed"; no names and no amounts | 1 |
 
-### 4.2 איך החלקים מדברים זה עם זה
+### 4.2 How the parts talk to each other
 
 ```
-            ┌──────────────── טלפון ────────────────┐
-            │  A אפליקציה  ──►  B תזכורות מקומיות   │
-            │      │   ▲  עותק אחרון לקריאה          │
+            ┌──────────────── Phone ────────────────┐
+            │  A app  ──►  B local reminders        │
+            │      │   ▲  last copy for reading     │
             └──────┼───┼────────────────────────────┘
-                   │   │  (חיבור מוצפן, עם אסימון של המשתמש)
+                   │   │  (encrypted connection, with the user's token)
         ┌──────────┼───┼───────────────────────────────┐
-        │   C זהות ─┘   │                               │
-        │   D נתונים ◄──┘  (כלל: רק הבעלים)             │
+        │   C identity┘ │                               │
+        │   D data ◄────┘  (rule: owner only)           │
         │      ▲                                        │
-        │   E שרת ──► F אימייל                          │
-        │      ├──► G שער AI ──► H ספק AI      (שלב 2)  │
-        │      └──◄ I הודעות מהחנות            (שלב 2)  │
+        │   E server ──► F email                        │
+        │      ├──► G AI gateway ──► H AI provider (stage 2) │
+        │      └──◄ I store notices            (stage 2)  │
         └───────────────────────────────────────────────┘
 ```
 
-**זרימה 1: הוספת חשבון**
-1. A שולח את הרשומה ל-D עם האסימון של המשתמש, ו-D בודק שהמשתמש הוא הבעלים.
-2. A מבקש מ-B לתזמן התראות מקומיות לפי זמני התזכורת.
-3. E מוסיף את החשבון לרשימת האימיילים המתוזמנים.
-4. J רושם "חשבון נוצר".
+**Flow 1: adding a bill**
+1. A sends the entry to D with the user's token, and D checks that the user is the owner.
+2. A asks B to schedule local notifications at the reminder times.
+3. E adds the bill to the list of scheduled emails.
+4. J records "bill created".
 
-**זרימה 2: הגיע מועד התזכורת**
-1. B מציג את ההתראה בטלפון. זה עובד גם בלי אינטרנט.
-2. E שולח אימייל אחד בלבד. הוא רושם ביומן שליחה מפתח ייחודי שמורכב מהחשבון, מהמועד ומהערוץ, ולכן גם הרצה כפולה של המשימה לא תשלח אימייל שני.
+**Flow 2: a reminder is due**
+1. B shows the notification on the phone. This works without internet too.
+2. E sends exactly one email. It records in a send log a unique key made of the bill, the due date and the channel, so even a duplicate run of the job won't send a second email.
 
-**זרימה 3: "שולם"**
-1. A מעדכן את D ומבטל את ההתראות ב-B.
-2. אם החשבון חוזר, נוצר החשבון הבא והתזכורות שלו מתוזמנות.
-3. E מבטל את האימיילים שעוד לא נשלחו.
-4. J רושם "סומן כשולם".
+**Flow 3: "Paid"**
+1. A updates D and cancels the notifications in B.
+2. If the bill repeats, the next bill is created and its reminders are scheduled.
+3. E cancels the emails that have not been sent yet.
+4. J records "marked paid".
 
-**זרימה 4: כרטיסי פעולה**
-- A מחשב את הכרטיסים מהנתונים המקומיים: תשלום קרוב, קטגוריה שהגיעה ל-80% מהתקציב, העברה ליעד, טיפ על מנויים.
-- הכללים פשוטים וקבועים, אז אין צורך בשרת ולא ב-AI.
+**Flow 4: action cards**
+- A computes the cards from the local data: an upcoming payment, a category that reached 80% of its budget, a transfer to the goal, a tip about subscriptions.
+- The rules are simple and fixed, so no server and no AI are needed.
 
-**זרימה 5: שאלה ל-AI (שלב 2)**
-1. A שולח את השאלה ל-G.
-2. G בודק את המגבלה החודשית ושולף מ-D רק את הנתונים של המשתמש המחובר, בצורה מצומצמת.
-3. G שולח את הנתונים ל-H עם הוראה לענות רק מהנתונים האלה ולציין את התקופה.
-4. G מאמת את התשובה (פורמט, בלי קישורים או פקודות) ומחזיר אותה ל-A.
-5. ל-G אין יכולת לכתוב ל-D.
+**Flow 5: a question to the AI (stage 2)**
+1. A sends the question to G.
+2. G checks the monthly limit and pulls from D only the signed-in user's data, in a reduced form.
+3. G sends the data to H with an instruction to answer only from this data and to state the period.
+4. G validates the answer (format, no links or commands) and returns it to A.
+5. G cannot write to D.
 
-**זרימה 6: סריקת קבלה (שלב 2)**
-1. A שולח את התמונה ל-G.
-2. G מעביר אותה ל-H ומקבל בחזרה שם בית עסק, סכום ותאריך.
-3. התמונה נמחקת מיד, ולא נשמרת בשום מקום.
-4. A מציג את השדות לבדיקה. שום דבר לא נשמר עד שהמשתמש מאשר.
+**Flow 6: receipt scanning (stage 2)**
+1. A sends the image to G.
+2. G passes it to H and gets back a merchant name, an amount and a date.
+3. The image is deleted immediately and is not stored anywhere.
+4. A shows the fields for review. Nothing is saved until the user confirms.
 
-**זרימה 7: מנוי (שלב 2)**
-1. הרכישה מתבצעת בחנות.
-2. החנות מודיעה ל-E, ו-E מעדכן ב-D את מצב התוכנית.
-3. כפתור "ביטול" באפליקציה פותח את עמוד הביטול בחנות.
+**Flow 7: subscription (stage 2)**
+1. The purchase happens in the store.
+2. The store notifies E, and E updates the plan status in D.
+3. A "Cancel" button in the app opens the store's cancellation page.
 
-### 4.3 החלטות גדולות וחלופות
+### 4.3 Big decisions and alternatives
 
-לכל החלטה מסומנת המומלצת (✅).
+For each decision, the recommended one is marked (✅).
 
-**החלטה 1: איפה הנתונים נשמרים**
+**Decision 1: where the data is stored**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ שרת מנוהל עם כלל גישה לכל שורה, ועותק לקריאה בטלפון | גיבוי; אפשר לשלוח אימייל; העוזר יכול לגשת לנתונים; האבטחה מובנית אצל הספק | המידע הרגיש נמצא בענן; צריך הסכם עיבוד ומיקום אחסון; מוסיף ספק |
-| כל הנתונים רק בטלפון | הכי פרטי; אין שרת לתחזק | אין אימייל ולא מעבר בין מכשירים; אם הטלפון אובד, הנתונים אובדים; ה-AI קשה יותר |
-| שרת שאני כותב ומתחזק בעצמי | שליטה מלאה | הרבה עבודת אבטחה על מפתח אחד; סיכון לטעויות בהרשאות |
+| ✅ A managed server with an access rule on every row, and a read copy on the phone | Backup; email is possible; the assistant can reach the data; security is built in by the vendor | The sensitive data is in the cloud; needs a processing agreement and storage location; adds a vendor |
+| All data only on the phone | Most private; no server to maintain | No email and no moving between devices; if the phone is lost, the data is lost; AI is harder |
+| A server I write and maintain myself | Full control | A lot of security work for one developer; risk of permission mistakes |
 
-**החלטה 2: איך שולחים תזכורות**
+**Decision 2: how reminders are sent**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ התראה מקומית בטלפון ואימייל מהשרת | עובד בלי אינטרנט; לא תלוי בתור של השרת; האימייל מגיע גם למי שכיבה התראות | צריך לסנכרן בין שני ערוצים; קשה למדוד אם התראה מקומית הוצגה; למערכות ההפעלה יש מגבלות על מספר ההתראות המתוזמנות (לבדוק) |
-| התראות push ואימייל, שניהם מהשרת | מקור אמת אחד; קל למדוד | בלי אינטרנט אין תזכורת; צריך משימות מתוזמנות אמינות; לפעמים מגיע באיחור |
-| התראות push בלבד | הכי פשוט | מי שכיבה התראות לא מקבל כלום |
+| ✅ A local notification on the phone and email from the server | Works without internet; doesn't depend on the server's queue; email reaches people who turned notifications off | Two channels to keep in sync; hard to measure whether a local notification was shown; operating systems limit the number of scheduled notifications (to check) |
+| Push notifications and email, both from the server | One source of truth; easy to measure | No internet, no reminder; needs reliable scheduled jobs; sometimes arrives late |
+| Push notifications only | Simplest | Someone who turned notifications off gets nothing |
 
-**החלטה 3: איך האפליקציה מדברת עם ה-AI (שלב 2)**
+**Decision 3: how the app talks to the AI (stage 2)**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ דרך שער בשרת | המפתח לא נמצא בטלפון; אפשר לאכוף מגבלה, להוסיף רק את נתוני המשתמש ולאמת תשובות (לפי OWASP LLM) | עוד רכיב; עוד קפיצה ברשת |
-| ישירות מהאפליקציה לספק | פחות קוד | המפתח חשוף; אין שליטה על עלות ואין סינון; אסור מבחינת אבטחה |
+| ✅ Through a gateway on the server | The key isn't on the phone; a limit can be enforced, only the user's data added and answers validated (per OWASP LLM) | Another component; another network hop |
+| Directly from the app to the provider | Less code | The key is exposed; no cost control and no filtering; not acceptable for security |
 
-**החלטה 4: ספק AI אחד או שניים**
+**Decision 4: one AI provider or two**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ ספק אחד מאחורי ממשק | בדיקות בשלוש שפות פעם אחת; הסכם עיבוד אחד | תלות בספק אחד, אבל אפשר להחליף בעתיד |
-| שני ספקים מהיום הראשון | גמישות בזמן תקלה או שינוי מחיר | בדיקות כפולות; שני הסכמים; יותר קוד |
+| ✅ One provider behind an interface | Tests in three languages once; one processing agreement | Depends on one provider, but it can be swapped later |
+| Two providers from day one | Flexibility during an outage or a price change | Double testing; two agreements; more code |
 
-**החלטה 5: סריקת קבלה (שלב 2)**
+**Decision 5: receipt scanning (stage 2)**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ מודל ראייה של ספק ה-AI, עם מגבלה חודשית | מדויק בעברית; מהיר לבנות | עלות לכל סריקה (לא ידועה); התמונה יוצאת לספק חיצוני |
-| זיהוי טקסט בתוך הטלפון | פרטי; זול | חלש יותר בעברית; צריך הרבה כללים כדי לזהות סכום ותאריך |
-| בלי סריקה | אפס עלות ואפס סיכון | הזנת נתונים מייגעת, וזה פוגע בהנחה A1 |
+| ✅ The AI provider's vision model, with a monthly limit | Accurate in Hebrew; quick to build | A cost per scan (unknown); the image goes to an outside provider |
+| Text recognition on the phone | Private; cheap | Weaker in Hebrew; needs many rules to find the amount and date |
+| No scanning | Zero cost and zero risk | Tedious data entry, which undermines assumption A1 |
 
-**החלטה 6: עבודה בלי חיבור**
+**Decision 6: working offline**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ קריאה בלבד: העותק האחרון והתזכורות המקומיות עובדים | פשוט; אין התנגשויות בין עדכונים | אי אפשר להוסיף רשומה בלי אינטרנט |
-| עבודה מלאה בלי חיבור וסנכרון | חוויה טובה יותר | פתרון התנגשויות בין עדכונים, אחד הדברים הקשים ביותר למפתח יחיד |
-| תמיד מחובר | הכי פשוט | בלי אינטרנט האפליקציה ריקה |
+| ✅ Read-only: the last copy and the local reminders work | Simple; no conflicts between updates | No adding an entry without internet |
+| Full offline work and sync | Better experience | Resolving update conflicts, one of the hardest things for a solo developer |
+| Always online | Simplest | Without internet the app is empty |
 
-**החלטה 7: חיוב (שלב 2)**
+**Decision 7: billing (stage 2)**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ חיוב דרך החנויות, וכפתור שפותח את עמוד הביטול בחנות | תואם לכללי החנויות (לבדוק את הכללים העדכניים); החנות מטפלת בתשלום | עמלה לחנות; הביטול לא קורה "בתוך" האפליקציה, ולכן צריך עורך דין שיאשר את זה מול חוק הגנת הצרכן |
-| תשלום באתר חיצוני | בלי עמלת חנות; שליטה מלאה בביטול | כללי החנויות מורכבים ומשתנים; סיכון לדחייה של האפליקציה |
-| בלי תשלום בגרסה 1 | הכי פשוט | אין הכנסה ואין בדיקה של נכונות לשלם |
+| ✅ Billing through the stores, and a button that opens the store's cancellation page | Fits the store rules (check the current rules); the store handles payment | A store commission; cancellation doesn't happen "inside" the app, so a lawyer needs to confirm it against the Consumer Protection Law |
+| Payment on an outside website | No store commission; full control of cancellation | The store rules are complex and change; risk of the app being rejected |
+| No payment in version 1 | Simplest | No revenue and no test of willingness to pay |
 
-**החלטה 8: שלוש שפות**
+**Decision 8: three languages**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ (נבחר ע"י המייסד) שלוש שפות, וכל הטקסטים בקבצי תרגום מהיום הראשון | קהל רחב יותר מההשקה | כל טקסט פי שלושה; בדיקות AI בשלוש שפות; צריך מבקר לערבית |
-| עברית בלבד, עם תשתית RTL ותרגום מוכנה | השקה מהירה יותר | ערבית ואנגלית מגיעות אחר כך |
+| ✅ (chosen by the founder) Three languages, with all texts in translation files from day one | A wider audience from launch | Every text times three; AI tests in three languages; needs an Arabic reviewer |
+| Hebrew only, with RTL and translation infrastructure ready | Faster launch | Arabic and English come later |
 
-**החלטה 9: מדידה**
+**Decision 9: measurement**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ אירועים במאגר שלנו, בלי שמות ובלי סכומים | אין מעבד נתונים נוסף; פרטי | צריך לבנות דוחות לבד |
-| כלי אנליטיקה חיצוני | לוחות מוכנים | עוד ספק; צריך הסכמה נפרדת ועדכון של מדיניות הפרטיות |
+| ✅ Events in our own store, with no names and no amounts | No extra data processor; private | Reports have to be built ourselves |
+| An outside analytics tool | Ready-made dashboards | Another vendor; needs separate consent and a privacy policy update |
 
-**החלטה 10: איפה מחושבים כרטיסי הפעולה**
+**Decision 10: where the action cards are computed**
 
-| חלופה | מרוויחים | מפסידים |
+| Alternative | Gains | Losses |
 | --- | --- | --- |
-| ✅ בטלפון, לפי כללים קבועים | מיידי; עובד בלי חיבור; אין עלות | שינוי בכללים מחייב עדכון אפליקציה |
-| בשרת | אפשר לשנות כללים בלי לפרסם גרסה | צריך חיבור; עוד לוגיקה בשרת |
+| ✅ On the phone, by fixed rules | Instant; works offline; no cost | Changing the rules needs an app update |
+| On the server | Rules can change without releasing a version | Needs a connection; more logic on the server |
 
-### 4.4 אבטחה ופרטיות (תמצית)
+### 4.4 Security and privacy (summary)
 
-- **הצפנה:** בזמן העברה ובמנוחה.
-- **גישה לנתונים:** כלל גישה לכל שורה, ובדיקות אוטומטיות שמנסות לקרוא נתונים של משתמש אחר.
-- **צמצום מידע:**
-  - בלי שמות וסכומים ביומן האירועים ובלוגים.
-  - קבלות ו-SMS נמחקים אחרי הקריאה.
-- **AI:** קריאה בלבד, בלי סודות בהוראות, אימות של כל תשובה, ומגבלת שימוש (OWASP Top 10 for LLM 2025).
-- **הסכמות:**
-  - תנאים ופרטיות (clickwrap עם תיעוד הגרסה).
-  - שיווק בתיבה נפרדת שאינה מסומנת מראש (סעיף 30א).
-  - חידוש מנוי בהסכמה מפורשת ותזכורת לפני כל חידוש.
-- **זכויות המשתמש:** ייצוא ומחיקה של כל הנתונים. מחיקת חשבון עם מנוי פעיל מזהירה שגם המנוי יבוטל.
+- **Encryption:** in transit and at rest.
+- **Data access:** an access rule on every row, and automated tests that try to read another user's data.
+- **Data minimization:**
+  - No names or amounts in the event log or the logs.
+  - Receipts and SMS are deleted after reading.
+- **AI:** read-only, no secrets in the instructions, validation of every answer, and a usage limit (OWASP Top 10 for LLM 2025).
+- **Consents:**
+  - Terms and privacy (clickwrap with the version recorded).
+  - Marketing in a separate box that is not pre-ticked (section 30A).
+  - Subscription renewal with explicit consent and a reminder before every renewal.
+- **User rights:** export and deletion of all data. Deleting an account with an active subscription warns that the subscription will be cancelled too.
 
-## 5. סיכונים
+## 5. Risks
 
-| סיכון | השפעה | צמצום |
+| Risk | Impact | Mitigation |
 | --- | --- | --- |
-| **תזכורות לא אמינות**: מגבלות מערכת ההפעלה על התראות מתוזמנות, חסכון סוללה, משתמש שכיבה התראות | פוגע בהבטחה המרכזית ובמדד הראשי | שני ערוצים; תזמון מחדש בכל פתיחה של האפליקציה; בדיקה מוקדמת (סעיף 8) |
-| **עומס על מפתח אחד**: שלוש שפות ושלב 2 עם AI | השקה מתעכבת | שני שלבים; שלב 2 נכנס רק אחרי ששלב 1 יציב |
-| **דליפת נתונים בין משתמשים** | פגיעה חמורה; קנסות לפי תיקון 13 | כללי גישה מהספק; בדיקות הרשאה אוטומטיות; מבחן חדירה לפני ההשקה |
-| **טעויות AI** (שלב 2): סכום שגוי מקבלה, תשובה שנשמעת כמו ייעוץ | אובדן אמון; חשיפה משפטית | אישור לפני כל שמירה; ניסוחים מאושרים; בדיקות על סט שאלות קבוע בשלוש שפות |
-| **עלות AI לא ידועה** (שלב 2) | התוכנית החינמית מפסידה כסף | מגבלה חודשית; מדידה בבטא לפני קביעת מחירים |
-| **ביטול דרך החנות מול חוק הגנת הצרכן** (שלב 2) | תביעה ייצוגית (כמו בתיקים על חידוש אוטומטי) | בדיקה של עורך דין לפני השקת התשלום |
-| **מידע בעל רגישות מיוחדת** | דרישות אבטחה גבוהות יותר, ואולי ממונה הגנת פרטיות | בדיקה של עורך דין (O5); צמצום מידע |
-| **המשתמש לא מסמן "שולם"** | המדד הראשי לא מדויק | כרטיס פעולה בולט; כפתור "שולם" ישירות מההתראה, אם המערכת מאפשרת (לבדוק) |
-| **איכות התרגום לערבית** | חוסר אמון אצל דוברי ערבית | מבקר דובר ערבית לפני ההשקה |
+| **Unreliable reminders**: OS limits on scheduled notifications, battery saving, a user who turned notifications off | Hurts the core promise and the main metric | Two channels; rescheduling on every app open; an early test (section 8) |
+| **Load on one developer**: three languages and stage 2 with AI | Launch is delayed | Two stages; stage 2 starts only after stage 1 is stable |
+| **Data leaking between users** | Severe harm; fines under Amendment 13 | Vendor access rules; automated permission tests; a penetration test before launch |
+| **AI mistakes** (stage 2): a wrong amount from a receipt, an answer that sounds like advice | Loss of trust; legal exposure | Confirmation before every save; approved wording; tests on a fixed question set in three languages |
+| **Unknown AI cost** (stage 2) | The free plan loses money | A monthly limit; measuring in beta before setting prices |
+| **Cancelling through the store vs. the Consumer Protection Law** (stage 2) | A class action (as in the automatic-renewal cases) | A lawyer's review before launching payment |
+| **Data of special sensitivity** | Higher security requirements, and maybe a privacy protection officer | A lawyer's review (O5); data minimization |
+| **The user doesn't mark "Paid"** | The main metric is inaccurate | A prominent action card; a "Paid" button straight from the notification, if the OS allows it (to check) |
+| **Arabic translation quality** | Lack of trust among Arabic speakers | An Arabic-speaking reviewer before launch |
 
-## 6. שאלות פתוחות
+## 6. Open questions
 
-1. **OKRs:** עוד לא נכתבו. מה היעד ל-3 החודשים הראשונים ומהם 3 תוצאות המפתח?
-2. **מחירים:** כמה עולות התוכנית החודשית והשנתית, ומה גודל המגבלה החודשית ל-AI בתוכנית החינמית?
-3. **עלויות AI:** כמה עולה סריקה אחת ושאלה אחת? יימדד בבטא.
-4. **ספקים:** מי ספק השרת המנוהל, מי ספק ה-AI ומי ספק האימייל, ובאיזה אזור גיאוגרפי יאוחסן המידע? יוחלט ב-Design Doc.
-5. **רגישות המידע:** האם המידע הפיננסי הוא "מידע בעל רגישות מיוחדת", והאם נדרש ממונה הגנת פרטיות? (O5, עורך דין)
-6. **ביטול:** האם ביטול דרך עמוד החנות עומד בחובות הביטול של חוק הגנת הצרכן? (עורך דין)
-7. **כללי החנויות:** מה הכללים העדכניים של Apple ו-Google לחיוב מנויים דיגיטליים ולקישורים לתשלום חיצוני?
-8. **מגבלת התראות:** כמה התראות מקומיות אפשר לתזמן בכל מערכת הפעלה, ומה עושים כשיש יותר חשבונות?
-9. **תרגום:** מי מתרגם ומבקר את הערבית?
-10. **טיפים לחיסכון:** האם הנוסח של הטיפים צריך אישור משפטי כדי שלא ייחשב לייעוץ פיננסי?
+1. **OKRs:** not written yet. What is the goal for the first 3 months, and what are the 3 key results?
+2. **Prices:** what do the monthly and yearly plans cost, and how big is the monthly AI limit on the free plan?
+3. **AI costs:** what does one scan and one question cost? To be measured in beta.
+4. **Vendors:** who is the managed server provider, the AI provider and the email provider, and in which geographic region will the data be stored? To be decided in the Design Doc.
+5. **Data sensitivity:** is the financial data "data of special sensitivity", and is a privacy protection officer required? (O5, lawyer)
+6. **Cancellation:** does cancelling through the store's page meet the cancellation duties of the Consumer Protection Law? (lawyer)
+7. **Store rules:** what are Apple's and Google's current rules for billing digital subscriptions and for links to outside payment?
+8. **Notification limit:** how many local notifications can be scheduled on each OS, and what do we do when there are more bills?
+9. **Translation:** who translates and reviews the Arabic?
+10. **Saving tips:** does the wording of the tips need legal approval so it isn't considered financial advice?
 
-## 7. מה הלאה
+## 7. What's next
 
-- אישור ה-RFC על ידי המייסד.
-- כתיבת Design Doc: בחירת שפות, ספקים, מבנה נתונים ו-API.
-- עדכון PRD לגרסה 8: ניסוח חדש לסיפור S5 (ביטול דרך החנות) וסימון שלב 1 או שלב 2 לכל דרישה.
+- The founder approves the RFC.
+- Write a Design Doc: choose languages, vendors, data structure and API.
+- Update the PRD to version 8: new wording for story S5 (cancelling through the store) and a stage 1 or stage 2 mark on every requirement.
 
-## 8. הסיכון הטכני הגדול ביותר, ואיך לבדוק אותו בזול
+## 8. The biggest technical risk, and how to test it cheaply
 
-**הסיכון:** תזכורות שלא מגיעות בזמן, או שמגיעות פעמיים.
+**The risk:** reminders that don't arrive on time, or arrive twice.
 
-זו ההבטחה המרכזית של המוצר והבסיס של המדד הראשי, והיא תלויה בדברים שלא בשליטתנו:
-- כל מערכת הפעלה מגבילה כמה התראות מקומיות אפליקציה יכולה לתזמן (את המספר המדויק צריך לבדוק בתיעוד העדכני).
-- יצרני Android מסוימים עוצרים אפליקציות כדי לחסוך סוללה.
-- מצב "נא לא להפריע" ומשתמשים שמכבים התראות.
-- שני ערוצים (התראה מקומית ואימייל) שעלולים להתנגש ולשלוח כפילויות.
+This is the product's core promise and the basis of the main metric, and it depends on things outside our control:
+- Every operating system limits how many local notifications an app can schedule (the exact number needs checking in the current documentation).
+- Some Android manufacturers stop apps to save battery.
+- "Do not disturb" mode and users who turn notifications off.
+- Two channels (local notification and email) that may collide and send duplicates.
 
-רוב ה-AI והתקציבים אפשר לתקן אחרי ההשקה. תזכורת שלא הגיעה פוגעת באמון ביום הראשון.
+Most of the AI and budgets can be fixed after launch. A reminder that didn't arrive breaks trust on day one.
 
-**הבדיקה הזולה ביותר (בערך שבוע, בלי לבנות את המוצר):**
-1. **אפליקציית ניסוי קטנה** בלי עיצוב, שמתזמנת **יותר** התראות מקומיות מהמגבלה הצפויה, למשל 80 תזכורות על פני שבועיים, וחלקן חוזרות.
-2. **בדיקה על מכשירים אמיתיים:** אייפון אחד ו-2 מכשירי Android מיצרנים שונים, כולל מכשיר שידוע כאגרסיבי בחיסכון סוללה.
-3. **תרחישים:** טלפון במצב טיסה, אחרי הפעלה מחדש, במצב "נא לא להפריע", ואפליקציה שלא נפתחה כמה ימים.
-4. **רישום** של כל התראה שהוצגה או לא הוצגה, ובאיזו שעה.
-5. **במקביל:** סקריפט שרת אחד ששולח אימייל לפי יומן שליחה עם מפתח ייחודי. מריצים אותו פעמיים בכוונה ובודקים שנשלח רק אימייל אחד.
+**The cheapest test (about a week, without building the product):**
+1. **A small test app** with no design that schedules **more** local notifications than the expected limit, for example 80 reminders over two weeks, some of them repeating.
+2. **Testing on real devices:** one iPhone and 2 Android devices from different manufacturers, including one known to be aggressive about battery saving.
+3. **Scenarios:** phone in airplane mode, after a restart, in "do not disturb" mode, and an app that hasn't been opened for several days.
+4. **Recording** every notification that was or wasn't shown, and at what time.
+5. **In parallel:** one server script that sends email from a send log with a unique key. Run it twice on purpose and check that only one email was sent.
 
-**מה נלמד:** האם התראות מקומיות מספיקות; האם צריך תזמון מחדש בכל פתיחה ("חלון מתגלגל" של התזכורות הקרובות בלבד); והאם צריך להעביר את ה-push לשרת. כל זה נלמד לפני שנכתב קוד של המוצר עצמו.
+**What we learn:** whether local notifications are enough; whether rescheduling on every open is needed (a "rolling window" of only the upcoming reminders); and whether push should move to the server. All of this is learned before any product code is written.
 
 ---
 
-## נספח: החלטות אחרי ה-RFC (18 בנובמבר 2026)
+## Appendix: decisions after the RFC (18 November 2026)
 
-ה-RFC נכתב לפני בחירת הסטאק וקו ה-MVP. מה שהשתנה מאז (פירוט ב-`docs/decisions.md`):
+The RFC was written before the stack and the MVP line were chosen. What changed since (details in `docs/decisions.md`):
 
-- **סטאק (D23):** Expo, Express + TypeScript, PostgreSQL + Prisma, Zod, אחסון ב-Render. במקום שרת מנוהל (החלופה המומלצת בהחלטה 1), בידוד הנתונים נעשה בקוד: כל שאילתה מסוננת לפי `userId`, ולכל endpoint יש בדיקה שמנסה לקרוא נתונים של משתמש אחר.
-- **גרסה 1.0 (D26, D32):** רק משימות ה-Must, בתקציב של 72 שעות, בשלוש שפות.
-- **כניסה (D34):** אימייל וקוד חד-פעמי. ספק אימייל משמש רק לשליחת קודים.
-- **תזכורות (D29):** בגרסה 1.0 רק התראות מקומיות בטלפון. אימייל, Redis ו-BullMQ עוברים לגרסה 1.1.
-- **בלי אתר (D30, D33):** עמוד פרטיות ותנאים סטטי שהשרת מגיש.
-- **רכיבים שלא נבנים בגרסה 1.0:** F (אימייל), G ו-H (AI), I (חיוב), J (יומן אירועים). המדד הראשי מחושב משורות החשבונות (D31).
-- **הסיכון הגדול ביותר (סעיף 8)** נבדק ראשון, במשימה 0 (D35).
+- **Stack (D23):** Expo, Express + TypeScript, PostgreSQL + Prisma, Zod, hosting on Render. Instead of a managed server (the recommended alternative in decision 1), data isolation is done in code: every query is filtered by `userId`, and every endpoint has a test that tries to read another user's data.
+- **Version 1.0 (D26, D32):** only the Must tasks, within a 72-hour budget, in three languages.
+- **Sign-in (D34):** email and a one-time code. An email provider is used only to send codes.
+- **Reminders (D29):** in version 1.0, only local notifications on the phone. Email, Redis and BullMQ move to version 1.1.
+- **No website (D30, D33):** a static privacy and terms page served by the server.
+- **Components not built in version 1.0:** F (email), G and H (AI), I (billing), J (event log). The main metric is computed from the bill rows (D31).
+- **The biggest risk (section 8)** is tested first, in task 0 (D35).

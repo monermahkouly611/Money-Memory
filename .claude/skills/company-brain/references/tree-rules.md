@@ -76,7 +76,7 @@ Older companies may have workers directly under the CEO, or a manager waiting fo
 is three levels with managers always present. Handle the old shapes as below, and offer the owner the move to the
 new shape. "Not now" is a valid answer.
 
-### A manager open with its first worker pending («מנהל פתוח, ממתין לעובד»)
+### A manager open with its first worker pending («manager open, waiting for a worker»)
 
 Under the old rule the owner approved each worker separately in the manager's session. If a company still sits
 between the two yeses:
@@ -86,7 +86,7 @@ between the two yeses:
   check can pass although the worker does not exist, so say that.
 - **Better:** ask the owner for the head counts (the cap) in the CEO session. Once the CEO has written the cap, the
   manager opens the worker itself, once an APPROVED plan has items for it.
-- **If no answer comes,** do not leave it silently, and do not open the worker from elsewhere. At the next «מצב» ask:
+- **If no answer comes,** do not leave it silently, and do not open the worker from elsewhere. At the next «status» ask:
   keep waiting, or close the manager and fold its role. Closing a manager is a head-count change and needs the
   owner's yes. Folding means removing its rows from the org table and then either listing them as vacant or moving
   the area to an existing role. A role is never both in the table and in the vacant list.

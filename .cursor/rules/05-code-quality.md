@@ -1,18 +1,18 @@
 ---
-description: איכות קוד, ארכיטקטורה, TypeScript, lint וסגנון
+description: Code quality, architecture, TypeScript, lint and style
 alwaysApply: true
 ---
-# איכות קוד
+# Code quality
 
-- TypeScript במצב `strict` בכל פרויקט JS. אסור `any` ללא הסבר. Python: type hints + mypy/pyright + ruff.
-- ESLint + Prettier (או Biome); Python: ruff + black. הכל רץ ב-pre-commit וב-CI.
-- פונקציות קטנות ובעלות אחריות אחת; שמות ברורים; אין קוד מת או מוקפא בהערות.
-- הפרדת שכבות: presentation / application / domain / infrastructure. אין לוגיקה עסקית בקומפוננטות UI או ב-route handlers.
-- Error handling מפורש: אין בליעת שגיאות; שגיאות מוכרות מול בלתי צפויות; הודעות למשתמש לא חושפות פרטים פנימיים.
-- קונפיגורציה לפי 12-Factor: הכל ב-env, validated בעלייה (fail fast).
-- Logging מובנה (JSON) עם correlation id; בלי PII וסודות בלוגים.
-- Idempotency לפעולות כתיבה חיצוניות ו-webhooks. Retries עם backoff.
-- API: versioning, OpenAPI מעודכן, פורמט שגיאות אחיד, pagination.
-- Feature flags לשינויים מסוכנים. Migrations קטנים והפיכים.
-- אין copy-paste של קוד שלא הובן. רישיונות של תלויות נבדקים (ללא GPL/AGPL לא מאושר בקוד מסחרי).
-- Definition of Done: קוד, בדיקות, תיעוד, אבטחה, נגישות, observability, ו-CI ירוק.
+- TypeScript in `strict` mode in every JS project. No `any` without an explanation. Python: type hints + mypy/pyright + ruff.
+- ESLint + Prettier (or Biome); Python: ruff + black. All run in pre-commit and CI.
+- Small functions with one responsibility; clear names; no dead or commented-out code.
+- Layer separation: presentation / application / domain / infrastructure. No business logic in UI components or route handlers.
+- Explicit error handling: no swallowed errors; known vs. unexpected errors; messages to the user don't reveal internal details.
+- Configuration per 12-Factor: everything in env, validated at startup (fail fast).
+- Structured logging (JSON) with a correlation id; no PII or secrets in logs.
+- Idempotency for external write actions and webhooks. Retries with backoff.
+- API: versioning, up-to-date OpenAPI, a uniform error format, pagination.
+- Feature flags for risky changes. Small, reversible migrations.
+- No copy-paste of code that wasn't understood. Dependency licenses are checked (no unapproved GPL/AGPL in commercial code).
+- Definition of Done: code, tests, documentation, security, accessibility, observability, and green CI.

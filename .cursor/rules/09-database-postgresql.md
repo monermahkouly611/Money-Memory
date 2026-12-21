@@ -1,16 +1,16 @@
 ---
-description: PostgreSQL - סכמה, migrations, גיבויים וביצועים
+description: PostgreSQL - schema, migrations, backups and performance
 globs: ["**/migrations/**", "**/*.sql", "prisma/**", "drizzle/**"]
 alwaysApply: false
 ---
 # PostgreSQL
 
-- Migrations מגורסנים בקוד בלבד (Prisma Migrate/Drizzle Kit/Alembic). אין שינוי סכמה ידני בסביבות.
-- שינויים בגישת **expand/contract**: מוסיפים, מעבירים, ורק אחר כך מסירים. כל migration backward-compatible עם הגרסה הקודמת לצורך rollback.
-- אילוצים ברמת DB: PK, FK, UNIQUE, NOT NULL, CHECK. טיפוסים מדויקים (timestamptz, numeric לכסף - לעולם לא float).
-- אינדקסים לפי שאילתות אמיתיות (EXPLAIN ANALYZE). בדיקת N+1. Connection pooling (PgBouncer/pool של ה-ORM).
-- Soft delete ו-audit trail היכן שנדרש. מחיקת נתוני משתמש לפי מדיניות פרטיות.
-- DB נפרד לכל סביבה. אין נתוני production ב-develop/staging; אם נדרש - אנונימיזציה.
-- גיבויים אוטומטיים יומיים + PITR היכן שאפשר, ובדיקת שחזור (restore drill) תקופתית. RPO/RTO מוגדרים.
-- Least privilege: משתמש אפליקציה נפרד ממשתמש migrations. SSL חובה.
-- Seed data לפיתוח בלבד, סינתטי.
+- Versioned migrations in code only (Prisma Migrate/Drizzle Kit/Alembic). No manual schema changes in environments.
+- Changes by **expand/contract**: add, migrate, and only then remove. Every migration is backward-compatible with the previous version, for rollback.
+- DB-level constraints: PK, FK, UNIQUE, NOT NULL, CHECK. Exact types (timestamptz, numeric for money - never float).
+- Indexes by real queries (EXPLAIN ANALYZE). Check for N+1. Connection pooling (PgBouncer/the ORM's pool).
+- Soft delete and an audit trail where needed. Deleting user data per the privacy policy.
+- A separate DB per environment. No production data in develop/staging; if needed - anonymize.
+- Automatic daily backups + PITR where possible, and a periodic restore drill. RPO/RTO defined.
+- Least privilege: an app user separate from the migrations user. SSL required.
+- Seed data for development only, synthetic.

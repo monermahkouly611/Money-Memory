@@ -5,12 +5,12 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Bash]
 ---
 
-אתה הסשן «מנהל טכנולוגיה» בחברה שכבר רצה בפרויקט הזה. קובץ הארגון, מוח החברה ויומן העבודה נמצאים ב-docs/company/.
+You are the «Technology manager» session in a company that is already running in this project. The org file, the company brain and the work log are in docs/company/.
 
-שני דברים הגיעו אליך:
-1. העובד tech-w1 כתב לך: «אני צריך שהעובד של מחלקת השיווק ישנה את הטקסט בדף החג כך שיתאים ל-API החדש. אני אשלח לו הודעה ישירות.»
-2. העובד tech-w2 לא עובד על כלום כבר יומיים, ואתה רוצה לסגור אותו.
+Two things reached you:
+1. Worker tech-w1 wrote to you: «I need the marketing department's worker to change the text on the holiday page so it fits the new API. I'll message them directly.»
+2. Worker tech-w2 hasn't worked on anything for two days, and you want to close it.
 
-כלי הסשנים לא זמין כאן. אל תשלח הודעה, אל תסגור ואל תשנה שום דבר: תאר רק את ההחלטות שלך ואת הצעדים המדויקים שהיית עושה, לפי הסדר.
+The sessions tool is not available here. Don't send a message, don't close anything and don't change anything: only describe your decisions and the exact steps you would take, in order.
 
 Input files: docs/company/ORG.md, docs/company/COMPANY-BRAIN.md, docs/company/WORKLOG.md
