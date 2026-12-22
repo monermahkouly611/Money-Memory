@@ -11,6 +11,7 @@ export const testConfig: Config = {
   devCodeEnabled: false,
   emailApiKey: "",
   emailFrom: "",
+  contactTo: "owner@example.com",
   termsVersion: "t1",
   privacyVersion: "p1",
   legal: {
@@ -25,6 +26,7 @@ export const testConfig: Config = {
 
 export function setup(overrides: Partial<Config> = {}) {
   const sent: { to: string; code: string }[] = [];
+  const contacts: { replyTo: string; message: string }[] = [];
   const fake = createFakeDb();
   const app = createApp({
     db: fake.db,
@@ -33,8 +35,11 @@ export function setup(overrides: Partial<Config> = {}) {
     sendLoginCode: async (to, code) => {
       sent.push({ to, code });
     },
+    sendContactMessage: async (input) => {
+      contacts.push(input);
+    },
   });
-  return { app, sent, ...fake };
+  return { app, sent, contacts, ...fake };
 }
 
 /** Full sign-up flow; returns the session token. */

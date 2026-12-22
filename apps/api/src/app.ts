@@ -1,9 +1,10 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import type { Config } from "./config.js";
 import type { Db } from "./db.js";
-import type { SendLoginCode } from "./email.js";
+import type { SendContactMessage, SendLoginCode } from "./email.js";
 import { sendError } from "./http.js";
 import { authRouter } from "./routes/auth.js";
+import { contactRouter } from "./routes/contact.js";
 import { LEGAL_CSP, parseLang, renderLegalPage } from "./legal/render.js";
 import { entriesRouter } from "./routes/entries.js";
 import { planRouter } from "./routes/plan.js";
@@ -12,11 +13,12 @@ export interface AppDeps {
   db: Db;
   config: Config;
   sendLoginCode: SendLoginCode;
+  sendContactMessage: SendContactMessage;
   /** Where request log lines go. Tests pass a no-op. */
   log?: (line: string) => void;
 }
 
-export function createApp({ db, config, sendLoginCode, log = console.log }: AppDeps) {
+export function createApp({ db, config, sendLoginCode, sendContactMessage, log = console.log }: AppDeps) {
   const app = express();
   app.disable("x-powered-by");
 
@@ -77,6 +79,7 @@ export function createApp({ db, config, sendLoginCode, log = console.log }: AppD
   app.use("/v1", authRouter(db, config, sendLoginCode));
   app.use("/v1", entriesRouter(db));
   app.use("/v1", planRouter(db));
+  app.use("/v1", contactRouter(db, config, sendContactMessage));
 
   app.use((_req, res) => {
     sendError(res, 404, "not_found");

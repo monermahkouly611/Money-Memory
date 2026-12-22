@@ -116,7 +116,7 @@ describe("v1 conventions", () => {
     const lines: string[] = [];
     const ctx = setup();
     const { createApp } = await import("../src/app.js");
-    const app = createApp({ db: ctx.db, config: testConfig, sendLoginCode: async () => undefined, log: (l) => lines.push(l) });
+    const app = createApp({ db: ctx.db, config: testConfig, sendLoginCode: async () => undefined, sendContactMessage: async () => undefined, log: (l) => lines.push(l) });
     await request(app).post("/v1/auth/request-code").send({ email: "secret.person@example.com" });
     expect(lines.join("\n")).toContain("POST /v1/auth/request-code");
     expect(lines.join("\n")).not.toContain("secret.person");

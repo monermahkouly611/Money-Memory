@@ -163,6 +163,13 @@ Content-Type: application/json
 GET {{api}}/goals
 Authorization: Bearer {{token}}
 
+### 17k. Contact form: expect 204 and an email in the CONTACT_TO inbox, with the account email as reply-to. No CONTACT_TO set: 503 contact_unavailable. Under 10 characters: 400. The 4th message within an hour: 429. Without a token: 401
+POST {{api}}/contact
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "message": "Testing the contact form from api.http." }
+
 ### 18. Delete the account and everything in it (do this last, on a test account): expect 204. Then GET {{api}}/me expects 401
 DELETE {{api}}/me
 Authorization: Bearer {{token}}

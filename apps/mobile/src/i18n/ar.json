@@ -306,5 +306,19 @@
   "consent.financialLink": "مزيد من التفاصيل في سياسة الخصوصية",
   "consent.legalLangNote": "الصفحات القانونية متوفرة بالعبرية والإنجليزية. تُعرض لك النسخة العبرية، وهي المعتمدة.",
   "auth.privacyNotice": "نستخدم بريدك الإلكتروني فقط لتسجيل دخولك.",
-  "auth.privacyNoticeLink": "سياسة الخصوصية"
+  "auth.privacyNoticeLink": "سياسة الخصوصية",
+  "account.contact": "تواصل معنا",
+  "account.contactText": "لديك سؤال أو مشكلة أو فكرة؟ اكتب لنا وسنرد عليك بالبريد الإلكتروني.",
+  "account.contactButton": "اكتب لنا",
+  "contact.title": "تواصل معنا",
+  "contact.subtitle": "نرد بالبريد الإلكتروني على عنوان هذا الحساب.",
+  "contact.messageLabel": "رسالتك",
+  "contact.placeholder": "اكتب رسالتك هنا…",
+  "contact.hint": "{min} أحرف على الأقل.",
+  "contact.privacy": "تُرسل رسالتك وبريد حسابك إلينا بالبريد الإلكتروني لكي نتمكن من الرد. التطبيق لا يحفظ الرسالة. لا تكتب أرقام بطاقات أو كلمات مرور.",
+  "contact.send": "إرسال",
+  "contact.sending": "جارٍ الإرسال…",
+  "contact.sentTitle": "تم إرسال الرسالة",
+  "contact.sentText": "شكرًا! سنرد عليك بالبريد الإلكتروني في أقرب وقت.",
+  "contact.unavailable": "نموذج التواصل غير متاح حاليًا. حاول مرة أخرى لاحقًا."
 }

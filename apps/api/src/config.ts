@@ -8,6 +8,8 @@ const envSchema = z.object({
   ALLOW_DEV_CODE: z.enum(["true", "false"]).default("false"),
   EMAIL_PROVIDER_API_KEY: z.string().default(""),
   EMAIL_FROM: z.string().default(""),
+  // Inbox that receives contact-form messages. Empty = the contact form answers 503.
+  CONTACT_TO: z.string().default(""),
   TERMS_VERSION: z.string().min(1).default("dev"),
   PRIVACY_VERSION: z.string().min(1).default("dev"),
   // Who runs the service. Shown on the public legal pages. Required when APP_ENV=production.
@@ -38,6 +40,8 @@ export interface Config {
   devCodeEnabled: boolean;
   emailApiKey: string;
   emailFrom: string;
+  /** Inbox for contact-form messages; empty turns the contact form off. */
+  contactTo: string;
   termsVersion: string;
   privacyVersion: string;
   legal: LegalConfig;
@@ -83,6 +87,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     devCodeEnabled,
     emailApiKey: parsed.EMAIL_PROVIDER_API_KEY,
     emailFrom: parsed.EMAIL_FROM,
+    contactTo: parsed.CONTACT_TO.trim(),
     termsVersion: parsed.TERMS_VERSION,
     privacyVersion: parsed.PRIVACY_VERSION,
     legal,

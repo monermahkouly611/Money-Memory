@@ -84,6 +84,12 @@ export function AccountScreen() {
         <AppText color={colors.textMuted}>{t("account.remindersText")}</AppText>
       </Card>
 
+      <Card>
+        <AppText variant="heading">{t("account.contact")}</AppText>
+        <AppText color={colors.textMuted}>{t("account.contactText")}</AppText>
+        <Button variant="secondary" label={t("account.contactButton")} onPress={() => nav.push({ name: "contact" })} />
+      </Card>
+
       <SectionTitle title={t("account.privacy")} />
       <Card>
         <AppText color={colors.textMuted}>{t("account.privacyText")}</AppText>

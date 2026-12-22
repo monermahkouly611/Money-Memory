@@ -47,6 +47,14 @@ export const signupBodySchema = z.object({
 });
 export const updateMeBodySchema = z.object({ locale: localeSchema });
 
+/** Contact form: a signed-in person writes to the app's owner. The reply goes to the account's email. */
+export const CONTACT_MESSAGE_MIN = 10;
+export const CONTACT_MESSAGE_MAX = 2000;
+export const contactBodySchema = z.object({
+  message: z.string().trim().min(CONTACT_MESSAGE_MIN).max(CONTACT_MESSAGE_MAX),
+});
+export type ContactBody = z.infer<typeof contactBodySchema>;
+
 export const obligationInputSchema = z
   .object({
     kind: obligationKindSchema,

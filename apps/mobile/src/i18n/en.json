@@ -306,5 +306,19 @@
   "consent.financialLink": "More about this in the privacy policy",
   "consent.legalLangNote": "The legal pages are in Hebrew and English.",
   "auth.privacyNotice": "We use your email only to sign you in.",
-  "auth.privacyNoticeLink": "Privacy policy"
+  "auth.privacyNoticeLink": "Privacy policy",
+  "account.contact": "Contact us",
+  "account.contactText": "Questions, problems or ideas? Write to us and we'll answer by email.",
+  "account.contactButton": "Write to us",
+  "contact.title": "Contact us",
+  "contact.subtitle": "We answer by email, to the address of this account.",
+  "contact.messageLabel": "Your message",
+  "contact.placeholder": "Write your message here…",
+  "contact.hint": "At least {min} characters.",
+  "contact.privacy": "Your message and your account's email are sent to us by email so we can answer. The app does not store the message. Please don't include card numbers or passwords.",
+  "contact.send": "Send",
+  "contact.sending": "Sending…",
+  "contact.sentTitle": "Message sent",
+  "contact.sentText": "Thanks! We'll answer by email as soon as we can.",
+  "contact.unavailable": "The contact form isn't available right now. Please try again later."
 }

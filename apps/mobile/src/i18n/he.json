@@ -306,5 +306,19 @@
   "consent.financialLink": "פרטים נוספים במדיניות הפרטיות",
   "consent.legalLangNote": "הדפים המשפטיים זמינים בעברית ובאנגלית.",
   "auth.privacyNotice": "נשתמש באימייל שלך רק כדי להתחבר.",
-  "auth.privacyNoticeLink": "מדיניות הפרטיות"
+  "auth.privacyNoticeLink": "מדיניות הפרטיות",
+  "account.contact": "צרו קשר",
+  "account.contactText": "שאלה, בעיה או רעיון? כתבו לנו ונענה במייל.",
+  "account.contactButton": "כתבו לנו",
+  "contact.title": "צרו קשר",
+  "contact.subtitle": "נענה במייל, לכתובת של החשבון הזה.",
+  "contact.messageLabel": "ההודעה שלך",
+  "contact.placeholder": "כתבו כאן את ההודעה…",
+  "contact.hint": "לפחות {min} תווים.",
+  "contact.privacy": "ההודעה וכתובת המייל של החשבון נשלחות אלינו במייל כדי שנוכל לענות. האפליקציה לא שומרת את ההודעה. אל תכתבו מספרי כרטיס או סיסמאות.",
+  "contact.send": "שליחה",
+  "contact.sending": "שולחים…",
+  "contact.sentTitle": "ההודעה נשלחה",
+  "contact.sentText": "תודה! נענה במייל בהקדם.",
+  "contact.unavailable": "טופס יצירת הקשר לא זמין כרגע. נסו שוב מאוחר יותר."
 }
