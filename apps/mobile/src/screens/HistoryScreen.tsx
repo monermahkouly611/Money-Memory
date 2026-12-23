@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Share, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, monthKey, todayISO } from "../lib/dates";
-import { formatAgorot } from "../lib/money";
+import { formatAgorot, formatSigned } from "../lib/money";
 import { paidOn, shiftMonth, summarizeMonthKey } from "../lib/summary";
 import type { EditTarget, EntryKind, Obligation, Transaction } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
@@ -224,7 +224,7 @@ export function HistoryScreen() {
                             </Row>
                           </View>
                           <AppText variant="heading" color={line.receivable ? colors.income : colors.text}>
-                            {`${line.signedAgorot >= 0 ? "+" : "-"}${formatAgorot(Math.abs(line.signedAgorot))}`}
+                            {formatSigned(line.signedAgorot >= 0 ? "+" : "-", Math.abs(line.signedAgorot))}
                           </AppText>
                         </Row>
                       </Pressable>

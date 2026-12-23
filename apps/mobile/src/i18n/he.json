@@ -382,5 +382,21 @@
   "assistant.a.noDebts": "אין לך חובות פתוחים.",
   "assistant.a.nothingToSave": "לא נמצא משהו חריג: אין עליות מחיר, כפילויות או חריגות מהתקציב.",
   "assistant.a.overBudget": "{category}: חריגה של {amount} מהתקציב.",
-  "assistant.a.subsYearly": "המנויים שלך עולים {amount} בשנה."
+  "assistant.a.subsYearly": "המנויים שלך עולים {amount} בשנה.",
+  "reminder.on": "תזכורת לפני תשלומים",
+  "reminder.bills": "חשבונות",
+  "reminder.debts": "חובות",
+  "reminder.details": "הצגת השם והסכום",
+  "reminder.detailsHint": "כל מי שרואה את מסך הנעילה יכול לקרוא אותם.",
+  "reminder.blocked": "ההתראות כבויות לאפליקציה הזאת בהגדרות הטלפון.",
+  "reminder.openSettings": "להגדרות הטלפון",
+  "reminder.offerTitle": "רוצים תזכורת לפני שמגיע מועד התשלום?",
+  "reminder.offerText": "יומיים לפני וביום התשלום, בשעה 09:00. הסכומים לא מוצגים במסך הנעילה.",
+  "reminder.turnOn": "הפעלה",
+  "reminder.notNow": "לא עכשיו",
+  "reminder.today": "לתשלום היום",
+  "reminder.soon": "לתשלום ב-{date}",
+  "reminder.private": "פתחו את Money Memory כדי לראות את הפרטים.",
+  "reminder.pay": "{name}: {amount}",
+  "reminder.owed": "{name}: אמור להתקבל תשלום של {amount}"
 }

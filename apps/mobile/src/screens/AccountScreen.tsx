@@ -9,6 +9,7 @@ import { usePlan } from "../state/PlanProvider";
 import { useSession } from "../state/SessionContext";
 import { colors } from "../theme";
 import { useOpenLegal } from "../ui/useOpenLegal";
+import { ReminderSettings } from "../ui/ReminderSettings";
 import { Header, SectionTitle } from "../ui/kit";
 import { AppText, Button, Card, LanguageSwitcher } from "../ui/primitives";
 import { Screen } from "../ui/primitives";
@@ -79,10 +80,7 @@ export function AccountScreen() {
         <LanguageSwitcher />
       </Card>
 
-      <Card>
-        <AppText variant="heading">{t("account.reminders")}</AppText>
-        <AppText color={colors.textMuted}>{t("account.remindersText")}</AppText>
-      </Card>
+      <ReminderSettings />
 
       <Card>
         <AppText variant="heading">{t("account.contact")}</AppText>

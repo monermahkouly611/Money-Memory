@@ -382,5 +382,21 @@
   "assistant.a.noDebts": "لا ديون مفتوحة لديك.",
   "assistant.a.nothingToSave": "لا شيء لافت: لا زيادات أسعار ولا تكرار ولا تجاوز للميزانية.",
   "assistant.a.overBudget": "{category}: تجاوز الحد بمقدار {amount}.",
-  "assistant.a.subsYearly": "اشتراكاتك تكلف {amount} في السنة."
+  "assistant.a.subsYearly": "اشتراكاتك تكلف {amount} في السنة.",
+  "reminder.on": "ذكّرني قبل الدفعات",
+  "reminder.bills": "الفواتير",
+  "reminder.debts": "الديون",
+  "reminder.details": "إظهار الاسم والمبلغ",
+  "reminder.detailsHint": "يمكن لأي شخص يرى شاشة القفل قراءتها.",
+  "reminder.blocked": "الإشعارات متوقفة لهذا التطبيق في إعدادات هاتفك.",
+  "reminder.openSettings": "فتح إعدادات الهاتف",
+  "reminder.offerTitle": "هل تريد تذكيرًا قبل موعد الفواتير؟",
+  "reminder.offerText": "قبل يومين وفي اليوم نفسه، الساعة 09:00. تبقى المبالغ مخفية على شاشة القفل.",
+  "reminder.turnOn": "تفعيل",
+  "reminder.notNow": "ليس الآن",
+  "reminder.today": "مستحق اليوم",
+  "reminder.soon": "مستحق في {date}",
+  "reminder.private": "افتح Money Memory لرؤية التفاصيل.",
+  "reminder.pay": "{name}: {amount}",
+  "reminder.owed": "{name}: من المفترض أن تستلم {amount}"
 }

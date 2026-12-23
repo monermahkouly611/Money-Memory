@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, todayISO } from "../lib/dates";
 import { canAfford, forecastMonth } from "../lib/forecast";
-import { formatAgorot, parseAmountToAgorot } from "../lib/money";
+import { formatAgorot, formatRounded, parseAmountToAgorot } from "../lib/money";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { colors, spacing } from "../theme";
@@ -45,7 +45,7 @@ export function ForecastScreen() {
             <AppText variant="caption" color={colors.textMuted}>
               {usual === null
                 ? t("forecast.needHistory", { n: forecast.historyDaysMissing })
-                : t("forecast.usual", { amount: formatAgorot(usual) })}
+                : t("forecast.usual", { amount: formatRounded(usual) })}
             </AppText>
           </Card>
 

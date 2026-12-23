@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate } from "../lib/dates";
 import type { Forecast } from "../lib/forecast";
-import { formatAgorot } from "../lib/money";
+import { formatAgorot, formatRounded } from "../lib/money";
 import { useNav } from "../nav/NavProvider";
 import { colors, spacing, TOUCH_TARGET } from "../theme";
 import { BalanceChart } from "./BalanceChart";
@@ -27,7 +27,7 @@ export function LeftToSpendCard({ forecast }: { forecast: Forecast }) {
   const short = forecast.freeAgorot < 0;
   const hint = short
     ? t("forecast.short", { amount: formatAgorot(-forecast.freeAgorot) })
-    : t("forecast.perDay", { amount: formatAgorot(forecast.perDayAgorot), date: formatDate(forecast.endDate) });
+    : t("forecast.perDay", { amount: formatRounded(forecast.perDayAgorot), date: formatDate(forecast.endDate) });
   return (
     <Pressable
       onPress={() => nav.push({ name: "forecast" })}

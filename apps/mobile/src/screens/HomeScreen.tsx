@@ -3,11 +3,12 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, monthKey, todayISO } from "../lib/dates";
 import { forecastMonth } from "../lib/forecast";
 import { findInsights } from "../lib/insights";
-import { formatAgorot } from "../lib/money";
-import { cashFlow, goalPercent, neededPerMonthAgorot, needsAttention, observe, summarizeMonth } from "../lib/summary";
+import { formatAgorot, formatSigned } from "../lib/money";
+import { cashFlow, goalPercent, isOpen, neededPerMonthAgorot, needsAttention, observe, summarizeMonth } from "../lib/summary";
 import type { Category, Obligation } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
+import { useReminders } from "../state/RemindersProvider";
 import { useDismissed } from "../state/useDismissed";
 import { usePlan } from "../state/PlanProvider";
 import { colors, radius, spacing } from "../theme";
@@ -31,6 +32,7 @@ import { useRemind } from "../ui/useRemind";
 const MAX_DUE_SHOWN = 3;
 /** A few at a time: a wall of advice gets ignored. */
 const MAX_INSIGHTS = 2;
+const REMINDER_OFFER = "reminder-offer";
 
 function Legend({ color, label, value }: { color: string; label: string; value: string }) {
   return (
@@ -58,6 +60,14 @@ export function HomeScreen() {
   const flow = cashFlow(month, obligations, today);
   const forecast = forecastMonth(transactions, obligations, today);
   const { isDismissed, dismiss } = useDismissed();
+  const reminders = useReminders();
+  // Offered once there is something to be reminded about, never as the first thing a new person sees.
+  const offerReminders =
+    reminders.ready &&
+    !reminders.prefs.enabled &&
+    reminders.permission !== "denied" &&
+    obligations.some(isOpen) &&
+    !isDismissed(REMINDER_OFFER);
   const insights = findInsights(transactions, obligations, today)
     .filter((x) => !isDismissed(x.id))
     .slice(0, MAX_INSIGHTS);
@@ -88,6 +98,20 @@ export function HomeScreen() {
       {loading || loadError ? null : (
         <>
           <LeftToSpendCard forecast={forecast} />
+          {offerReminders ? (
+            <Card>
+              <AppText variant="heading">{t("reminder.offerTitle")}</AppText>
+              <AppText color={colors.textMuted}>{t("reminder.offerText")}</AppText>
+              <Row style={styles.statRow}>
+                <View style={styles.grow}>
+                  <Button small label={t("reminder.turnOn")} onPress={() => void reminders.update({ enabled: true })} />
+                </View>
+                <View style={styles.grow}>
+                  <Button small variant="quiet" label={t("reminder.notNow")} onPress={() => dismiss(REMINDER_OFFER)} />
+                </View>
+              </Row>
+            </Card>
+          ) : null}
           <InsightCards insights={insights} onDismiss={dismiss} />
 
           <SectionTitle
@@ -272,7 +296,7 @@ export function HomeScreen() {
                       </AppText>
                     </View>
                     <AppText variant="heading" color={tx.type === "income" ? colors.income : colors.text}>
-                      {`${tx.type === "income" ? "+" : "-"}${formatAgorot(tx.amountAgorot)}`}
+                      {formatSigned(tx.type === "income" ? "+" : "-", tx.amountAgorot)}
                     </AppText>
                   </Row>
                 </Pressable>

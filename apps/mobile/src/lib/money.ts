@@ -11,6 +11,16 @@ export function formatAgorot(agorot: number): string {
   return `${negative ? "-" : ""}₪${grouped}${decimals}`;
 }
 
+/** "+₪250" or "-₪18", kept in this order also inside Hebrew and Arabic text (the marks isolate the direction). */
+export function formatSigned(sign: "+" | "-", agorot: number): string {
+  return `\u2066${sign}${formatAgorot(agorot)}\u2069`;
+}
+
+/** Whole shekels, for estimates where agorot would look more exact than they are. */
+export function formatRounded(agorot: number): string {
+  return formatAgorot(Math.round(agorot / 100) * 100);
+}
+
 /** "184.50" -> 18450. Returns null for anything that is not a positive amount with at most 2 decimals. */
 export function parseAmountToAgorot(text: string): number | null {
   const clean = text.trim().replace(",", ".");

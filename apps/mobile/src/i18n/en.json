@@ -382,5 +382,21 @@
   "assistant.a.noDebts": "You have no open debts.",
   "assistant.a.nothingToSave": "Nothing stands out: no price increases, repeats or budgets that went over.",
   "assistant.a.overBudget": "{category} is {amount} over its limit.",
-  "assistant.a.subsYearly": "Your subscriptions cost {amount} a year."
+  "assistant.a.subsYearly": "Your subscriptions cost {amount} a year.",
+  "reminder.on": "Remind me before payments",
+  "reminder.bills": "Bills",
+  "reminder.debts": "Debts",
+  "reminder.details": "Show name and amount",
+  "reminder.detailsHint": "Anyone who sees your lock screen can read them.",
+  "reminder.blocked": "Notifications are off for this app in your phone's settings.",
+  "reminder.openSettings": "Open phone settings",
+  "reminder.offerTitle": "Want a reminder before bills are due?",
+  "reminder.offerText": "Two days before and on the day, at 09:00. Amounts stay hidden on the lock screen.",
+  "reminder.turnOn": "Turn on",
+  "reminder.notNow": "Not now",
+  "reminder.today": "Due today",
+  "reminder.soon": "Due on {date}",
+  "reminder.private": "Open Money Memory to see the details.",
+  "reminder.pay": "{name}: {amount}",
+  "reminder.owed": "{name} should pay you {amount}"
 }

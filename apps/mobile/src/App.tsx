@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { forgetSession, restoreSession, signOut } from "./api/auth";
 import { setSessionExpiredHandler } from "./api/client";
 import { LocaleProvider, useLocale } from "./i18n/LocaleProvider";
+import { onReminderTap, replaceScheduled } from "./lib/notifications";
 import { NavProvider, useNav, type Route, type Tab } from "./nav/NavProvider";
 import { AccountScreen } from "./screens/AccountScreen";
 import { AssistantScreen } from "./screens/AssistantScreen";
@@ -20,6 +21,7 @@ import { SmsScreen } from "./screens/SmsScreen";
 import { SubscriptionsScreen } from "./screens/SubscriptionsScreen";
 import { EntriesProvider } from "./state/EntriesProvider";
 import { PlanProvider } from "./state/PlanProvider";
+import { RemindersProvider } from "./state/RemindersProvider";
 import { SessionContext } from "./state/SessionContext";
 import { colors, radius, spacing, TOUCH_TARGET } from "./theme";
 import { AppText, LoadingState, Notice, Screen, useDir } from "./ui/primitives";
@@ -88,6 +90,9 @@ function Main() {
   const { t } = useLocale();
   const dir = useDir();
   const nav = useNav();
+  const { push } = nav;
+  // Tapping a reminder opens the list of bills.
+  useEffect(() => onReminderTap(() => push({ name: "billsDebts" })), [push]);
   const tabScreen =
     nav.tab === "home" ? <HomeScreen /> : nav.tab === "history" ? <HistoryScreen /> : nav.tab === "plan" ? <PlanScreen /> : <AssistantScreen />;
   const [home, history, plan, assistant] = TABS;
@@ -120,6 +125,11 @@ function Main() {
   );
 }
 
+/** After signing out the phone must not keep showing the last person's bills. */
+function clearReminders() {
+  replaceScheduled([], "").catch(() => undefined);
+}
+
 function Root() {
   const [stage, setStage] = useState<Stage>("opening");
   const [expired, setExpired] = useState(false);
@@ -143,10 +153,12 @@ function Root() {
   const session = useMemo(
     () => ({
       signOut: () => {
+        clearReminders();
         signOut();
         setStage("signin");
       },
       endSession: () => {
+        clearReminders();
         forgetSession();
         setStage("signin");
       },
@@ -178,9 +190,11 @@ function Root() {
     <SessionContext.Provider value={session}>
       <EntriesProvider>
         <PlanProvider>
-          <NavProvider>
-            <Main />
-          </NavProvider>
+          <RemindersProvider>
+            <NavProvider>
+              <Main />
+            </NavProvider>
+          </RemindersProvider>
         </PlanProvider>
       </EntriesProvider>
     </SessionContext.Provider>

@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { amountInQuestion, answerFor, detectIntent, SUGGESTED, type Answer, type Intent } from "../lib/assistant";
 import { formatDate, todayISO } from "../lib/dates";
-import { formatAgorot } from "../lib/money";
+import { formatAgorot, formatRounded } from "../lib/money";
 import { goalPercent, remainingAgorot } from "../lib/summary";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
@@ -204,7 +204,7 @@ function AnswerView({ answer }: { answer: Answer }) {
         <>
           <AppText variant="heading">{t("assistant.a.left", { amount: formatAgorot(answer.forecast.freeAgorot) })}</AppText>
           <AppText color={colors.textMuted}>
-            {t("forecast.perDay", { amount: formatAgorot(answer.forecast.perDayAgorot), date: formatDate(answer.forecast.endDate) })}
+            {t("forecast.perDay", { amount: formatRounded(answer.forecast.perDayAgorot), date: formatDate(answer.forecast.endDate) })}
           </AppText>
         </>
       );

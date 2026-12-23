@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { diffDays, formatDate } from "../lib/dates";
-import { formatAgorot } from "../lib/money";
+import { formatAgorot, formatSigned } from "../lib/money";
 import { installmentPercent, paidSoFarAgorot, remainingAgorot } from "../lib/summary";
 import type { Obligation } from "../lib/types";
 import { colors, spacing } from "../theme";
@@ -39,7 +39,7 @@ export function DueCard({
           : days <= 7
             ? t("home.dueInDays", { n: days })
             : t("home.dueOn", { date: formatDate(item.dueDate) });
-  const amount = `${receivable ? "+" : ""}${formatAgorot(item.amountAgorot)}`;
+  const amount = receivable ? formatSigned("+", item.amountAgorot) : formatAgorot(item.amountAgorot);
   const hasPlan = item.installmentTotal !== null && item.installmentNumber !== null;
   return (
     <Card>
