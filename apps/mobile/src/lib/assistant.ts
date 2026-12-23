@@ -43,6 +43,7 @@ export type Answer =
   | {
       intent: "spending";
       spentAgorot: number;
+      billsPaidAgorot: number;
       incomeAgorot: number;
       rows: { category: Category; agorot: number; percent: number }[];
     }
@@ -57,15 +58,15 @@ export type Answer =
 export function answerFor(intent: Intent, data: AssistantData): Answer {
   switch (intent) {
     case "spending": {
-      const month = summarizeMonth(data.transactions, data.today);
+      const month = summarizeMonth(data.transactions, data.obligations, data.today);
       const rows = month.byCategory.slice(0, 5).map((row) => ({
         ...row,
         percent: month.spentAgorot === 0 ? 0 : Math.round((row.agorot / month.spentAgorot) * 100),
       }));
-      return { intent, spentAgorot: month.spentAgorot, incomeAgorot: month.incomeAgorot, rows };
+      return { intent, spentAgorot: month.spentAgorot, billsPaidAgorot: month.billsPaidAgorot, incomeAgorot: month.incomeAgorot, rows };
     }
     case "budget": {
-      const month = summarizeMonth(data.transactions, data.today);
+      const month = summarizeMonth(data.transactions, data.obligations, data.today);
       const rows = budgetRows(CATEGORIES, data.budgets, month).filter((row) => row.limitAgorot !== null);
       const limit = rows.reduce((sum, row) => sum + (row.limitAgorot ?? 0), 0);
       const spent = rows.reduce((sum, row) => sum + row.spentAgorot, 0);

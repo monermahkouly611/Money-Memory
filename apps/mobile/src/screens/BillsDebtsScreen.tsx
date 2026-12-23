@@ -11,6 +11,7 @@ import { colors, spacing } from "../theme";
 import { DueCard } from "../ui/DueCard";
 import { EmptyCard, Header, SegmentedTabs, StatCard } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
+import { useMarkDone } from "../ui/useMarkDone";
 import { useRemind } from "../ui/useRemind";
 
 const PRESET_KIND: Record<DebtsTab, EntryKind> = { bills: "bill", debts: "i_owe", owed: "owed_to_me" };
@@ -19,7 +20,8 @@ export function BillsDebtsScreen({ initialTab }: { initialTab?: DebtsTab }) {
   const { t } = useLocale();
   const nav = useNav();
   const remind = useRemind();
-  const { obligations, markDone, loading, loadError, retry } = useEntries();
+  const markDone = useMarkDone();
+  const { obligations, loading, loadError, retry } = useEntries();
   const [tab, setTab] = useState<DebtsTab>(initialTab ?? "bills");
   const today = todayISO();
   const stats = debtStats(obligations);
@@ -65,7 +67,7 @@ export function BillsDebtsScreen({ initialTab }: { initialTab?: DebtsTab }) {
                 key={item.id}
                 item={item}
                 today={today}
-                onDone={(id) => void markDone(id)}
+                onDone={markDone}
                 onOpen={(o) => nav.push({ name: "form", editing: { source: "obligation", id: o.id } })}
                 onRemind={item.kind === "owed_to_me" ? remind : undefined}
               />

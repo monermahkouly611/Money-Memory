@@ -21,6 +21,7 @@ import {
   categoryGlyph,
 } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
+import { useMarkDone } from "../ui/useMarkDone";
 import { useRemind } from "../ui/useRemind";
 
 const MAX_DUE_SHOWN = 3;
@@ -43,10 +44,11 @@ export function HomeScreen() {
   const { t } = useLocale();
   const nav = useNav();
   const remind = useRemind();
-  const { obligations, transactions, markDone, loading, loadError, retry } = useEntries();
+  const markDone = useMarkDone();
+  const { obligations, transactions, loading, loadError, retry } = useEntries();
   const { goals, moveMoney } = usePlan();
   const today = todayISO();
-  const month = summarizeMonth(transactions, today);
+  const month = summarizeMonth(transactions, obligations, today);
   const flow = cashFlow(month, obligations, today);
   const attention = needsAttention(obligations, today);
   const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
@@ -143,14 +145,26 @@ export function HomeScreen() {
             </Pressable>
           </Row>
 
-          {month.byCategory.length > 0 ? (
+          {month.spentAgorot > 0 ? (
             <Card>
               <AppText variant="heading">{t("home.byCategory")}</AppText>
               <View style={styles.flowBar}>
                 {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
                   <View key={category} style={{ flex: agorot, backgroundColor: CATEGORY_COLORS[category] }} />
                 ))}
+                <View style={{ flex: month.billsPaidAgorot, backgroundColor: colors.outline }} />
               </View>
+              {month.billsPaidAgorot > 0 ? (
+                <Row style={styles.between}>
+                  <Row style={styles.legendHead}>
+                    <View style={[styles.dot, { backgroundColor: colors.outline }]} />
+                    <AppText>{t("home.billsPaid")}</AppText>
+                  </Row>
+                  <AppText variant="label">
+                    {`${formatAgorot(month.billsPaidAgorot)} (${Math.round((month.billsPaidAgorot / month.spentAgorot) * 100)}%)`}
+                  </AppText>
+                </Row>
+              ) : null}
               {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
                 <Row key={category} style={styles.between}>
                   <Row style={styles.legendHead}>
@@ -179,7 +193,7 @@ export function HomeScreen() {
                 key={item.id}
                 item={item}
                 today={today}
-                onDone={(id) => void markDone(id)}
+                onDone={markDone}
                 onOpen={openEntry}
                 onRemind={item.kind === "owed_to_me" ? remind : undefined}
               />

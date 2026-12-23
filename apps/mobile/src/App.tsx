@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { signOut } from "./api/auth";
+import { forgetSession, restoreSession, signOut } from "./api/auth";
+import { setSessionExpiredHandler } from "./api/client";
 import { LocaleProvider, useLocale } from "./i18n/LocaleProvider";
 import { NavProvider, useNav, type Route, type Tab } from "./nav/NavProvider";
 import { AccountScreen } from "./screens/AccountScreen";
@@ -20,9 +21,9 @@ import { EntriesProvider } from "./state/EntriesProvider";
 import { PlanProvider } from "./state/PlanProvider";
 import { SessionContext } from "./state/SessionContext";
 import { colors, radius, spacing, TOUCH_TARGET } from "./theme";
-import { AppText, Notice, useDir } from "./ui/primitives";
+import { AppText, LoadingState, Notice, Screen, useDir } from "./ui/primitives";
 
-type Stage = "signin" | "consent" | "main";
+type Stage = "opening" | "signin" | "consent" | "main";
 
 const TABS: readonly { key: Tab; glyph: string }[] = [
   { key: "home", glyph: "🏠" },
@@ -109,24 +110,63 @@ function Main() {
           {assistant ? <TabButton tab={assistant.key} glyph={assistant.glyph} /> : null}
         </View>
       )}
-      {nav.notice ? <Notice text={t(nav.notice)} /> : null}
+      {nav.notice ? (
+        <Notice text={t(nav.notice)} actionLabel={nav.undo ? t("common.undo") : undefined} onAction={nav.undo ?? undefined} />
+      ) : null}
     </View>
   );
 }
 
 function Root() {
-  const [stage, setStage] = useState<Stage>("signin");
+  const [stage, setStage] = useState<Stage>("opening");
+  const [expired, setExpired] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void restoreSession().then((found) => {
+      if (alive) setStage(found ? "main" : "signin");
+    });
+    setSessionExpiredHandler(() => {
+      forgetSession();
+      setExpired(true);
+      setStage("signin");
+    });
+    return () => {
+      alive = false;
+      setSessionExpiredHandler(null);
+    };
+  }, []);
+
   const session = useMemo(
     () => ({
-      endSession: () => {
+      signOut: () => {
         signOut();
+        setStage("signin");
+      },
+      endSession: () => {
+        forgetSession();
         setStage("signin");
       },
     }),
     [],
   );
+  if (stage === "opening") {
+    return (
+      <Screen>
+        <LoadingState />
+      </Screen>
+    );
+  }
   if (stage === "signin") {
-    return <SignInScreen onSignedIn={(isNewUser) => setStage(isNewUser ? "consent" : "main")} />;
+    return (
+      <SignInScreen
+        expired={expired}
+        onSignedIn={(isNewUser) => {
+          setExpired(false);
+          setStage(isNewUser ? "consent" : "main");
+        }}
+      />
+    );
   }
   if (stage === "consent") {
     return <ConsentScreen onAccepted={() => setStage("main")} onBack={() => setStage("signin")} />;

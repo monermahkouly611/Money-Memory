@@ -320,5 +320,11 @@
   "contact.sending": "Sending…",
   "contact.sentTitle": "Message sent",
   "contact.sentText": "Thanks! We'll answer by email as soon as we can.",
-  "contact.unavailable": "The contact form isn't available right now. Please try again later."
+  "contact.unavailable": "The contact form isn't available right now. Please try again later.",
+  "common.undo": "Undo",
+  "notice.paid": "Marked paid",
+  "notice.received": "Marked received",
+  "home.billsPaid": "Bills and debts paid",
+  "error.nextPaid": "The next payment was already marked paid, so this one can't be undone.",
+  "signin.expired": "Your session ended. Sign in again to continue."
 }

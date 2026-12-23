@@ -320,5 +320,11 @@
   "contact.sending": "שולחים…",
   "contact.sentTitle": "ההודעה נשלחה",
   "contact.sentText": "תודה! נענה במייל בהקדם.",
-  "contact.unavailable": "טופס יצירת הקשר לא זמין כרגע. נסו שוב מאוחר יותר."
+  "contact.unavailable": "טופס יצירת הקשר לא זמין כרגע. נסו שוב מאוחר יותר.",
+  "common.undo": "ביטול הפעולה",
+  "notice.paid": "סומן כשולם",
+  "notice.received": "סומן שהתקבל",
+  "home.billsPaid": "חשבונות וחובות ששולמו",
+  "error.nextPaid": "התשלום הבא כבר סומן כשולם, ולכן אי אפשר לבטל את הסימון הזה.",
+  "signin.expired": "החיבור לחשבון הסתיים. יש להתחבר שוב כדי להמשיך."
 }

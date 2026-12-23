@@ -1,4 +1,4 @@
-import { addDays, diffDays, monthKey, parseISODate, toISODate } from "./dates";
+import { addDays, diffDays, israelDate, monthKey, parseISODate, toISODate } from "./dates";
 import type { Budget, Category, Goal, Obligation, Transaction } from "./types";
 
 /** Open items: not paid yet and, for subscriptions, not cancelled. */
@@ -26,22 +26,50 @@ export function groupObligations(obligations: readonly Obligation[], today: stri
 }
 
 export interface MonthSummary {
+  /** All money out: spending plus the bills, subscriptions and debts marked paid. */
   spentAgorot: number;
+  /** All money in: income plus debts that were paid back to me. */
   incomeAgorot: number;
+  /** The part of `spentAgorot` that came from bills, subscriptions and debts. They have no category. */
+  billsPaidAgorot: number;
   byCategory: { category: Category; agorot: number }[];
 }
 
-/** Totals for the month of `today`. */
-export function summarizeMonth(transactions: readonly Transaction[], today: string): MonthSummary {
-  return summarizeMonthKey(transactions, monthKey(today));
+/** The day an obligation was paid (Israel time), or null while it is open. */
+export function paidOn(o: Obligation): string | null {
+  return o.paidAt === null ? null : israelDate(new Date(o.paidAt));
 }
 
-/** Totals for any month, given as "YYYY-MM". */
-export function summarizeMonthKey(transactions: readonly Transaction[], key: string): MonthSummary {
+/** Totals for the month of `today`. */
+export function summarizeMonth(
+  transactions: readonly Transaction[],
+  obligations: readonly Obligation[],
+  today: string,
+): MonthSummary {
+  return summarizeMonthKey(transactions, obligations, monthKey(today));
+}
+
+/**
+ * Totals for any month, given as "YYYY-MM". A paid bill counts as money out on the day it was paid: without it,
+ * marking a bill paid would make the money left go up.
+ */
+export function summarizeMonthKey(
+  transactions: readonly Transaction[],
+  obligations: readonly Obligation[],
+  key: string,
+): MonthSummary {
   const inMonth = transactions.filter((t) => monthKey(t.date) === key);
   const totals = new Map<Category, number>();
   let spent = 0;
   let income = 0;
+  let billsPaid = 0;
+  for (const o of obligations) {
+    const day = paidOn(o);
+    if (day === null || monthKey(day) !== key) continue;
+    if (o.kind === "owed_to_me") income += o.amountAgorot;
+    else billsPaid += o.amountAgorot;
+  }
+  spent += billsPaid;
   for (const t of inMonth) {
     if (t.type === "income") {
       income += t.amountAgorot;
@@ -53,7 +81,7 @@ export function summarizeMonthKey(transactions: readonly Transaction[], key: str
   const byCategory = [...totals.entries()]
     .map(([category, agorot]) => ({ category, agorot }))
     .sort((a, b) => b.agorot - a.agorot);
-  return { spentAgorot: spent, incomeAgorot: income, byCategory };
+  return { spentAgorot: spent, incomeAgorot: income, billsPaidAgorot: billsPaid, byCategory };
 }
 
 /** "2026-12" shifted by whole months. */
@@ -269,7 +297,7 @@ export function observe(transactions: readonly Transaction[], today: string): Ob
     else if (monthKey(t.date) === prevKey && day <= dayOfMonth) previous += t.amountAgorot;
   }
   if (previous > 0 && current < previous) return { kind: "lessThanLastMonth", agorot: previous - current };
-  const month = summarizeMonthKey(transactions, key);
+  const month = summarizeMonthKey(transactions, [], key);
   const top = month.byCategory[0];
   if (top && month.spentAgorot > 0) {
     return { kind: "topCategory", category: top.category, percent: Math.round((top.agorot / month.spentAgorot) * 100) };

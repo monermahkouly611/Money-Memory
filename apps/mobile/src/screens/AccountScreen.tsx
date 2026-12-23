@@ -100,7 +100,7 @@ export function AccountScreen() {
       </Card>
 
       <View>
-        <Button variant="secondary" label={t("account.signOut")} onPress={() => session.endSession()} />
+        <Button variant="secondary" label={t("account.signOut")} onPress={() => session.signOut()} />
       </View>
       <Button variant="danger" label={t("account.delete")} onPress={confirmDelete} />
       <AppText variant="caption" color={colors.textSubtle}>

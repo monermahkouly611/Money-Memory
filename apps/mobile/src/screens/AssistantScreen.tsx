@@ -95,7 +95,13 @@ function AnswerView({ answer }: { answer: Answer }) {
       return (
         <>
           <AppText variant="heading">{t("assistant.a.spending", { spent: formatAgorot(answer.spentAgorot), income: formatAgorot(answer.incomeAgorot) })}</AppText>
-          {answer.rows.length === 0 ? <AppText color={colors.textMuted}>{t("assistant.a.nothingYet")}</AppText> : null}
+          {answer.spentAgorot === 0 ? <AppText color={colors.textMuted}>{t("assistant.a.nothingYet")}</AppText> : null}
+          {answer.billsPaidAgorot > 0 ? (
+            <Row style={styles.line}>
+              <AppText>{t("home.billsPaid")}</AppText>
+              <AppText variant="label">{formatAgorot(answer.billsPaidAgorot)}</AppText>
+            </Row>
+          ) : null}
           {answer.rows.map((row) => (
             <Row key={row.category} style={styles.line}>
               <AppText>{t(`category.${row.category}`)}</AppText>

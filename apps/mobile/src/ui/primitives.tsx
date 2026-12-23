@@ -142,10 +142,16 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
 }
 
 /** Short confirmation (saved, deleted). Screen readers announce it when it appears. */
-export function Notice({ text }: { text: string }) {
+export function Notice({ text, actionLabel, onAction }: { text: string; actionLabel?: string; onAction?: () => void }) {
+  const dir = useDir();
   return (
-    <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.notice}>
+    <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[dir.row, styles.notice]}>
       <Text style={styles.noticeText}>{text}</Text>
+      {actionLabel && onAction ? (
+        <Pressable onPress={onAction} accessibilityRole="button" accessibilityLabel={actionLabel} hitSlop={8} style={styles.noticeAction}>
+          <Text style={[styles.noticeText, styles.noticeActionText]}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -394,8 +400,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
+    alignItems: "center",
+    gap: spacing.md,
     elevation: 8,
   },
   noticeText: { color: colors.onPrimary, fontSize: 15, fontWeight: "700" },
+  noticeAction: { minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
+  noticeActionText: { textDecorationLine: "underline" },
   langRow: { gap: spacing.sm, justifyContent: "center" },
 });

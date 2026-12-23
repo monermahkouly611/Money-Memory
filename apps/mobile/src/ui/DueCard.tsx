@@ -19,7 +19,7 @@ export function DueCard({
 }: {
   item: Obligation;
   today: string;
-  onDone: (id: string) => void;
+  onDone: (item: Obligation) => void;
   onOpen: (item: Obligation) => void;
   /** Only for money owed to me: opens the share sheet with a friendly message. */
   onRemind?: (item: Obligation) => void;
@@ -86,7 +86,7 @@ export function DueCard({
             small
             variant={receivable ? "primary" : "accent"}
             label={receivable ? t("home.markReceived") : t("home.markPaid")}
-            onPress={() => onDone(item.id)}
+            onPress={() => onDone(item)}
           />
         </View>
         {onRemind ? (

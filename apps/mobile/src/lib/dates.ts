@@ -29,9 +29,22 @@ export function toISODate({ y, m, d }: YMD): string {
   return `${pad(y, 4)}-${pad(m)}-${pad(d)}`;
 }
 
-/** Today in the device's local date. Task 6 pins this to Asia/Jerusalem. */
+const israelDay = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jerusalem",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
+
+/** The calendar day in Israel at a moment in time, wherever the phone is. */
+export function israelDate(at: Date): string {
+  const part = (type: string) => Number(israelDay.formatToParts(at).find((p) => p.type === type)?.value);
+  return toISODate({ y: part("year"), m: part("month"), d: part("day") });
+}
+
+/** Today in Israel. */
 export function todayISO(now: Date = new Date()): string {
-  return toISODate({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() });
+  return israelDate(now);
 }
 
 function toUTC(iso: string): number {

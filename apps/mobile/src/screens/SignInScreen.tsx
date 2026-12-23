@@ -55,7 +55,14 @@ function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code:
   );
 }
 
-export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) => void }) {
+export function SignInScreen({
+  onSignedIn,
+  expired = false,
+}: {
+  onSignedIn: (isNewUser: boolean) => void;
+  /** The saved session ended by itself, so the person is told why they are here. */
+  expired?: boolean;
+}) {
   const { t } = useLocale();
   const dir = useDir();
   const openLegal = useOpenLegal();
@@ -126,6 +133,14 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
           {t("auth.welcomeSubtitle")}
         </AppText>
       </Card>
+
+      {expired && step === "email" ? (
+        <Card>
+          <View accessibilityLiveRegion="polite">
+            <AppText>{t("signin.expired")}</AppText>
+          </View>
+        </Card>
+      ) : null}
 
       {step === "email" ? (
         <Card>

@@ -26,10 +26,10 @@ function StepButton({ glyph, label, onPress }: { glyph: string; label: string; o
 export function PlanScreen() {
   const { t } = useLocale();
   const nav = useNav();
-  const { transactions } = useEntries();
+  const { transactions, obligations } = useEntries();
   const { budgets, goals, loading, loadError, retry, setLimit, clearLimit, moveMoney } = usePlan();
   const today = todayISO();
-  const month = summarizeMonth(transactions, today);
+  const month = summarizeMonth(transactions, obligations, today);
   const rows = budgetRows(CATEGORIES, budgets, month);
   const limited = rows.filter((row) => row.limitAgorot !== null);
   const totalLimit = limited.reduce((sum, row) => sum + (row.limitAgorot ?? 0), 0);

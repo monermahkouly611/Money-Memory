@@ -16,19 +16,21 @@ export type Route =
   | { name: "goal"; editing?: string };
 
 /** Translation key of a short confirmation, for example "form.saved". */
-export type NoticeKey = "form.saved" | "form.deleted" | "notice.goalSaved" | "notice.goalDeleted";
+export type NoticeKey = "form.saved" | "form.deleted" | "notice.goalSaved" | "notice.goalDeleted" | "notice.paid" | "notice.received";
 
 interface NavState {
   tab: Tab;
   /** The screen on top, or null when a tab is showing. */
   route: Route | null;
   notice: NoticeKey | null;
+  /** What the notice's Undo button does, or null when there is nothing to undo. */
+  undo: (() => void) | null;
   setTab: (tab: Tab) => void;
   push: (route: Route) => void;
   /** Close the top screen. */
   pop: () => void;
   /** Show a short confirmation at the top. It disappears by itself. */
-  flash: (notice: NoticeKey) => void;
+  flash: (notice: NoticeKey, undo?: () => void) => void;
 }
 
 const NavContext = createContext<NavState | null>(null);
@@ -36,7 +38,7 @@ const NavContext = createContext<NavState | null>(null);
 export function NavProvider({ children }: { children: ReactNode }) {
   const [tab, setTabState] = useState<Tab>("home");
   const [stack, setStack] = useState<Route[]>([]);
-  const [notice, setNotice] = useState<NoticeKey | null>(null);
+  const [shown, setShown] = useState<{ notice: NoticeKey; undo: (() => void) | null } | null>(null);
 
   const setTab = useCallback((next: Tab) => {
     setTabState(next);
@@ -44,13 +46,22 @@ export function NavProvider({ children }: { children: ReactNode }) {
   }, []);
   const push = useCallback((route: Route) => setStack((prev) => [...prev, route]), []);
   const pop = useCallback(() => setStack((prev) => prev.slice(0, -1)), []);
-  const flash = useCallback((key: NoticeKey) => setNotice(key), []);
+  const flash = useCallback((notice: NoticeKey, undo?: () => void) => {
+    const close = undo
+      ? () => {
+          setShown(null);
+          undo();
+        }
+      : null;
+    setShown({ notice, undo: close });
+  }, []);
 
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 2500);
+    if (!shown) return;
+    // Long enough to read and reach the Undo button.
+    const timer = setTimeout(() => setShown(null), shown.undo ? 7000 : 2500);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [shown]);
 
   // Android back button: close the top screen, then go back to Home, then leave the app.
   useEffect(() => {
@@ -69,8 +80,8 @@ export function NavProvider({ children }: { children: ReactNode }) {
   }, [stack.length, tab]);
 
   const value = useMemo<NavState>(
-    () => ({ tab, route: stack[stack.length - 1] ?? null, notice, setTab, push, pop, flash }),
-    [tab, stack, notice, setTab, push, pop, flash],
+    () => ({ tab, route: stack[stack.length - 1] ?? null, notice: shown?.notice ?? null, undo: shown?.undo ?? null, setTab, push, pop, flash }),
+    [tab, stack, shown, setTab, push, pop, flash],
   );
   return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
 }

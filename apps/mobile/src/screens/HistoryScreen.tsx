@@ -3,7 +3,7 @@ import { Pressable, Share, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, monthKey, todayISO } from "../lib/dates";
 import { formatAgorot } from "../lib/money";
-import { shiftMonth, summarizeMonthKey } from "../lib/summary";
+import { paidOn, shiftMonth, summarizeMonthKey } from "../lib/summary";
 import type { EditTarget, EntryKind, Obligation, Transaction } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
@@ -53,7 +53,8 @@ function lineOfObligation(o: Obligation, kindName: string): Line {
   return {
     key: `o-${o.id}`,
     target: { source: "obligation", id: o.id },
-    date: o.dueDate,
+    // A paid bill sits on the day it was paid, the same day the totals count it.
+    date: paidOn(o) ?? o.dueDate,
     name: o.name,
     glyph: kindGlyph(kind),
     detail: kindName,
@@ -78,7 +79,7 @@ export function HistoryScreen() {
     ...transactions
       .filter((tx) => monthKey(tx.date) === month)
       .map((tx) => lineOfTransaction(tx, t(`category.${tx.category}`), t("kind.income"))),
-    ...obligations.filter((o) => monthKey(o.dueDate) === month).map((o) => lineOfObligation(o, t(`kind.${o.kind}`))),
+    ...obligations.filter((o) => monthKey(paidOn(o) ?? o.dueDate) === month).map((o) => lineOfObligation(o, t(`kind.${o.kind}`))),
   ];
   const needle = query.trim().toLowerCase();
   const searched = needle ? monthLines.filter((line) => line.name.toLowerCase().includes(needle)) : monthLines;
@@ -87,7 +88,7 @@ export function HistoryScreen() {
     .filter((line) => filter === "all" || line.group === filter)
     .sort((a, b) => b.date.localeCompare(a.date));
 
-  const totals = summarizeMonthKey(transactions, month);
+  const totals = summarizeMonthKey(transactions, obligations, month);
   const [yearText, monthText] = month.split("-");
   const monthName = `${t(`month.${Number(monthText)}`)} ${yearText ?? ""}`;
 
@@ -103,7 +104,7 @@ export function HistoryScreen() {
       {
         month,
         transactions: transactions.filter((tx) => monthKey(tx.date) === month),
-        obligations: obligations.filter((o) => monthKey(o.dueDate) === month),
+        obligations: obligations.filter((o) => monthKey(paidOn(o) ?? o.dueDate) === month),
         note: "Amounts are in agorot (100 agorot = 1 shekel).",
       },
       null,
