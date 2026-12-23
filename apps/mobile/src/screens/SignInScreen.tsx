@@ -1,12 +1,13 @@
 import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 import { checkEmail } from "../lib/email";
 import { ApiError } from "../api/client";
 import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
 import { useOpenLegal } from "../ui/useOpenLegal";
 import { useLocale } from "../i18n/LocaleProvider";
-import { colors, radius, spacing, TOUCH_TARGET } from "../theme";
+import { radius, spacing, TOUCH_TARGET } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { AppText, Button, Card, BackButton, Field, LanguageSwitcher, Row, Screen, useDir } from "../ui/primitives";
 
 
@@ -17,6 +18,7 @@ function formatCountdown(seconds: number): string {
 }
 
 function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code: string) => void; label: string }) {
+  const styles = useStyles();
   // React Native types TextInput as a component, so the ref holds its instance type, not TextInput itself.
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -55,7 +57,16 @@ function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code:
   );
 }
 
-export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) => void }) {
+export function SignInScreen({
+  onSignedIn,
+  expired = false,
+}: {
+  onSignedIn: (isNewUser: boolean) => void;
+  /** The saved session ended by itself, so the person is told why they are here. */
+  expired?: boolean;
+}) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const dir = useDir();
   const openLegal = useOpenLegal();
@@ -115,7 +126,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
       <LanguageSwitcher />
       <Card style={styles.centered}>
         <View style={styles.logo}>
-          <AppText variant="title" color={colors.primary} style={styles.logoGlyph}>
+          <AppText variant="title" color={colors.accent} style={styles.logoGlyph}>
             {"₪"}
           </AppText>
         </View>
@@ -126,6 +137,14 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
           {t("auth.welcomeSubtitle")}
         </AppText>
       </Card>
+
+      {expired && step === "email" ? (
+        <Card>
+          <View accessibilityLiveRegion="polite">
+            <AppText>{t("signin.expired")}</AppText>
+          </View>
+        </Card>
+      ) : null}
 
       {step === "email" ? (
         <Card>
@@ -146,7 +165,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
             {`${t("auth.privacyNotice")} `}
             <AppText
               variant="caption"
-              color={colors.primary}
+              color={colors.accent}
               style={styles.privacyLink}
               onPress={() => openLegal("privacy")}
             >
@@ -195,7 +214,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
               accessibilityState={{ disabled: busy }}
               style={styles.textButton}
             >
-              <AppText variant="label" color={colors.primary}>
+              <AppText variant="label" color={colors.accent}>
                 {t("auth.resend")}
               </AppText>
             </Pressable>
@@ -206,7 +225,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
             disabled={busy || code.length !== 6 || secondsLeft === 0}
           />
           <Pressable onPress={() => setStep("email")} accessibilityRole="button" style={styles.textButton}>
-            <AppText variant="label" color={colors.primary} style={styles.centerText}>
+            <AppText variant="label" color={colors.accent} style={styles.centerText}>
               {t("auth.changeEmail")}
             </AppText>
           </Pressable>
@@ -225,7 +244,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: (isNewUser: boolean) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   centered: { alignItems: "center" },
   centerText: { textAlign: "center" },
   privacyLink: { fontWeight: "700", textDecorationLine: "underline" },
@@ -233,7 +252,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: "#A7F3D7",
+    backgroundColor: colors.accentSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -248,8 +267,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  boxActive: { borderWidth: 2, borderColor: colors.primary },
+  boxActive: { borderWidth: 2, borderColor: colors.accent },
   boxDigit: { textAlign: "center" },
   overlayInput: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.02, color: "transparent" },
   codeFooter: { justifyContent: "space-between" },
-});
+}));

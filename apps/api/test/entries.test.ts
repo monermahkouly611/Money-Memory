@@ -64,6 +64,35 @@ describe("obligations", () => {
     expect(two.body.next.dueDate).toBe("2026-03-31");
   });
 
+ it("undo puts a paid bill back and removes the next bill it created", async () => {
+    const ctx = setup();
+    const a = { Authorization: `Bearer ${await signUp(ctx, "undo@example.com")}` };
+    const first = await request(ctx.app).post("/v1/obligations").set(a)
+      .send({ kind: "bill", name: "Rent", amountAgorot: 1000, dueDate: "2026-12-10", repeat: "monthly" }).expect(201);
+    const paid = await request(ctx.app).post(`/v1/obligations/${first.body.id}/done`).set(a).expect(200);
+    const undone = await request(ctx.app).post(`/v1/obligations/${first.body.id}/undo-done`).set(a).expect(200);
+    expect(undone.body.item.paidAt).toBeNull();
+    expect(undone.body.removedId).toBe(paid.body.next.id);
+    const list = await request(ctx.app).get("/v1/obligations").set(a).expect(200);
+    expect(list.body.items).toHaveLength(1);
+    // Paying again still creates exactly one next bill.
+    const again = await request(ctx.app).post(`/v1/obligations/${first.body.id}/done`).set(a).expect(200);
+    expect(again.body.next.dueDate).toBe("2027-01-10");
+  });
+
+  it("undo is refused when the next bill was already paid, and for another user", async () => {
+    const ctx = setup();
+    const a = { Authorization: `Bearer ${await signUp(ctx, "undo-a@example.com")}` };
+    const b = { Authorization: `Bearer ${await signUp(ctx, "undo-b@example.com")}` };
+    const first = await request(ctx.app).post("/v1/obligations").set(a)
+      .send({ kind: "bill", name: "Rent", amountAgorot: 1000, dueDate: "2026-12-10", repeat: "monthly" }).expect(201);
+    const paid = await request(ctx.app).post(`/v1/obligations/${first.body.id}/done`).set(a).expect(200);
+    await request(ctx.app).post(`/v1/obligations/${first.body.id}/undo-done`).set(b).expect(404);
+    await request(ctx.app).post(`/v1/obligations/${paid.body.next.id}/done`).set(a).expect(200);
+    const refused = await request(ctx.app).post(`/v1/obligations/${first.body.id}/undo-done`).set(a).expect(409);
+    expect(refused.body.error.code).toBe("next_paid");
+  });
+
   it("marking done twice does not create two next bills; one-time bills create none", async () => {
     const { ctx, a } = await twoUsers();
     const first = await request(ctx.app).post("/v1/obligations").set(a).send(bill).expect(201);

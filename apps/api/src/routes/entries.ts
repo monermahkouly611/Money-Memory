@@ -192,6 +192,37 @@ export function entriesRouter(db: Db): Router {
     });
   });
 
+  /**
+   * Undo "Mark paid": the bill is open again and the next bill it created goes away. Refused when that next
+   * bill was already paid, because removing it would lose a real payment.
+   */
+  router.post("/obligations/:id/undo-done", async (req, res) => {
+    const params = idParamsSchema.safeParse(req.params);
+    if (!params.success) {
+      sendError(res, 404, "not_found");
+      return;
+    }
+    const userId = userIdOf(res);
+    const outcome = await db.$transaction(async (tx) => {
+      const row = await tx.obligation.findFirst({ where: { id: params.data.id, userId } });
+      if (!row) return "not_found" as const;
+      const next = await tx.obligation.findFirst({ where: { previousId: row.id, userId } });
+      if (next?.paidAt) return "next_paid" as const;
+      if (next) await tx.obligation.deleteMany({ where: { id: next.id, userId, paidAt: null } });
+      await tx.obligation.updateMany({ where: { id: row.id, userId }, data: { paidAt: null } });
+      return { row: { ...row, paidAt: null }, removedId: next?.id ?? null };
+    });
+    if (outcome === "not_found") {
+      sendError(res, 404, "not_found");
+      return;
+    }
+    if (outcome === "next_paid") {
+      sendError(res, 409, "next_paid");
+      return;
+    }
+    res.json({ item: obligationDto(outcome.row), removedId: outcome.removedId });
+  });
+
   /** Mark a subscription cancelled (it stops repeating) or bring it back (Undo). */
   for (const action of ["cancel", "restore"] as const) {
     router.post(`/obligations/:id/${action}`, async (req, res) => {

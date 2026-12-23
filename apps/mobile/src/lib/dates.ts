@@ -29,9 +29,36 @@ export function toISODate({ y, m, d }: YMD): string {
   return `${pad(y, 4)}-${pad(m)}-${pad(d)}`;
 }
 
-/** Today in the device's local date. Task 6 pins this to Asia/Jerusalem. */
+const israelDay = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jerusalem",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
+
+const israelHour = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", hour: "numeric", hour12: false });
+
+/** The calendar day in Israel at a moment in time, wherever the phone is. */
+export function israelDate(at: Date): string {
+  const part = (type: string) => Number(israelDay.formatToParts(at).find((p) => p.type === type)?.value);
+  return toISODate({ y: part("year"), m: part("month"), d: part("day") });
+}
+
+/** The moment when clocks in Israel show `hour`:00 on that day, in winter and in summer time. */
+export function israelMoment(iso: string, hour: number): Date {
+  const start = toUTC(iso) + hour * 3_600_000;
+  // Israel is 2 hours ahead of UTC in winter and 3 in summer.
+  for (const offset of [2, 3]) {
+    const at = new Date(start - offset * 3_600_000);
+    const shown = Number(israelHour.format(at)) % 24;
+    if (shown === hour && israelDate(at) === iso) return at;
+  }
+  return new Date(start - 2 * 3_600_000);
+}
+
+/** Today in Israel. */
 export function todayISO(now: Date = new Date()): string {
-  return toISODate({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() });
+  return israelDate(now);
 }
 
 function toUTC(iso: string): number {

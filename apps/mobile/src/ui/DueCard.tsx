@@ -1,12 +1,17 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { diffDays, formatDate } from "../lib/dates";
-import { formatAgorot } from "../lib/money";
+import { formatAgorot, formatSigned } from "../lib/money";
 import { installmentPercent, paidSoFarAgorot, remainingAgorot } from "../lib/summary";
 import type { Obligation } from "../lib/types";
-import { colors, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { makeStyles, useColors, useTheme } from "../state/ThemeProvider";
+import { Icon } from "./Icon";
 import { IconCircle, ProgressBar, Tag, kindGlyph } from "./kit";
 import { AppText, Button, Card, Row } from "./primitives";
+
+const PAID_SHOWN_MS = 700;
 
 /** One open bill, subscription or debt, with its main action. */
 export function DueCard({
@@ -19,14 +24,35 @@ export function DueCard({
 }: {
   item: Obligation;
   today: string;
-  onDone: (id: string) => void;
+  /** Resolves to false when the server refused, so the card comes back. */
+  onDone: (item: Obligation) => Promise<boolean>;
   onOpen: (item: Obligation) => void;
   /** Only for money owed to me: opens the share sheet with a friendly message. */
   onRemind?: (item: Obligation) => void;
   /** Moves the reminder to tomorrow. Only for bills and subscriptions. */
   onSnooze?: (item: Obligation) => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
+  const { reduceMotion } = useTheme();
+  const paid = useRef(new Animated.Value(0)).current;
+  const [paying, setPaying] = useState(false);
+
+  /** The card turns green, the stamp lands, and only then does the item leave the list. */
+  async function pay() {
+    if (paying) return;
+    setPaying(true);
+    if (!reduceMotion) {
+      await new Promise<void>((resolve) => {
+        Animated.spring(paid, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 12 }).start();
+        setTimeout(resolve, PAID_SHOWN_MS);
+      });
+    }
+    if (await onDone(item)) return;
+    paid.setValue(0);
+    setPaying(false);
+  }
   const days = diffDays(item.dueDate, today);
   const receivable = item.kind === "owed_to_me";
   const status =
@@ -39,7 +65,7 @@ export function DueCard({
           : days <= 7
             ? t("home.dueInDays", { n: days })
             : t("home.dueOn", { date: formatDate(item.dueDate) });
-  const amount = `${receivable ? "+" : ""}${formatAgorot(item.amountAgorot)}`;
+  const amount = receivable ? formatSigned("+", item.amountAgorot) : formatAgorot(item.amountAgorot);
   const hasPlan = item.installmentTotal !== null && item.installmentNumber !== null;
   return (
     <Card>
@@ -49,11 +75,11 @@ export function DueCard({
         accessibilityLabel={`${item.name}, ${status}, ${amount}`}
       >
         <Row style={styles.top}>
-          <IconCircle glyph={kindGlyph(item.kind)} tone={days < 0 ? "red" : receivable ? "green" : "purple"} />
+          <IconCircle glyph={kindGlyph(item.kind)} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
           <View style={styles.grow}>
             <AppText variant="heading">{item.name}</AppText>
             <Row style={styles.tags}>
-              <Tag label={receivable && days >= 0 ? t("debts.owesYou") : status} tone={days < 0 ? "red" : receivable ? "green" : "purple"} />
+              <Tag label={receivable && days >= 0 ? t("debts.owesYou") : status} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
               <AppText variant="caption" color={colors.textMuted}>
                 {t(`kind.${item.kind}`)}
               </AppText>
@@ -86,7 +112,8 @@ export function DueCard({
             small
             variant={receivable ? "primary" : "accent"}
             label={receivable ? t("home.markReceived") : t("home.markPaid")}
-            onPress={() => onDone(item.id)}
+            disabled={paying}
+            onPress={() => void pay()}
           />
         </View>
         {onRemind ? (
@@ -100,11 +127,29 @@ export function DueCard({
           </View>
         ) : null}
       </Row>
+      <Animated.View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.wash, { opacity: paid.interpolate({ inputRange: [0, 1], outputRange: [0, 0.94], extrapolate: "clamp" }) }]}
+      >
+        <Animated.View
+          style={[
+            styles.stamp,
+            { transform: [{ rotate: "-8deg" }, { scale: paid.interpolate({ inputRange: [0, 1], outputRange: [2.2, 1] }) }] },
+          ]}
+        >
+          <Icon name="check" color={colors.income} size={26} />
+          <AppText variant="title" color={colors.income}>
+            {t(receivable ? "stamp.received" : "stamp.paid")}
+          </AppText>
+        </Animated.View>
+      </Animated.View>
     </Card>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   top: { alignItems: "center", gap: spacing.md },
   grow: { flex: 1, gap: spacing.xs },
   tags: { alignItems: "center", gap: spacing.sm },
@@ -112,4 +157,21 @@ const styles = StyleSheet.create({
   between: { justifyContent: "space-between", gap: spacing.md },
   actions: { gap: spacing.sm },
   second: { flexShrink: 0 },
-});
+  wash: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.lg,
+    backgroundColor: colors.incomeSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stamp: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    borderWidth: 3,
+    borderColor: colors.income,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+}));
