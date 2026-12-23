@@ -10,6 +10,7 @@ export type Route =
   | { name: "form"; editing?: EditTarget; prefill?: Partial<EntryDraft> }
   | { name: "billsDebts"; tab?: DebtsTab }
   | { name: "subscriptions" }
+  | { name: "forecast" }
   | { name: "account" }
   | { name: "contact" }
   | { name: "sms" }

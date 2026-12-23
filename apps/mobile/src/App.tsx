@@ -10,6 +10,7 @@ import { BillsDebtsScreen } from "./screens/BillsDebtsScreen";
 import { ConsentScreen } from "./screens/ConsentScreen";
 import { ContactScreen } from "./screens/ContactScreen";
 import { EntryFormScreen } from "./screens/EntryFormScreen";
+import { ForecastScreen } from "./screens/ForecastScreen";
 import { GoalFormScreen } from "./screens/GoalFormScreen";
 import { HistoryScreen } from "./screens/HistoryScreen";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -70,6 +71,8 @@ function RouteView({ route }: { route: Route }) {
       return <BillsDebtsScreen initialTab={route.tab} />;
     case "subscriptions":
       return <SubscriptionsScreen />;
+    case "forecast":
+      return <ForecastScreen />;
     case "account":
       return <AccountScreen />;
     case "contact":

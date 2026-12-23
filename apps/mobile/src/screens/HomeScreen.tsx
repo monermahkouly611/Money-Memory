@@ -1,14 +1,19 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, monthKey, todayISO } from "../lib/dates";
+import { forecastMonth } from "../lib/forecast";
+import { findInsights } from "../lib/insights";
 import { formatAgorot } from "../lib/money";
 import { cashFlow, goalPercent, neededPerMonthAgorot, needsAttention, observe, summarizeMonth } from "../lib/summary";
 import type { Category, Obligation } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
+import { useDismissed } from "../state/useDismissed";
 import { usePlan } from "../state/PlanProvider";
 import { colors, radius, spacing } from "../theme";
 import { DueCard } from "../ui/DueCard";
+import { InsightCards } from "../ui/InsightCards";
+import { LeftToSpendCard } from "../ui/LeftToSpendCard";
 import {
   CATEGORY_COLORS,
   EmptyCard,
@@ -17,7 +22,6 @@ import {
   ProgressBar,
   SectionTitle,
   StatCard,
-  Tag,
   categoryGlyph,
 } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
@@ -25,6 +29,8 @@ import { useMarkDone } from "../ui/useMarkDone";
 import { useRemind } from "../ui/useRemind";
 
 const MAX_DUE_SHOWN = 3;
+/** A few at a time: a wall of advice gets ignored. */
+const MAX_INSIGHTS = 2;
 
 function Legend({ color, label, value }: { color: string; label: string; value: string }) {
   return (
@@ -50,6 +56,11 @@ export function HomeScreen() {
   const today = todayISO();
   const month = summarizeMonth(transactions, obligations, today);
   const flow = cashFlow(month, obligations, today);
+  const forecast = forecastMonth(transactions, obligations, today);
+  const { isDismissed, dismiss } = useDismissed();
+  const insights = findInsights(transactions, obligations, today)
+    .filter((x) => !isDismissed(x.id))
+    .slice(0, MAX_INSIGHTS);
   const attention = needsAttention(obligations, today);
   const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const goal = goals[0];
@@ -76,6 +87,30 @@ export function HomeScreen() {
       {!loading && loadError ? <ErrorState onRetry={retry} /> : null}
       {loading || loadError ? null : (
         <>
+          <LeftToSpendCard forecast={forecast} />
+          <InsightCards insights={insights} onDismiss={dismiss} />
+
+          <SectionTitle
+            title={t("home.needsYou")}
+            count={attention.length}
+            action={attention.length > 0 ? t("home.seeAll") : undefined}
+            onAction={() => nav.push({ name: "billsDebts" })}
+          />
+          {attention.length === 0 ? (
+            <EmptyCard text={t("home.nothingDue")} />
+          ) : (
+            attention.slice(0, MAX_DUE_SHOWN).map((item) => (
+              <DueCard
+                key={item.id}
+                item={item}
+                today={today}
+                onDone={markDone}
+                onOpen={openEntry}
+                onRemind={item.kind === "owed_to_me" ? remind : undefined}
+              />
+            ))
+          )}
+
           <Row style={styles.statRow}>
             <StatCard label={t("home.income")} value={formatAgorot(month.incomeAgorot)} valueColor={colors.income} glyph="⬇️" />
             <StatCard
@@ -88,20 +123,7 @@ export function HomeScreen() {
           </Row>
 
           <Card>
-            <Row style={styles.between}>
-              <View style={styles.grow}>
-                <AppText variant="label" color={colors.textMuted}>
-                  {t("home.buffer")}
-                </AppText>
-                <AppText variant="title" color={flow.freeAgorot < 0 ? colors.error : colors.text}>
-                  {formatAgorot(flow.bufferAgorot)}
-                </AppText>
-              </View>
-              <Tag
-                label={flow.freeAgorot >= 0 ? t("home.bufferHealthy") : t("home.bufferTight")}
-                tone={flow.freeAgorot >= 0 ? "green" : "red"}
-              />
-            </Row>
+            <AppText variant="heading">{t("home.monthSplit")}</AppText>
             <View
               accessible
               accessibilityRole="image"
@@ -178,27 +200,6 @@ export function HomeScreen() {
               ))}
             </Card>
           ) : null}
-
-          <SectionTitle
-            title={t("home.needsYou")}
-            count={attention.length}
-            action={attention.length > 0 ? t("home.seeAll") : undefined}
-            onAction={() => nav.push({ name: "billsDebts" })}
-          />
-          {attention.length === 0 ? (
-            <EmptyCard text={t("home.nothingDue")} />
-          ) : (
-            attention.slice(0, MAX_DUE_SHOWN).map((item) => (
-              <DueCard
-                key={item.id}
-                item={item}
-                today={today}
-                onDone={markDone}
-                onOpen={openEntry}
-                onRemind={item.kind === "owed_to_me" ? remind : undefined}
-              />
-            ))
-          )}
 
           {goal ? (
             <Card>

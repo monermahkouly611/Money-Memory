@@ -47,7 +47,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   );
 }
 
-type TextVariant = "display" | "title" | "heading" | "body" | "label" | "caption";
+type TextVariant = "hero" | "display" | "title" | "heading" | "body" | "label" | "caption";
 
 export function AppText({
   variant = "body",
@@ -65,7 +65,7 @@ export function AppText({
   onPress?: () => void;
 }) {
   const dir = useDir();
-  const isHeading = variant === "display" || variant === "title" || variant === "heading";
+  const isHeading = variant === "hero" || variant === "display" || variant === "title" || variant === "heading";
   return (
     <Text
       accessibilityRole={onPress ? "link" : isHeading ? "header" : undefined}
@@ -161,7 +161,7 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
   return <View style={[dir.row, { alignItems: "center" }, style]}>{children}</View>;
 }
 
-type ButtonVariant = "primary" | "secondary" | "accent" | "danger";
+type ButtonVariant = "primary" | "secondary" | "quiet" | "accent" | "danger";
 
 export function Button({
   label,
@@ -184,10 +184,12 @@ export function Button({
         ? colors.accent
         : variant === "danger"
           ? colors.errorSoft
+          : variant === "quiet"
+            ? "transparent"
           : colors.chipActive;
   const fg = disabled
     ? colors.disabledText
-    : variant === "secondary"
+    : variant === "secondary" || variant === "quiet"
       ? colors.primary
       : variant === "danger"
         ? colors.error
@@ -320,6 +322,8 @@ export function LanguageSwitcher() {
 }
 
 const textVariants = StyleSheet.create({
+  // Same-width digits, so a number does not jump when it changes.
+  hero: { fontSize: 40, fontWeight: "800", fontVariant: ["tabular-nums"] },
   display: { fontSize: 30, fontWeight: "700" },
   title: { fontSize: 24, fontWeight: "700" },
   heading: { fontSize: 18, fontWeight: "700" },

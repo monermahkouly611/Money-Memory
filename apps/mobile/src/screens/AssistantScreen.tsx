@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
-import { answerFor, detectIntent, SUGGESTED, type Answer, type Intent } from "../lib/assistant";
+import { amountInQuestion, answerFor, detectIntent, SUGGESTED, type Answer, type Intent } from "../lib/assistant";
 import { formatDate, todayISO } from "../lib/dates";
 import { formatAgorot } from "../lib/money";
-import { goalPercent } from "../lib/summary";
+import { goalPercent, remainingAgorot } from "../lib/summary";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { usePlan } from "../state/PlanProvider";
 import { colors, radius, spacing } from "../theme";
+import { insightText } from "../ui/InsightCards";
 import { Header, ProgressBar } from "../ui/kit";
 import { AppText, Button, Card, Chip, ChipRow, Row, Screen, useDir } from "../ui/primitives";
 
@@ -28,7 +29,7 @@ export function AssistantScreen() {
   const [text, setText] = useState("");
 
   function ask(question: string, intent: Intent) {
-    const answer = answerFor(intent, { today: todayISO(), obligations, transactions, budgets, goals });
+    const answer = answerFor(intent, { today: todayISO(), obligations, transactions, budgets, goals }, amountInQuestion(question));
     setTurns((prev) => [...prev, { id: prev.length, question, answer }]);
   }
 
@@ -194,6 +195,78 @@ function AnswerView({ answer }: { answer: Answer }) {
               <AppText variant="label">{formatAgorot(o.amountAgorot)}</AppText>
             </Row>
           ))}
+        </>
+      );
+    case "left":
+      return answer.forecast.incomeMissing ? (
+        <AppText>{t("forecast.noIncomeText")}</AppText>
+      ) : (
+        <>
+          <AppText variant="heading">{t("assistant.a.left", { amount: formatAgorot(answer.forecast.freeAgorot) })}</AppText>
+          <AppText color={colors.textMuted}>
+            {t("forecast.perDay", { amount: formatAgorot(answer.forecast.perDayAgorot), date: formatDate(answer.forecast.endDate) })}
+          </AppText>
+        </>
+      );
+    case "afford":
+      if (answer.result === null) return <AppText>{t("assistant.a.affordHow")}</AppText>;
+      if (answer.forecast.incomeMissing) return <AppText>{t("forecast.noIncomeText")}</AppText>;
+      return (
+        <>
+          <AppText variant="heading">{t(`afford.${answer.result.verdict}`)}</AppText>
+          <AppText>
+            {answer.result.leftAgorot >= 0
+              ? t("afford.left", { amount: formatAgorot(answer.result.leftAgorot) })
+              : t("afford.missing", { amount: formatAgorot(-answer.result.leftAgorot) })}
+          </AppText>
+          <AppText variant="caption" color={colors.textMuted}>
+            {`${t(`afford.why.${answer.result.verdict}`)} ${answer.result.usesHistory ? "" : t("afford.noHistory")}`.trim()}
+          </AppText>
+        </>
+      );
+    case "today":
+      return answer.items.length === 0 ? (
+        <AppText>{t("assistant.a.nothingToday")}</AppText>
+      ) : (
+        <>
+          <AppText variant="heading">{t("assistant.a.today", { amount: formatAgorot(answer.totalAgorot) })}</AppText>
+          {answer.items.map((x) => (
+            <Row key={x.id} style={styles.line}>
+              <AppText>{x.name}</AppText>
+              <AppText variant="label">{formatAgorot(x.amountAgorot)}</AppText>
+            </Row>
+          ))}
+        </>
+      );
+    case "iOwe":
+      return answer.items.length === 0 ? (
+        <AppText>{t("assistant.a.noDebts")}</AppText>
+      ) : (
+        <>
+          <AppText variant="heading">{t("assistant.a.iOwe", { amount: formatAgorot(answer.totalAgorot) })}</AppText>
+          {answer.items.map((o) => (
+            <Row key={o.id} style={styles.line}>
+              <AppText>{o.name}</AppText>
+              <AppText variant="label">{`${formatAgorot(remainingAgorot(o))} · ${formatDate(o.dueDate)}`}</AppText>
+            </Row>
+          ))}
+        </>
+      );
+    case "save":
+      return (
+        <>
+          {answer.insights.length + answer.over.length === 0 ? <AppText>{t("assistant.a.nothingToSave")}</AppText> : null}
+          {answer.insights.map((x) => (
+            <AppText key={x.id}>{`• ${insightText(x, t)}`}</AppText>
+          ))}
+          {answer.over.map((r) => (
+            <AppText key={r.category}>
+              {`• ${t("assistant.a.overBudget", { category: t(`category.${r.category}`), amount: formatAgorot(r.spentAgorot - (r.limitAgorot ?? 0)) })}`}
+            </AppText>
+          ))}
+          {answer.subsYearlyAgorot > 0 ? (
+            <AppText color={colors.textMuted}>{t("assistant.a.subsYearly", { amount: formatAgorot(answer.subsYearlyAgorot) })}</AppText>
+          ) : null}
         </>
       );
     case "help":

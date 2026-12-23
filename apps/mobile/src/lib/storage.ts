@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
 /** Small settings kept in the phone's encrypted storage (Keychain on iPhone, Keystore on Android). */
-export type StorageKey = "mm.session" | "mm.locale";
+export type StorageKey = "mm.session" | "mm.locale" | "mm.dismissed";
 
 /** Storage can fail (locked phone, restored backup). The app then simply behaves as if nothing was saved. */
 export async function readSetting(key: StorageKey): Promise<string | null> {

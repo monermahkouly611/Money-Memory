@@ -1,6 +1,7 @@
 import { Alert, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate } from "../lib/dates";
+import { priceIncrease } from "../lib/insights";
 import { formatAgorot } from "../lib/money";
 import { monthlyEquivalent, subscriptionStats, yearlyEquivalent } from "../lib/summary";
 import type { Obligation } from "../lib/types";
@@ -53,7 +54,9 @@ export function SubscriptionsScreen() {
           {stats.active.length === 0 ? (
             <EmptyCard text={t("subs.empty")} />
           ) : (
-            stats.active.map((item) => (
+            stats.active.map((item) => {
+              const up = priceIncrease(item, obligations);
+              return (
               <Card key={item.id}>
                 <Row style={styles.top}>
                   <IconCircle glyph={kindGlyph("subscription")} />
@@ -75,6 +78,9 @@ export function SubscriptionsScreen() {
                     ) : null}
                   </View>
                 </Row>
+                {up ? (
+                  <Tag label={t("subs.priceUp", { from: formatAgorot(up.fromAgorot), to: formatAgorot(up.toAgorot) })} tone="amber" />
+                ) : null}
                 <Row style={styles.actions}>
                   <View style={styles.grow}>
                     <Button
@@ -89,7 +95,8 @@ export function SubscriptionsScreen() {
                   </View>
                 </Row>
               </Card>
-            ))
+              );
+            })
           )}
 
           {stats.cancelled.length > 0 ? (
