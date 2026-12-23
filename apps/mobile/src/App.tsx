@@ -7,6 +7,7 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { AssistantScreen } from "./screens/AssistantScreen";
 import { BillsDebtsScreen } from "./screens/BillsDebtsScreen";
 import { ConsentScreen } from "./screens/ConsentScreen";
+import { ContactScreen } from "./screens/ContactScreen";
 import { EntryFormScreen } from "./screens/EntryFormScreen";
 import { GoalFormScreen } from "./screens/GoalFormScreen";
 import { HistoryScreen } from "./screens/HistoryScreen";
@@ -70,6 +71,8 @@ function RouteView({ route }: { route: Route }) {
       return <SubscriptionsScreen />;
     case "account":
       return <AccountScreen />;
+    case "contact":
+      return <ContactScreen />;
     case "sms":
       return <SmsScreen />;
     case "goal":

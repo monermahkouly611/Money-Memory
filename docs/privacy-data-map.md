@@ -18,6 +18,7 @@ Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in
 | 8 | Income and spending: name the person types, amount, date, category | `Transaction` | The product itself | The person's choice | Same | Same |
 | 7b | Subscriptions (a bill that repeats and can be cancelled) and installment plans: same fields as row 7 plus cancelled time, payment number and total | `Obligation` | Subscriptions and debts screens | The person's choice | Until the person deletes them or the account | Delete entry, delete account |
 | 8b | Monthly category limits and savings goals: category, amount, goal name, amount saved, target date | `Budget`, `SavingsGoal` | Plan screen | The person's choice | Until deleted or the account is deleted | Delete limit or goal, delete account |
+| 8c | Contact-form message the person writes, sent with their account email as reply-to (D50) | Not stored by us. Passed once to the email provider, then lands in the owner's inbox (`CONTACT_TO`) | Answer the person's question | No. Only if the person chooses to write | Not kept in the app. In the owner's inbox until the owner deletes it [TO CONFIRM retention rule for the inbox] | The owner deletes the email |
 | 9 | Server request log: method, route pattern, status code, duration | Render log stream | Find faults | Automatic | [TO CONFIRM] Render's log retention for the plan | Expires with the host |
 | 10 | Network address of the request | Render platform (host, outside our code) | Hosting and abuse protection | Automatic | [TO CONFIRM] set by Render | Expires with the host |
 
@@ -34,7 +35,7 @@ Not collected in version 1.0: phone number, name, address, ID number, location, 
 | Provider | What it does | Data it sees | Where | Status |
 | --- | --- | --- | --- | --- |
 | Render | Hosts the API and the PostgreSQL database | Everything in section 1, since it runs the server and database | Frankfurt, Germany (EU) | In use. Free plan, development environment |
-| Email provider (Resend is supported in code) | Sends the sign-in code | Email address and the code in the message | Provider's region, probably the United States | [TO CONFIRM] provider not chosen yet. Not needed while the dev code is on |
+| Email provider (Resend or Google Gmail API, chosen by `EMAIL_TRANSPORT`) | Sends the sign-in code and contact-form messages (D50) | Email address and the code in the message; for the contact form, the message text and the account email | Provider's region, probably the United States | [TO CONFIRM] provider not chosen yet. Not needed while the dev code is on |
 | Expo / Apple / Google | Delivering the app | Nothing from the database. Store accounts belong to the app publisher | Various | Not in use yet for the public. Expo Go is a developer tool |
 
 A written processing agreement is needed with Render and with the email provider before real users sign up [TO CONFIRM with counsel].

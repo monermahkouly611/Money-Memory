@@ -11,6 +11,7 @@ export type Route =
   | { name: "billsDebts"; tab?: DebtsTab }
   | { name: "subscriptions" }
   | { name: "account" }
+  | { name: "contact" }
   | { name: "sms" }
   | { name: "goal"; editing?: string };
 

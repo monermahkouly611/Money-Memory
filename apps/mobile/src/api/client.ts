@@ -124,3 +124,8 @@ export const accountApi = {
   me: () => apiRequest<{ id: string; email: string; locale: string }>("GET", "/me"),
   deleteAccount: () => apiRequest<void>("DELETE", "/me"),
 };
+
+export const contactApi = {
+  /** Sends a message to the app's owner; the reply goes to the account's email. */
+  send: (message: string) => apiRequest<void>("POST", "/contact", { message }),
+};

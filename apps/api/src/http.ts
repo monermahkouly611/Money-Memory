@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   too_many_requests: "Too many requests. Try again later.",
   too_many_attempts: "Too many attempts. Request a new code.",
   email_failed: "The email could not be sent.",
+  contact_unavailable: "The contact form is not available right now.",
   payload_too_large: "The request is too large.",
   server_error: "Unexpected error.",
 };

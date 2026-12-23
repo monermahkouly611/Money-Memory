@@ -6,8 +6,16 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(16),
   APP_ENV: z.enum(["development", "staging", "production"]).default("development"),
   ALLOW_DEV_CODE: z.enum(["true", "false"]).default("false"),
+  // Which service sends email over HTTPS: "resend" (EMAIL_PROVIDER_API_KEY) or "gmail" (the GMAIL_* values).
+  // Both use port 443, which Render's free plan allows (SMTP ports are blocked there).
+  EMAIL_TRANSPORT: z.enum(["resend", "gmail"]).default("resend"),
   EMAIL_PROVIDER_API_KEY: z.string().default(""),
+  GMAIL_CLIENT_ID: z.string().default(""),
+  GMAIL_CLIENT_SECRET: z.string().default(""),
+  GMAIL_REFRESH_TOKEN: z.string().default(""),
   EMAIL_FROM: z.string().default(""),
+  // Inbox that receives contact-form messages. Empty = the contact form answers 503.
+  CONTACT_TO: z.string().default(""),
   TERMS_VERSION: z.string().min(1).default("dev"),
   PRIVACY_VERSION: z.string().min(1).default("dev"),
   // Who runs the service. Shown on the public legal pages. Required when APP_ENV=production.
@@ -36,8 +44,12 @@ export interface Config {
   appEnv: "development" | "staging" | "production";
   /** When true every sign-in code is the fixed DEV_CODE and no email is sent. Never allowed in production. */
   devCodeEnabled: boolean;
+  emailTransport: "resend" | "gmail";
   emailApiKey: string;
+  gmail: { clientId: string; clientSecret: string; refreshToken: string };
   emailFrom: string;
+  /** Inbox for contact-form messages; empty turns the contact form off. */
+  contactTo: string;
   termsVersion: string;
   privacyVersion: string;
   legal: LegalConfig;
@@ -81,8 +93,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sessionSecret: parsed.SESSION_SECRET,
     appEnv: parsed.APP_ENV,
     devCodeEnabled,
+    emailTransport: parsed.EMAIL_TRANSPORT,
     emailApiKey: parsed.EMAIL_PROVIDER_API_KEY,
+    gmail: {
+      clientId: parsed.GMAIL_CLIENT_ID.trim(),
+      clientSecret: parsed.GMAIL_CLIENT_SECRET.trim(),
+      refreshToken: parsed.GMAIL_REFRESH_TOKEN.trim(),
+    },
     emailFrom: parsed.EMAIL_FROM,
+    contactTo: parsed.CONTACT_TO.trim(),
     termsVersion: parsed.TERMS_VERSION,
     privacyVersion: parsed.PRIVACY_VERSION,
     legal,
