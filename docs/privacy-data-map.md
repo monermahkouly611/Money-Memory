@@ -35,7 +35,7 @@ Not collected in version 1.0: phone number, name, address, ID number, location, 
 | Provider | What it does | Data it sees | Where | Status |
 | --- | --- | --- | --- | --- |
 | Render | Hosts the API and the PostgreSQL database | Everything in section 1, since it runs the server and database | Frankfurt, Germany (EU) | In use. Free plan, development environment |
-| Email provider (Resend is supported in code) | Sends the sign-in code and contact-form messages (D50) | Email address and the code in the message; for the contact form, the message text and the account email | Provider's region, probably the United States | [TO CONFIRM] provider not chosen yet. Not needed while the dev code is on |
+| Email provider (Resend or Google Gmail API, chosen by `EMAIL_TRANSPORT`) | Sends the sign-in code and contact-form messages (D50) | Email address and the code in the message; for the contact form, the message text and the account email | Provider's region, probably the United States | [TO CONFIRM] provider not chosen yet. Not needed while the dev code is on |
 | Expo / Apple / Google | Delivering the app | Nothing from the database. Store accounts belong to the app publisher | Various | Not in use yet for the public. Expo Go is a developer tool |
 
 A written processing agreement is needed with Render and with the email provider before real users sign up [TO CONFIRM with counsel].

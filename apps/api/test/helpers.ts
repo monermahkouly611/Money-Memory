@@ -11,6 +11,8 @@ export const testConfig: Config = {
   devCodeEnabled: false,
   emailApiKey: "",
   emailFrom: "",
+  emailTransport: "resend",
+  gmail: { clientId: "", clientSecret: "", refreshToken: "" },
   contactTo: "owner@example.com",
   termsVersion: "t1",
   privacyVersion: "p1",
