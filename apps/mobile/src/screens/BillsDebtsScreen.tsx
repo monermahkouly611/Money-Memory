@@ -7,7 +7,8 @@ import { debtStats } from "../lib/summary";
 import type { EntryKind, Obligation } from "../lib/types";
 import { useNav, type DebtsTab } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
-import { colors, spacing } from "../theme";
+import { spacing } from "../theme";
+import { useColors } from "../state/ThemeProvider";
 import { DueCard } from "../ui/DueCard";
 import { EmptyCard, Header, SegmentedTabs, StatCard } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
@@ -17,6 +18,7 @@ import { useRemind } from "../ui/useRemind";
 const PRESET_KIND: Record<DebtsTab, EntryKind> = { bills: "bill", debts: "i_owe", owed: "owed_to_me" };
 
 export function BillsDebtsScreen({ initialTab }: { initialTab?: DebtsTab }) {
+  const colors = useColors();
   const { t } = useLocale();
   const nav = useNav();
   const remind = useRemind();
@@ -84,4 +86,4 @@ export function BillsDebtsScreen({ initialTab }: { initialTab?: DebtsTab }) {
   );
 }
 
-const styles = StyleSheet.create({ row: { gap: spacing.md } });
+const styles = StyleSheet.create({ row: { gap: spacing.md, alignItems: "stretch" } });

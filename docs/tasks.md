@@ -62,6 +62,8 @@ Throwaway Expo app, not part of the product.
 - Cancel on paid, edit or delete; reschedule on every app open (as the spike decides).
 - **Done when:** S1 and its edge case pass on both phones; no duplicate notification after editing a bill.
 
+- **Status 23 Dec 2026:** built and covered by tests (D54). Open: the check on a real iPhone and a real Android phone.
+
 ## 7. Home (D10, partial)
 - This month: total spent, total income, spending by category.
 - Lists: overdue, due in the next 7 days, later. Each row has Mark paid.

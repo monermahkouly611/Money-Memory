@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, monthKey, todayISO } from "../lib/dates";
 import { forecastMonth } from "../lib/forecast";
@@ -11,12 +11,12 @@ import { useEntries } from "../state/EntriesProvider";
 import { useReminders } from "../state/RemindersProvider";
 import { useDismissed } from "../state/useDismissed";
 import { usePlan } from "../state/PlanProvider";
-import { colors, radius, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { DueCard } from "../ui/DueCard";
 import { InsightCards } from "../ui/InsightCards";
 import { LeftToSpendCard } from "../ui/LeftToSpendCard";
 import {
-  CATEGORY_COLORS,
   EmptyCard,
   Header,
   IconCircle,
@@ -35,6 +35,8 @@ const MAX_INSIGHTS = 2;
 const REMINDER_OFFER = "reminder-offer";
 
 function Legend({ color, label, value }: { color: string; label: string; value: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.legendItem}>
       <Row style={styles.legendHead}>
@@ -49,6 +51,8 @@ function Legend({ color, label, value }: { color: string; label: string; value: 
 }
 
 export function HomeScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const nav = useNav();
   const remind = useRemind();
@@ -112,11 +116,12 @@ export function HomeScreen() {
               </Row>
             </Card>
           ) : null}
-          <InsightCards insights={insights} onDismiss={dismiss} />
+          {insights.length > 0 ? <InsightCards insights={insights} onDismiss={dismiss} /> : null}
 
           <SectionTitle
             title={t("home.needsYou")}
             count={attention.length}
+            countTone="red"
             action={attention.length > 0 ? t("home.seeAll") : undefined}
             onAction={() => nav.push({ name: "billsDebts" })}
           />
@@ -136,13 +141,13 @@ export function HomeScreen() {
           )}
 
           <Row style={styles.statRow}>
-            <StatCard label={t("home.income")} value={formatAgorot(month.incomeAgorot)} valueColor={colors.income} glyph="⬇️" />
+            <StatCard label={t("home.income")} value={formatAgorot(month.incomeAgorot)} valueColor={colors.income} glyph="down" />
             <StatCard
               label={t("home.spent")}
               value={formatAgorot(month.spentAgorot)}
               caption={spentOfIncome}
               valueColor={colors.accent}
-              glyph="⬆️"
+              glyph="up"
             />
           </Row>
 
@@ -154,14 +159,14 @@ export function HomeScreen() {
               accessibilityLabel={`${t("home.spent")} ${formatAgorot(month.spentAgorot)}, ${t("home.reserved")} ${formatAgorot(flow.reservedAgorot)}, ${t("home.free")} ${formatAgorot(flow.freeAgorot)}`}
               style={styles.flowBar}
             >
-              <View style={{ flex: month.spentAgorot / barTotal, backgroundColor: colors.accent }} />
-              <View style={{ flex: flow.reservedAgorot / barTotal, backgroundColor: colors.warn }} />
+              <View style={{ flex: month.spentAgorot / barTotal, backgroundColor: colors.accentMid }} />
+              <View style={{ flex: flow.reservedAgorot / barTotal, backgroundColor: colors.pop }} />
               <View style={{ flex: free / barTotal, backgroundColor: colors.income }} />
               <View style={{ flex: Math.max(0, 1 - (month.spentAgorot + flow.reservedAgorot + free) / barTotal), backgroundColor: colors.surfaceLow }} />
             </View>
             <Row style={styles.legendRow}>
-              <Legend color={colors.accent} label={t("home.spent")} value={formatAgorot(month.spentAgorot)} />
-              <Legend color={colors.warn} label={t("home.reserved")} value={formatAgorot(flow.reservedAgorot)} />
+              <Legend color={colors.accentMid} label={t("home.spent")} value={formatAgorot(month.spentAgorot)} />
+              <Legend color={colors.pop} label={t("home.reserved")} value={formatAgorot(flow.reservedAgorot)} />
               <Legend color={colors.income} label={t("home.free")} value={formatAgorot(flow.freeAgorot)} />
             </Row>
           </Card>
@@ -174,7 +179,7 @@ export function HomeScreen() {
               accessibilityLabel={t("home.billsDebts")}
             >
               <Card>
-                <IconCircle glyph="🧾" />
+                <IconCircle glyph="receipt" />
                 <AppText variant="heading">{t("home.billsDebts")}</AppText>
               </Card>
             </Pressable>
@@ -185,7 +190,7 @@ export function HomeScreen() {
               accessibilityLabel={t("home.subscriptions")}
             >
               <Card>
-                <IconCircle glyph="🔁" />
+                <IconCircle glyph="repeat" />
                 <AppText variant="heading">{t("home.subscriptions")}</AppText>
               </Card>
             </Pressable>
@@ -196,7 +201,7 @@ export function HomeScreen() {
               <AppText variant="heading">{t("home.byCategory")}</AppText>
               <View style={styles.flowBar}>
                 {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
-                  <View key={category} style={{ flex: agorot, backgroundColor: CATEGORY_COLORS[category] }} />
+                  <View key={category} style={{ flex: agorot, backgroundColor: colors.category[category] }} />
                 ))}
                 <View style={{ flex: month.billsPaidAgorot, backgroundColor: colors.outline }} />
               </View>
@@ -214,7 +219,7 @@ export function HomeScreen() {
               {month.byCategory.map(({ category, agorot }: { category: Category; agorot: number }) => (
                 <Row key={category} style={styles.between}>
                   <Row style={styles.legendHead}>
-                    <View style={[styles.dot, { backgroundColor: CATEGORY_COLORS[category] }]} />
+                    <View style={[styles.dot, { backgroundColor: colors.category[category] }]} />
                     <AppText>{t(`category.${category}`)}</AppText>
                   </Row>
                   <AppText variant="label">
@@ -229,7 +234,7 @@ export function HomeScreen() {
             <Card>
               <Row style={styles.between}>
                 <Row style={styles.legendHead}>
-                  <IconCircle glyph="🛡️" />
+                  <IconCircle glyph="shield" />
                   <View>
                     <AppText variant="heading">{goal.name}</AppText>
                     <AppText variant="caption" color={colors.textMuted}>
@@ -286,8 +291,8 @@ export function HomeScreen() {
                 >
                   <Row style={styles.recentRow}>
                     <IconCircle
-                      glyph={tx.type === "income" ? "💵" : categoryGlyph(tx.category)}
-                      tone={tx.type === "income" ? "green" : "purple"}
+                      glyph={tx.type === "income" ? "coins" : categoryGlyph(tx.category)}
+                      tone={tx.type === "income" ? "green" : "accent"}
                     />
                     <View style={styles.grow}>
                       <AppText variant="heading">{tx.name}</AppText>
@@ -320,8 +325,8 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  statRow: { gap: spacing.md },
+const useStyles = makeStyles((colors) => ({
+  statRow: { gap: spacing.md, alignItems: "stretch" },
   between: { justifyContent: "space-between", alignItems: "center", gap: spacing.md },
   grow: { flex: 1 },
   flowBar: { flexDirection: "row", height: 12, borderRadius: radius.pill, overflow: "hidden", backgroundColor: colors.surfaceLow },
@@ -331,4 +336,4 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5 },
   recentRow: { alignItems: "center", gap: spacing.md, minHeight: 56 },
   remark: { backgroundColor: colors.accentSoft },
-});
+}));

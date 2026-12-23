@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { amountInQuestion, answerFor, detectIntent, SUGGESTED, type Answer, type Intent } from "../lib/assistant";
 import { formatDate, todayISO } from "../lib/dates";
@@ -8,7 +8,8 @@ import { goalPercent, remainingAgorot } from "../lib/summary";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { usePlan } from "../state/PlanProvider";
-import { colors, radius, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { insightText } from "../ui/InsightCards";
 import { Header, ProgressBar } from "../ui/kit";
 import { AppText, Button, Card, Chip, ChipRow, Row, Screen, useDir } from "../ui/primitives";
@@ -20,6 +21,8 @@ interface Turn {
 }
 
 export function AssistantScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const dir = useDir();
   const nav = useNav();
@@ -90,6 +93,8 @@ export function AssistantScreen() {
 }
 
 function AnswerView({ answer }: { answer: Answer }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   switch (answer.intent) {
     case "spending":
@@ -125,7 +130,7 @@ function AnswerView({ answer }: { answer: Answer }) {
                   {`${formatAgorot(row.spentAgorot)} / ${formatAgorot(row.limitAgorot ?? 0)}`}
                 </AppText>
               </Row>
-              <ProgressBar percent={row.usedPercent ?? 0} tone={(row.usedPercent ?? 0) > 100 ? "red" : "purple"} label={t(`category.${row.category}`)} />
+              <ProgressBar percent={row.usedPercent ?? 0} tone={(row.usedPercent ?? 0) > 100 ? "red" : "accent"} label={t(`category.${row.category}`)} />
             </View>
           ))}
         </>
@@ -274,7 +279,7 @@ function AnswerView({ answer }: { answer: Answer }) {
   }
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   intro: { backgroundColor: colors.accentSoft },
   turn: { gap: spacing.sm },
   question: { backgroundColor: colors.accent, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, maxWidth: "85%" },
@@ -292,4 +297,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
-});
+}));

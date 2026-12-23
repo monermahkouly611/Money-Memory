@@ -1,17 +1,22 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate } from "../lib/dates";
 import type { Forecast } from "../lib/forecast";
 import { formatAgorot, formatRounded } from "../lib/money";
 import { useNav } from "../nav/NavProvider";
-import { colors, spacing, TOUCH_TARGET } from "../theme";
+import { spacing, TOUCH_TARGET } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { BalanceChart } from "./BalanceChart";
+import { useCountUp } from "./motion";
 import { AppText, Button, Card } from "./primitives";
 
 /** The one number people open the app for: what is left after every bill of the month. Tapping it opens the forecast. */
 export function LeftToSpendCard({ forecast }: { forecast: Forecast }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const nav = useNav();
+  const shown = useCountUp(forecast.freeAgorot);
   if (forecast.incomeMissing) {
     return (
       <Card style={styles.card}>
@@ -41,7 +46,7 @@ export function LeftToSpendCard({ forecast }: { forecast: Forecast }) {
             {t("forecast.left")}
           </AppText>
           <AppText variant="hero" color={short ? colors.error : colors.text}>
-            {formatAgorot(forecast.freeAgorot)}
+            {formatAgorot(shown)}
           </AppText>
           <AppText color={short ? colors.error : colors.textMuted}>{hint}</AppText>
         </View>
@@ -56,8 +61,8 @@ export function LeftToSpendCard({ forecast }: { forecast: Forecast }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.accentSoft },
   head: { gap: spacing.xs },
   more: { minHeight: TOUCH_TARGET / 2, justifyContent: "center" },
-});
+}));

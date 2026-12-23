@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Share, StyleSheet, View } from "react-native";
+import { Pressable, Share, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, monthKey, todayISO } from "../lib/dates";
 import { formatAgorot, formatSigned } from "../lib/money";
@@ -7,7 +7,9 @@ import { paidOn, shiftMonth, summarizeMonthKey } from "../lib/summary";
 import type { EditTarget, EntryKind, Obligation, Transaction } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
-import { colors, spacing, TOUCH_TARGET } from "../theme";
+import { spacing, TOUCH_TARGET } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
+import type { IconName } from "../ui/Icon";
 import { EmptyCard, Header, IconCircle, Tag, categoryGlyph, kindGlyph } from "../ui/kit";
 import { AppText, Button, Card, Chip, ChipRow, ErrorState, Field, LoadingState, Row, Screen, useDir } from "../ui/primitives";
 
@@ -18,7 +20,7 @@ interface Line {
   target: EditTarget;
   date: string;
   name: string;
-  glyph: string;
+  glyph: IconName;
   /** Second line: category or entry type. */
   detail: string;
   signedAgorot: number;
@@ -67,6 +69,8 @@ function lineOfObligation(o: Obligation, kindName: string): Line {
 }
 
 export function HistoryScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const dir = useDir();
   const nav = useNav();
@@ -155,7 +159,7 @@ export function HistoryScreen() {
               <AppText variant="caption" color={colors.textMuted}>
                 {t("history.inflow")}
               </AppText>
-              <AppText variant="heading" color={colors.income}>
+              <AppText variant="label" color={colors.income} fit style={styles.totalValue}>
                 {formatAgorot(totals.incomeAgorot)}
               </AppText>
             </Card>
@@ -163,7 +167,7 @@ export function HistoryScreen() {
               <AppText variant="caption" color={colors.textMuted}>
                 {t("history.outflow")}
               </AppText>
-              <AppText variant="heading" color={colors.error}>
+              <AppText variant="label" color={colors.error} fit style={styles.totalValue}>
                 {formatAgorot(totals.spentAgorot)}
               </AppText>
             </Card>
@@ -171,7 +175,7 @@ export function HistoryScreen() {
               <AppText variant="caption" color={colors.textMuted}>
                 {t("history.net")}
               </AppText>
-              <AppText variant="heading" color={totals.incomeAgorot - totals.spentAgorot >= 0 ? colors.accent : colors.error}>
+              <AppText variant="label" color={totals.incomeAgorot - totals.spentAgorot >= 0 ? colors.accent : colors.error} fit style={styles.totalValue}>
                 {formatAgorot(totals.incomeAgorot - totals.spentAgorot)}
               </AppText>
             </Card>
@@ -208,7 +212,7 @@ export function HistoryScreen() {
                         accessibilityLabel={`${line.name}, ${line.detail}, ${formatAgorot(Math.abs(line.signedAgorot))}`}
                       >
                         <Row style={styles.line}>
-                          <IconCircle glyph={line.glyph} tone={line.receivable ? "green" : "purple"} />
+                          <IconCircle glyph={line.glyph} tone={line.receivable ? "green" : "accent"} />
                           <View style={styles.grow}>
                             <AppText variant="heading">{line.name}</AppText>
                             <Row style={styles.tags}>
@@ -248,15 +252,16 @@ export function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   monthRow: { alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   arrow: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center", borderRadius: TOUCH_TARGET / 2, backgroundColor: colors.surface },
   center: { textAlign: "center" },
-  totals: { gap: spacing.sm },
+  totalValue: { fontSize: 16 },
+  totals: { gap: spacing.sm, alignItems: "stretch" },
   total: { flex: 1, gap: spacing.xs, padding: spacing.md },
   day: { gap: spacing.sm },
   dayHead: { justifyContent: "space-between" },
   line: { alignItems: "center", gap: spacing.md, minHeight: 60 },
   grow: { flex: 1, gap: spacing.xs },
   tags: { alignItems: "center", gap: spacing.sm },
-});
+}));

@@ -1,15 +1,19 @@
-import { StyleSheet, View } from "react-native";
+import { Animated, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate } from "../lib/dates";
 import type { ForecastPoint } from "../lib/forecast";
 import { formatAgorot } from "../lib/money";
-import { colors, radius, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { useColors } from "../state/ThemeProvider";
+import { useGrow } from "./motion";
 import { AppText, Row, useDir } from "./primitives";
 
 /** Expected money left, one bar per day until the end of the month. Days with a payment due are marked with a dot. */
 export function BalanceChart({ points, height = 96 }: { points: readonly ForecastPoint[]; height?: number }) {
+  const colors = useColors();
   const { t } = useLocale();
   const dir = useDir();
+  const grown = useGrow(1);
   const first = points[0];
   const last = points[points.length - 1];
   if (!first || !last) return null;
@@ -28,11 +32,11 @@ export function BalanceChart({ points, height = 96 }: { points: readonly Forecas
       <View style={[dir.row, styles.bars, { height }]}>
         {points.map((p) => (
           <View key={p.date} style={styles.slot}>
-            <View
+            <Animated.View
               style={[
                 styles.bar,
                 {
-                  height: Math.max(3, (Math.abs(p.leftAgorot) / top) * (height - 12)),
+                  height: grown.interpolate({ inputRange: [0, 1], outputRange: [3, Math.max(3, (Math.abs(p.leftAgorot) / top) * (height - 12))] }),
                   backgroundColor: p.leftAgorot < 0 ? colors.error : p.due.length > 0 ? colors.accent : colors.accentMid,
                   opacity: p.due.length > 0 || p.leftAgorot < 0 ? 1 : 0.45,
                 },

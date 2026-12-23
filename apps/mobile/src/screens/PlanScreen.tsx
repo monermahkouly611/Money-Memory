@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, todayISO } from "../lib/dates";
 import { formatAgorot } from "../lib/money";
@@ -7,13 +7,16 @@ import { CATEGORIES, type Category } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { usePlan } from "../state/PlanProvider";
-import { colors, spacing, TOUCH_TARGET } from "../theme";
+import { spacing, TOUCH_TARGET } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { EmptyCard, Header, IconCircle, ProgressBar, SectionTitle, categoryGlyph } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
 
 const STEP_AGOROT = 5_000;
 
 function StepButton({ glyph, label, onPress }: { glyph: string; label: string; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.step}>
       <AppText variant="heading" color={colors.accent} style={styles.center}>
@@ -24,6 +27,8 @@ function StepButton({ glyph, label, onPress }: { glyph: string; label: string; o
 }
 
 export function PlanScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const nav = useNav();
   const { transactions, obligations } = useEntries();
@@ -69,7 +74,7 @@ export function PlanScreen() {
                 <AppText variant="title" color={totalSpent > totalLimit ? colors.error : colors.text}>
                   {`${formatAgorot(totalSpent)} / ${formatAgorot(totalLimit)}`}
                 </AppText>
-                <ProgressBar percent={totalPercent} tone={totalPercent > 100 ? "red" : "purple"} label={t("plan.monthlyBudget")} />
+                <ProgressBar percent={totalPercent} tone={totalPercent > 100 ? "red" : "accent"} label={t("plan.monthlyBudget")} />
                 <AppText variant="caption" color={colors.textMuted}>
                   {totalSpent > totalLimit
                     ? t("plan.over", { amount: formatAgorot(totalSpent - totalLimit) })
@@ -104,7 +109,7 @@ export function PlanScreen() {
                   </Row>
                 </Row>
                 {row.limitAgorot !== null ? (
-                  <ProgressBar percent={row.usedPercent ?? 0} tone={over ? "red" : "purple"} label={t(`category.${row.category}`)} />
+                  <ProgressBar percent={row.usedPercent ?? 0} tone={over ? "red" : "accent"} label={t(`category.${row.category}`)} />
                 ) : null}
               </Card>
             );
@@ -174,7 +179,7 @@ export function PlanScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   between: { alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   head: { alignItems: "center", gap: spacing.sm },
   grow: { flex: 1, gap: spacing.xs },
@@ -187,4 +192,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-});
+}));

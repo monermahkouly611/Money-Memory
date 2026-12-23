@@ -6,20 +6,24 @@ import { canAfford, forecastMonth } from "../lib/forecast";
 import { formatAgorot, formatRounded, parseAmountToAgorot } from "../lib/money";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
-import { colors, spacing } from "../theme";
+import { spacing } from "../theme";
+import { useColors } from "../state/ThemeProvider";
 import { BalanceChart } from "../ui/BalanceChart";
 import { EmptyCard, Header, IconCircle, SectionTitle, Tag, kindGlyph } from "../ui/kit";
 import { LeftToSpendCard } from "../ui/LeftToSpendCard";
+import { useCountUp } from "../ui/motion";
 import { AppText, Card, ErrorState, Field, LoadingState, Row, Screen } from "../ui/primitives";
 
 /** What the rest of the month looks like, and what a purchase would do to it. Everything is calculated on the phone. */
 export function ForecastScreen() {
+  const colors = useColors();
   const { t } = useLocale();
   const nav = useNav();
   const { obligations, transactions, loading, loadError, retry } = useEntries();
   const [price, setPrice] = useState("");
   const today = todayISO();
   const forecast = forecastMonth(transactions, obligations, today);
+  const shown = useCountUp(forecast.endAgorot);
   const priceAgorot = parseAmountToAgorot(price);
   const answer = priceAgorot === null ? null : canAfford(forecast, priceAgorot);
   const due = forecast.points.flatMap((p) => p.due);
@@ -39,7 +43,7 @@ export function ForecastScreen() {
               {usual === null ? t("forecast.endBills") : t("forecast.end")}
             </AppText>
             <AppText variant="hero" color={forecast.endAgorot < 0 ? colors.error : colors.text}>
-              {formatAgorot(forecast.endAgorot)}
+              {formatAgorot(shown)}
             </AppText>
             <BalanceChart points={forecast.points} />
             <AppText variant="caption" color={colors.textMuted}>
@@ -84,7 +88,7 @@ export function ForecastScreen() {
             <Card>
               {due.map((o) => (
                 <Row key={o.id} style={styles.line}>
-                  <IconCircle glyph={kindGlyph(o.kind)} tone={o.dueDate < today ? "red" : "purple"} />
+                  <IconCircle glyph={kindGlyph(o.kind)} tone={o.dueDate < today ? "red" : "accent"} />
                   <View style={styles.grow}>
                     <AppText variant="heading">{o.name}</AppText>
                     <AppText variant="caption" color={o.dueDate < today ? colors.error : colors.textMuted}>

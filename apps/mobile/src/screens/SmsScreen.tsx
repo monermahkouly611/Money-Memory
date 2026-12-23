@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { StyleSheet, TextInput } from "react-native";
+import { TextInput } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { todayISO } from "../lib/dates";
 import { parseSms } from "../lib/sms";
 import { useNav } from "../nav/NavProvider";
-import { colors, radius, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { Header } from "../ui/kit";
 import { AppText, Button, Card, Screen, useDir } from "../ui/primitives";
 
 /** Paste a bank message; the amount, place and date are read on the phone and put into the entry form. */
 export function SmsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const dir = useDir();
   const nav = useNav();
@@ -66,7 +69,7 @@ export function SmsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   input: {
     minHeight: 140,
     borderRadius: radius.md,
@@ -76,4 +79,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlignVertical: "top",
   },
-});
+}));

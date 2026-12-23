@@ -2,10 +2,12 @@ import { Linking, StyleSheet, Switch, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { ReminderPrefs } from "../lib/reminders";
 import { useReminders } from "../state/RemindersProvider";
-import { colors, spacing, TOUCH_TARGET } from "../theme";
+import { spacing, TOUCH_TARGET } from "../theme";
+import { useColors } from "../state/ThemeProvider";
 import { AppText, Button, Card, Row } from "./primitives";
 
 function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (next: boolean) => void }) {
+  const colors = useColors();
   return (
     <Row style={styles.toggle}>
       <View style={styles.grow}>
@@ -21,7 +23,7 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint?: string
         onValueChange={onChange}
         accessibilityLabel={label}
         accessibilityHint={hint}
-        trackColor={{ true: colors.primary, false: colors.outline }}
+        trackColor={{ true: colors.accent, false: colors.outline }}
         thumbColor={colors.surface}
       />
     </Row>
@@ -30,6 +32,7 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint?: string
 
 /** Reminder settings on the Account screen. */
 export function ReminderSettings() {
+  const colors = useColors();
   const { t } = useLocale();
   const { ready, prefs, permission, update } = useReminders();
   if (!ready) return null;

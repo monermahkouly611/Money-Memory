@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { addDays, daysInMonth, formatDate, monthKey, parseISODate, toISODate, todayISO } from "../lib/dates";
 import { shiftMonth } from "../lib/summary";
-import { colors, radius, spacing, TOUCH_TARGET } from "../theme";
+import { radius, spacing, TOUCH_TARGET } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { AppText, Chip, ChipRow, Row, useDir } from "./primitives";
 
 /** Date picker: quick choices, and a month calendar that opens on tap. Weeks start on Sunday, as in Israel. */
@@ -18,6 +19,8 @@ export function DateField({
   onChange: (iso: string) => void;
   error?: string | null;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t, rtl } = useLocale();
   const dir = useDir();
   const today = todayISO();
@@ -114,6 +117,8 @@ export function DateField({
 }
 
 function Arrow({ label, glyph, onPress }: { label: string; glyph: string; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.arrow}>
       <AppText variant="title" color={colors.accent} style={styles.center}>
@@ -123,7 +128,7 @@ function Arrow({ label, glyph, onPress }: { label: string; glyph: string; onPres
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   field: { gap: spacing.sm },
   value: {
     minHeight: 52,
@@ -139,8 +144,8 @@ const styles = StyleSheet.create({
   grid: { flexWrap: "wrap" },
   cell: { width: `${100 / 7}%`, minHeight: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
   day: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
-  daySelected: { backgroundColor: colors.primary },
+  daySelected: { backgroundColor: colors.accent },
   dayToday: { borderWidth: 2, borderColor: colors.accent },
   center: { textAlign: "center" },
   arrow: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
-});
+}));

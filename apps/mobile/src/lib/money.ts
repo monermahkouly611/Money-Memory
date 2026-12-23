@@ -1,19 +1,26 @@
 /** Money is always integer agorot (ILS cents). Never floats. */
 const MAX_AGOROT = 2_000_000_000;
 
-export function formatAgorot(agorot: number): string {
-  const negative = agorot < 0;
+function plain(agorot: number): string {
   const abs = Math.abs(agorot);
   const whole = Math.floor(abs / 100);
   const cents = abs % 100;
   const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const decimals = cents === 0 ? "" : `.${String(cents).padStart(2, "0")}`;
-  return `${negative ? "-" : ""}₪${grouped}${decimals}`;
+  return `₪${grouped}${cents === 0 ? "" : `.${String(cents).padStart(2, "0")}`}`;
 }
 
-/** "+₪250" or "-₪18", kept in this order also inside Hebrew and Arabic text (the marks isolate the direction). */
+/** Keeps an amount in one order (sign, ₪, number) also inside Hebrew and Arabic sentences. The marks are invisible. */
+function isolate(text: string): string {
+  return `\u2066${text}\u2069`;
+}
+
+export function formatAgorot(agorot: number): string {
+  return isolate(`${agorot < 0 ? "-" : ""}${plain(agorot)}`);
+}
+
+/** "+₪250" or "-₪18". */
 export function formatSigned(sign: "+" | "-", agorot: number): string {
-  return `\u2066${sign}${formatAgorot(agorot)}\u2069`;
+  return isolate(`${sign}${plain(agorot)}`);
 }
 
 /** Whole shekels, for estimates where agorot would look more exact than they are. */

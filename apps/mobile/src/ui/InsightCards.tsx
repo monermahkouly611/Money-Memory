@@ -4,11 +4,13 @@ import { formatDate } from "../lib/dates";
 import type { Insight } from "../lib/insights";
 import { formatAgorot } from "../lib/money";
 import { useNav } from "../nav/NavProvider";
-import { colors, spacing } from "../theme";
+import { spacing } from "../theme";
+
+import type { IconName } from "./Icon";
 import { IconCircle } from "./kit";
 import { AppText, Button, Card, Row } from "./primitives";
 
-const GLYPH: Record<Insight["kind"], string> = { priceUp: "📈", duplicateSub: "👯", chargedTwice: "❓", looksMonthly: "🔁" };
+const GLYPH: Record<Insight["kind"], IconName> = { priceUp: "trend", duplicateSub: "copy", chargedTwice: "question", looksMonthly: "repeat" };
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -53,8 +55,9 @@ export function InsightCards({ insights, onDismiss }: { insights: readonly Insig
     }
   }
 
+  if (insights.length === 0) return null;
   return (
-    <>
+    <View style={styles.list}>
       {insights.map((x) => {
         const action = actionOf(x);
         return (
@@ -76,11 +79,12 @@ export function InsightCards({ insights, onDismiss }: { insights: readonly Insig
           </Card>
         );
       })}
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  list: { gap: spacing.lg },
   top: { alignItems: "center", gap: spacing.md },
   grow: { flex: 1 },
   actions: { gap: spacing.sm },

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, Pressable, View } from "react-native";
 import { forgetSession, restoreSession, signOut } from "./api/auth";
 import { setSessionExpiredHandler } from "./api/client";
 import { LocaleProvider, useLocale } from "./i18n/LocaleProvider";
@@ -23,22 +23,33 @@ import { EntriesProvider } from "./state/EntriesProvider";
 import { PlanProvider } from "./state/PlanProvider";
 import { RemindersProvider } from "./state/RemindersProvider";
 import { SessionContext } from "./state/SessionContext";
-import { colors, radius, spacing, TOUCH_TARGET } from "./theme";
+import { radius, spacing, TOUCH_TARGET } from "./theme";
+import { makeStyles, ThemeProvider, useColors, useTheme } from "./state/ThemeProvider";
+import { Icon, type IconName } from "./ui/Icon";
 import { AppText, LoadingState, Notice, Screen, useDir } from "./ui/primitives";
 
 type Stage = "opening" | "signin" | "consent" | "main";
 
-const TABS: readonly { key: Tab; glyph: string }[] = [
-  { key: "home", glyph: "🏠" },
-  { key: "history", glyph: "🕘" },
-  { key: "plan", glyph: "🎯" },
-  { key: "assistant", glyph: "💬" },
+const TABS: readonly { key: Tab; glyph: IconName }[] = [
+  { key: "home", glyph: "home" },
+  { key: "history", glyph: "history" },
+  { key: "plan", glyph: "plan" },
+  { key: "assistant", glyph: "chat" },
 ];
 
-function TabButton({ tab, glyph }: { tab: Tab; glyph: string }) {
+function TabButton({ tab, glyph }: { tab: Tab; glyph: IconName }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const nav = useNav();
   const active = nav.tab === tab;
+  const { reduceMotion } = useTheme();
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!active || reduceMotion) return;
+    scale.setValue(0.8);
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 14 }).start();
+  }, [active, reduceMotion, scale]);
   return (
     <Pressable
       style={styles.tab}
@@ -47,8 +58,10 @@ function TabButton({ tab, glyph }: { tab: Tab; glyph: string }) {
       accessibilityState={{ selected: active }}
       accessibilityLabel={t(`tab.${tab}`)}
     >
-      <AppText style={styles.glyph}>{glyph}</AppText>
-      <AppText variant="caption" color={active ? colors.primary : colors.textSubtle} style={styles.tabLabel}>
+      <Animated.View style={[styles.glyph, active ? styles.glyphActive : null, { transform: [{ scale }] }]}>
+        <Icon name={glyph} color={active ? colors.accent : colors.textSubtle} />
+      </Animated.View>
+      <AppText variant="caption" color={active ? colors.accent : colors.textSubtle} style={styles.tabLabel}>
         {t(`tab.${tab}`)}
       </AppText>
     </Pressable>
@@ -87,6 +100,8 @@ function RouteView({ route }: { route: Route }) {
 }
 
 function Main() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const dir = useDir();
   const nav = useNav();
@@ -110,9 +125,7 @@ function Main() {
             accessibilityRole="button"
             accessibilityLabel={t("tab.add")}
           >
-            <AppText variant="title" color={colors.onPrimary} style={styles.tabLabel}>
-              +
-            </AppText>
+            <Icon name="plus" color={colors.onPrimary} size={28} />
           </Pressable>
           {plan ? <TabButton tab={plan.key} glyph={plan.glyph} /> : null}
           {assistant ? <TabButton tab={assistant.key} glyph={assistant.glyph} /> : null}
@@ -203,13 +216,15 @@ function Root() {
 
 export default function App() {
   return (
-    <LocaleProvider>
-      <Root />
-    </LocaleProvider>
+    <ThemeProvider>
+      <LocaleProvider>
+        <Root />
+      </LocaleProvider>
+    </ThemeProvider>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   main: { flex: 1, backgroundColor: colors.bg },
   tabBar: {
     position: "absolute",
@@ -228,7 +243,8 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 68, minWidth: TOUCH_TARGET, paddingVertical: spacing.xs },
-  glyph: { fontSize: 20, textAlign: "center" },
+  glyph: { width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  glyphActive: { backgroundColor: colors.accentSoft },
   tabLabel: { textAlign: "center" },
   addButton: {
     width: 56,
@@ -238,4 +254,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-});
+}));
