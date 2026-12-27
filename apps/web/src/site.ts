@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { html } from "./html.js";
-import { dirOf, LANG_NAMES, LANGS, t } from "./i18n.js";
-import { headStart, mark, renderPage } from "./layout.js";
+import { LANGS } from "./i18n.js";
+import { renderPage } from "./layout.js";
 import { PAGES } from "./pages/index.js";
+import { missing, redirect } from "./pages/missing.js";
 import { pageUrl, type Context } from "./parts.js";
 import { PRICING, undecidedRows, type Pricing } from "./pricing.js";
 import type { Settings } from "./settings.js";
@@ -53,40 +53,8 @@ export function buildSite(settings: Settings, outDir: string, pricing: Pricing =
     }
   }
 
-  const bare = { settings, asset };
-  write(
-    "index.html",
-    html`<!doctype html>
-<html lang="he" dir="rtl">
-<head>
-${headStart("Money Memory", bare, true)}
-<meta http-equiv="refresh" content="0; url=/he/">
-<link rel="canonical" href="${settings.siteUrl}/he/">
-<meta name="description" content="Money Memory">
-</head>
-<body class="deep lost">
-<main id="main"><h1>${mark} <span dir="ltr">Money Memory</span></h1><p><a href="/he/" lang="he">${LANG_NAMES.he}</a></p></main>
-</body>
-</html>
-`.value,
-  );
-  const lines = LANGS.map(
-    (lang) => html`<div lang="${lang}" dir="${dirOf(lang)}"><p>${t(lang, "missing.title")}</p><p><a href="${pageUrl(lang, "")}">${t(lang, "missing.link")}</a></p></div>`,
-  );
-  write(
-    "404.html",
-    html`<!doctype html>
-<html lang="he" dir="rtl">
-<head>
-${headStart("404 | Money Memory", bare, true)}
-<meta name="description" content="Money Memory">
-</head>
-<body class="deep lost">
-<main id="main"><h1>${mark} <span dir="ltr">Money Memory</span></h1>${lines}</main>
-</body>
-</html>
-`.value,
-  );
+  write("index.html", redirect({ settings, asset }).value);
+  write("404.html", missing({ settings, asset }).value);
 
   // Only the pages that have their own text of the language; the others point to the Hebrew address.
   const entries = PAGES.flatMap((page) =>

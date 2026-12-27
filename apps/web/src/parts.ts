@@ -64,7 +64,7 @@ export function phone({ asset }: Context, screen: Screen, lang: Lang, alt: strin
 export type Question = "bank" | "when" | "cost" | "data" | "remind" | "left" | "ai" | "who" | "advice" | "delete";
 
 /** One question that opens to its answer. The answer about stores and prices follows the settings. */
-export function question(context: Context, id: Question, open = false): Html {
+export function question(context: Context, id: Question, options: { open?: boolean; level?: 2 | 3 } = {}): Html {
   const { lang, settings, pricing } = context;
   const answer: TextKey =
     id === "when"
@@ -72,7 +72,21 @@ export function question(context: Context, id: Question, open = false): Html {
       : id === "cost"
         ? settings.sales ? "faq.cost.on" : "faq.cost.off"
         : `faq.${id}.a`;
-  return html`<details class="question"${raw(open ? " open" : "")}><summary><h3>${t(lang, `faq.${id}.q`)}</h3></summary><div class="answer"><p>${t(lang, answer, moneyTokens(pricing))}</p>${
+  const tag = raw(options.level === 2 ? "h2" : "h3");
+  return html`<details class="question"${raw(options.open ? " open" : "")}><summary><${tag}>${t(lang, `faq.${id}.q`)}</${tag}></summary><div class="answer"><p>${t(lang, answer, moneyTokens(pricing))}</p>${
     id === "delete" && html`<p><a href="${pageUrl(lang, "delete-account")}">${t(lang, "faq.delete.link")}</a></p>`
   }</div></details>`;
 }
+
+/** Text on one side, a picture of the app on a soft block that reaches the edge of the page on its side. */
+export function beside(context: Context, content: Html, screen: Screen, alt: TextKey, flip: boolean): Html {
+  const { lang } = context;
+  return html`<section class="section shown${flip ? " flip" : ""}">
+<div class="wrap split">
+<div class="text">${content}</div>
+<div class="stage">${phone(context, screen, lang, plain(lang, alt))}</div>
+</div>
+</section>`;
+}
+
+export const plannedTag = (lang: Lang): Html => html`<span class="tag">${t(lang, "common.planned")}</span>`;

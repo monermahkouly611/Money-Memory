@@ -1,7 +1,7 @@
 import { calendar } from "../calendar.js";
 import { html, type Html } from "../html.js";
-import { LANGS, plain, t, type Lang, type TextKey } from "../i18n.js";
-import { moneyTokens, pageUrl, phone, question, stores, type Context, type Screen } from "../parts.js";
+import { LANGS, plain, t, type Lang } from "../i18n.js";
+import { beside, moneyTokens, pageUrl, phone, question, stores, type Context } from "../parts.js";
 
 const SIX = ["track", "bills", "debts", "subs", "budget", "goals"] as const;
 const NOT = ["bank", "move", "sell", "lock"] as const;
@@ -22,17 +22,6 @@ ${calendar(lang)}
 <p class="example">${t(lang, "common.example")}</p>
 ${phone(context, "home", lang, plain(lang, "img.home"), { eager: true, kind: "hero-phone" })}
 </div>
-</div>
-</section>`;
-}
-
-/** Text on one side, a picture of the app on a soft block that reaches the edge of the page on its side. */
-function shown(context: Context, screen: Screen, heading: TextKey, text: Html, alt: TextKey, flip: boolean, after?: Html): Html {
-  const { lang } = context;
-  return html`<section class="section shown${flip ? " flip" : ""}">
-<div class="wrap split">
-<div class="text"><h2>${t(lang, heading)}</h2>${text}${after}</div>
-<div class="stage">${phone(context, screen, lang, plain(lang, alt))}</div>
 </div>
 </section>`;
 }
@@ -67,9 +56,9 @@ export function home(context: Context): Html {
 <ul class="lines">${six}</ul>
 </div>
 </section>
-${shown(context, "bills", "home.remind.h", html`<p class="lead">${t(lang, "home.remind.text")}</p>`, "img.bills", false)}
-${shown(context, "forecast", "home.left.h", html`<p class="lead">${t(lang, "home.left.text")}</p>`, "img.forecast", true, html`<p class="small">${t(lang, "common.estimate")}</p>`)}
-${shown(context, "subs", "home.subs.h", html`<p class="lead">${t(lang, "home.subs.text", amounts)}</p>`, "img.subs", false)}
+${beside(context, html`<h2>${t(lang, "home.remind.h")}</h2><p class="lead">${t(lang, "home.remind.text")}</p>`, "bills", "img.bills", false)}
+${beside(context, html`<h2>${t(lang, "home.left.h")}</h2><p class="lead">${t(lang, "home.left.text")}</p><p class="small">${t(lang, "common.estimate")}</p>`, "forecast", "img.forecast", true)}
+${beside(context, html`<h2>${t(lang, "home.subs.h")}</h2><p class="lead">${t(lang, "home.subs.text", amounts)}</p>`, "subs", "img.subs", false)}
 ${languagesSection(context)}
 <section class="section not">
 <div class="wrap">
