@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { parseISODate, todayISO } from "../lib/dates";
-import { agorotToInputText, parseAmountToAgorot } from "../lib/money";
+import { agorotToInputText, normalizeDigits, parseAmountToAgorot } from "../lib/money";
 import {
   CATEGORIES,
   ENTRY_KINDS,
@@ -113,7 +113,13 @@ export function EntryFormScreen({
   }
 
   function addToAmount(plusAgorot: number) {
-    const current = parseAmountToAgorot(amount) ?? 0;
+    const current = amount.trim() === "" ? 0 : parseAmountToAgorot(amount);
+    // An amount that cannot be read stays as typed: adding to it would silently replace it.
+    if (current === null) {
+      setErrors((prev) => ({ ...prev, amount: t("form.errAmount") }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, amount: undefined }));
     const next = current + plusAgorot;
     if (next <= MAX_AGOROT) setAmount(agorotToInputText(next));
   }
@@ -282,7 +288,7 @@ export function EntryFormScreen({
                     <Field
                       label={t("form.installmentNumber")}
                       value={planNumber}
-                      onChangeText={setPlanNumber}
+                      onChangeText={(text) => setPlanNumber(normalizeDigits(text))}
                       keyboardType="number-pad"
                     />
                   </View>
@@ -290,7 +296,7 @@ export function EntryFormScreen({
                     <Field
                       label={t("form.installmentTotal")}
                       value={planTotal}
-                      onChangeText={setPlanTotal}
+                      onChangeText={(text) => setPlanTotal(normalizeDigits(text))}
                       keyboardType="number-pad"
                       placeholder="4"
                     />

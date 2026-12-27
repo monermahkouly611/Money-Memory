@@ -1,5 +1,5 @@
 import { parseISODate, toISODate, todayISO } from "./dates";
-import { parseAmountToAgorot } from "./money";
+import { AMOUNT_TOKEN, normalizeDigits, parseAmountToken } from "./money";
 import type { Category } from "./types";
 
 export interface ParsedSms {
@@ -10,14 +10,8 @@ export interface ParsedSms {
   category: Category;
 }
 
-/** "1,234.50" and "1234.5" both become agorot. A comma followed by exactly three digits is a thousands separator. */
-function amountFromText(raw: string): number | null {
-  const withoutThousands = raw.replace(/,(?=\d{3}(?:\D|$))/g, "");
-  return parseAmountToAgorot(withoutThousands.replace(",", "."));
-}
-
-const AMOUNT_BEFORE = /(?:₪|NIS|ILS)\s*(\d[\d,]*(?:\.\d{1,2})?)/i;
-const AMOUNT_AFTER = /(\d[\d,]*(?:\.\d{1,2})?)\s*(?:₪|ש"ח|ש״ח|שח|שקל|שקלים|NIS|ILS|shekels?)/i;
+const AMOUNT_BEFORE = new RegExp(`(?:₪|NIS|ILS)\\s*(${AMOUNT_TOKEN})`, "i");
+const AMOUNT_AFTER = new RegExp(`(${AMOUNT_TOKEN})\\s*(?:₪|ש"ח|ש״ח|שח|שקל|שקלים|شيكل|شيقل|NIS|ILS|shekels?)`, "i");
 
 const MERCHANT_PATTERNS: readonly RegExp[] = [
   /(?:בבית עסק|בית עסק|אצל)\s*[:\-]?\s*([^.,\n]+?)(?=\s+(?:בתאריך|ב-?\d|ב־?\d|on\s)|[.,\n]|$)/i,
@@ -59,11 +53,11 @@ function dateFromText(text: string, today: string): string {
  * Returns null when no amount can be found.
  */
 export function parseSms(text: string, today: string = todayISO()): ParsedSms | null {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = normalizeDigits(text).replace(/\s+/g, " ").trim();
   if (clean.length === 0) return null;
   const amountText = AMOUNT_BEFORE.exec(clean)?.[1] ?? AMOUNT_AFTER.exec(clean)?.[1];
   if (!amountText) return null;
-  const amountAgorot = amountFromText(amountText);
+  const amountAgorot = parseAmountToken(amountText);
   if (amountAgorot === null) return null;
 
   let merchant = "";
