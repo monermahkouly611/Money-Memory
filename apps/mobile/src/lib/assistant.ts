@@ -113,7 +113,7 @@ export function nextWeek(today: string): { from: string; to: string } {
 }
 
 /** Every answer is computed from the person's own entries on the phone. Nothing is sent anywhere. */
-export function answerFor(intent: Intent | "help", data: AssistantData, priceAgorot: number | null = null): Answer {
+export function answerFor(intent: Intent, data: AssistantData, priceAgorot: number | null = null): Answer {
   switch (intent) {
     case "left":
       return { intent, forecast: forecastMonth(data.transactions, data.obligations, data.today) };
@@ -207,7 +207,5 @@ export function answerFor(intent: Intent | "help", data: AssistantData, priceAgo
       return { intent, goals: [...data.goals] };
     case "subs":
       return { intent, stats: subscriptionStats(data.obligations) };
-    case "help":
-      return { intent: "unknown", nearest: ["left", "due", "spending"] };
   }
 }

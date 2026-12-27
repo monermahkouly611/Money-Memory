@@ -301,7 +301,6 @@
   "assistant.a.noGoals": "You have no savings goals yet. Create one in Plan.",
   "assistant.a.subs": "Subscriptions cost {monthly} per month, {yearly} per year.",
   "assistant.a.noSubs": "No active subscriptions.",
-  "assistant.a.help": "I can answer about spending, bills, budget, who owes you, savings goals and subscriptions. Try one of the questions above.",
   "sms.title": "Bank message",
   "sms.subtitle": "Turn a message into an entry",
   "sms.help": "Paste a message from your bank or card company. The amount, place and date are filled in for you to check.",
