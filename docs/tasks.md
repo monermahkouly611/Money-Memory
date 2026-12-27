@@ -2,20 +2,31 @@
 
 Budget: **72 hours** (D32). Estimates in hours: optimistic / likely / pessimistic; expected = (O + 4×L + P) ÷ 6. First guesses by the CTO; write the actual hours after each task.
 
-| # | Task | Part | Size | O | L | P | Expected | Actual |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Reminder spike: throwaway test of local-notification limits | Mobile | S | 2 | 4 | 6 | 4.0 | |
-| 1 | Monorepo, environments, deploy api to Render | Infra | S | 2 | 4 | 8 | 4.3 | |
-| 2 | Database tables with Prisma | API | M | 3 | 5 | 8 | 5.2 | |
-| 3 | Email one-time-code sign-in, 18+, consent | Mobile + API | M | 5 | 7 | 14 | 7.8 | |
-| 4 | Add, edit, delete entries | Mobile + API | M | 4 | 7 | 12 | 7.3 | |
-| 5 | Repeating bills and Mark paid | Mobile + API | M | 3 | 5 | 8 | 5.2 | |
-| 6 | Local reminders | Mobile | M | 4 | 6 | 12 | 6.7 | |
-| 7 | Home screen | Mobile + API | M | 4 | 5 | 9 | 5.5 | |
-| 8 | Hebrew, Arabic, English and RTL | Mobile | M | 6 | 10 | 16 | 10.3 | |
-| 9 | Delete account; privacy and terms page | Mobile + API | S | 2 | 3 | 5 | 3.2 | |
-| | **Total** | | | | | | **59.5** | |
-| | **With 20% buffer** | | | | | | **≈ 71.4** | |
+| # | Task | Part | Size | O | L | P | Expected | Actual | Status (23 Dec) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Reminder spike: throwaway test of local-notification limits | Mobile | S | 2 | 4 | 6 | 4.0 | | Partly: iPhone tested, Android not; result not in decisions.md |
+| 1 | Monorepo, environments, deploy api to Render | Infra | S | 2 | 4 | 8 | 4.3 | | Done |
+| 2 | Database tables with Prisma | API | M | 3 | 5 | 8 | 5.2 | | Done |
+| 3 | Email one-time-code sign-in, 18+, consent | Mobile + API | M | 5 | 7 | 14 | 7.8 | | Done |
+| 4 | Add, edit, delete entries | Mobile + API | M | 4 | 7 | 12 | 7.3 | | Done (API tested; phone check open) |
+| 5 | Repeating bills and Mark paid | Mobile + API | M | 3 | 5 | 8 | 5.2 | | Done |
+| 6 | Local reminders | Mobile | M | 4 | 6 | 12 | 6.7 | | Not started |
+| 7 | Home screen | Mobile + API | M | 4 | 5 | 9 | 5.5 | | Mostly: built; no test that totals match |
+| 8 | Hebrew, Arabic, English and RTL | Mobile | M | 6 | 10 | 16 | 10.3 | | Partly: keys complete; no missing-key test; phone check open |
+| 9 | Delete account; privacy and terms page | Mobile + API | S | 2 | 3 | 5 | 3.2 | | Done (lawyer review open) |
+| | **Total** | | | | | | **59.5** | | |
+| | **With 20% buffer** | | | | | | **≈ 71.4** | | |
+
+### Status check, 23 Dec 2026
+Checked against each task's "Done when" line in the code on `develop`; no hours were recorded, so "Actual" stays empty.
+- **0:** the iPhone test found that iOS keeps at most 64 scheduled local notifications, so 1.0 needs a rolling window. Not yet done: 2 Android phones, the airplane, restart and do-not-disturb scenarios, and the entry in `docs/decisions.md`.
+- **1-3:** done. CI runs the tests and migrates a fresh Postgres; `/health` answers 200 on Render; auth tests cover 5 wrong codes, expiry and another user's token.
+- **4, 5:** done in the API with tests (agorot, bad input, the 31st falls back to the last day, one next bill only). Phone check of the entry form still open.
+- **6:** not started: the app has no notification code yet. Next task in order.
+- **7:** Home shows overdue, next 7 days, later, totals by category and "Nothing due"; no test checks the totals.
+- **8:** he, ar and en have the same 308 keys and a language switch exists, but no test fails on a missing key and the three-language phone check is open.
+- **9:** delete account and the public privacy, terms and accessibility pages are done with tests; the policy is still a draft waiting for a lawyer.
+- Built beyond the 1.0 list (D38, D42): subscriptions, installments, budgets, savings goals, the Stitch screens, the contact form.
 
 Order: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Task 8 sets up translation files early (in task 1 or 3); the full translation pass is task 8.
 
