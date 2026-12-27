@@ -16,24 +16,28 @@ export const STOP_RENEWAL_TIMEOUT_MS = 10_000;
 const amount = transactionInputSchema.shape.amountAgorot;
 const time = z.date().min(new Date(0));
 
-const eventSchema = z
-  .object({
-    eventId: z.string().min(1).max(500),
-    occurredAt: time,
-    userId: z.string().min(1).max(100),
-    providerRef: z.string().min(1).max(500),
-    plan: z.literal("pro"),
-    period: z.enum(["monthly", "yearly"]),
-    priceAgorot: amount,
-    currency: z.literal("ILS"),
-    status: z.enum(["active", "past_due", "expired", "refunded"]),
-    paidUntil: time,
-    cancelAtPeriodEnd: z.boolean(),
-    kind: z.enum(["payment", "payment_failed", "refund", "change"]),
-    amountAgorot: amount.nullable(),
-  })
+const eventFields = z.object({
+  eventId: z.string().min(1).max(500),
+  occurredAt: time,
+  userId: z.string().min(1).max(100),
+  providerRef: z.string().min(1).max(500),
+  plan: z.literal("pro"),
+  period: z.enum(["monthly", "yearly"]),
+  priceAgorot: amount,
+  currency: z.literal("ILS"),
+  status: z.enum(["active", "past_due", "expired", "refunded"]),
+  paidUntil: time,
+  cancelAtPeriodEnd: z.boolean(),
+  kind: z.enum(["payment", "payment_failed", "refund", "change"]),
+  amountAgorot: amount.nullable(),
+});
+
+const eventSchema = eventFields
   .refine((e) => e.paidUntil.getTime() - e.occurredAt.getTime() <= MAX_PAID_AHEAD_MS, "paid_too_far")
   .refine((e) => e.amountAgorot !== null || (e.kind !== "payment" && e.kind !== "refund"), "amount_missing");
+
+/** What is needed to stop the charges of a notice whose other fields break a limit. */
+const chargeSchema = eventFields.pick({ userId: true, providerRef: true, status: true, cancelAtPeriodEnd: true });
 
 const STATUS_RANK = { active: 0, past_due: 1, expired: 2, refunded: 3 } as const;
 const padded = (ms: number) => String(ms).padStart(15, "0");
@@ -158,13 +162,26 @@ export async function receiveNotice(
     throw error;
   }
   const parsed = eventSchema.safeParse(notice);
-  if (!parsed.success) return "refused";
-  const event = parsed.data;
-  const result = await applyEvent(db, provider.id, event, now);
-  // Money is being taken for an account that no longer exists: stop it. Nothing is stored.
-  const stillRenewing = event.status !== "expired" && !event.cancelAtPeriodEnd;
-  if (result === "no_account" && stillRenewing && provider.renewalStop === "server") {
-    await stopRenewal(provider, event.providerRef);
+  let result: ApplyResult = "refused";
+  let charge: Pick<BillingEvent, "providerRef" | "status" | "cancelAtPeriodEnd"> | undefined;
+  if (parsed.success) {
+    result = await applyEvent(db, provider.id, parsed.data, now);
+    charge = parsed.data;
+  } else {
+    // Over a limit, so never stored. A deleted account must still not go on being charged.
+    const readable = chargeSchema.safeParse(notice);
+    if (readable.success) {
+      charge = readable.data;
+      const account = await db.user.findUnique({ where: { id: readable.data.userId } });
+      if (!account) result = "no_account";
+    }
   }
+  // Money is being taken for an account that no longer exists: stop it. Nothing is stored.
+  const stillRenewing = charge !== undefined && charge.status !== "expired" && !charge.cancelAtPeriodEnd;
+  if (result === "no_account" && charge && stillRenewing && provider.renewalStop === "server") {
+    await stopRenewal(provider, charge.providerRef);
+  }
+  // Someone has to look at these: money may have moved. A fixed line, without any id or amount.
+  if (result === "refused" || result === "wrong_owner") console.error("a payment notice was not stored");
   return result;
 }

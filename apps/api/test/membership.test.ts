@@ -95,6 +95,25 @@ describe("GET /v1/membership", () => {
   });
 });
 
+describe("renews with several memberships", () => {
+  it("is true while any one of them still charges, not only the one that gives access longest", async () => {
+    const ctx = await withUsers();
+    await addMembership(ctx, { cancelAtPeriodEnd: true, paidUntil: new Date(Date.now() + 200 * DAY) });
+    await addMembership(ctx, { period: "monthly", priceAgorot: 2490, providerRef: "monthly-order" });
+    const res = await ctx.get("/v1/membership", ctx.a).expect(200);
+    expect(res.body).toMatchObject({ state: "ending", period: "yearly", renews: true });
+  });
+
+  it("ignores ended, cancelled and unregistered ones", async () => {
+    const ctx = await withUsers();
+    await addMembership(ctx, { cancelAtPeriodEnd: true });
+    await addMembership(ctx, { providerRef: "old", status: "expired" });
+    await addMembership(ctx, { providerRef: "other", provider: "removed" });
+    const res = await ctx.get("/v1/membership", ctx.a).expect(200);
+    expect(res.body.renews).toBe(false);
+  });
+});
+
 describe("GET /v1/membership/payments", () => {
   it("lists payments and refunds, newest first, in pages, without failed charges or provider numbers", async () => {
     const ctx = await withUsers();

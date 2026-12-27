@@ -223,6 +223,51 @@ describe("payment events", () => {
     expect(ctx.memberships()).toHaveLength(0);
   });
 
+  const overLimit = [
+    ["another currency", { currency: "USD" }],
+    ["a paid date more than 400 days ahead", { paidUntil: "2028-03-06T10:00:00.000Z" }],
+    ["a time more than 10 minutes ahead", { occurredAt: "2027-02-01T10:11:00.000Z" }],
+  ] as const;
+
+  it.each(overLimit)("stops the charges of a deleted account also for %s", async (_name, over) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ctx = setupBilling();
+    ctx.provider.failStops = 1;
+    await expect(ctx.send(notice({ ...over, userId: "gone" }))).rejects.toThrow("provider_unreachable");
+    expect(await ctx.send(notice({ ...over, userId: "gone" }))).toBe("no_account");
+    expect(ctx.provider.stopped).toEqual(["order-1"]);
+    expect(ctx.memberships()).toHaveLength(0);
+    expect(ctx.events()).toHaveLength(0);
+  });
+
+  it.each(overLimit)("logs one line without any id for an existing account and %s", async (_name, over) => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ctx = setupBilling();
+    expect(await ctx.send(notice(over))).toBe("refused");
+    expect(logged.mock.calls).toEqual([["a payment notice was not stored"]]);
+    expect(ctx.provider.stopped).toEqual([]);
+    expect(ctx.memberships()).toHaveLength(0);
+    expect(ctx.events()).toHaveLength(0);
+  });
+
+  it("logs the same line for a standing order of someone else", async () => {
+    const ctx = setupBilling();
+    await ctx.send(started);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await ctx.send({ ...renewed, userId: "user-b" })).toBe("wrong_owner");
+    expect(logged.mock.calls).toEqual([["a payment notice was not stored"]]);
+  });
+
+  it("does not call for a deleted account when a refused notice says expired, cancelled or comes from a store", async () => {
+    const ctx = setupBilling();
+    expect(await ctx.send(notice({ userId: "gone", currency: "USD", status: "expired" }))).toBe("no_account");
+    expect(await ctx.send(notice({ userId: "gone", currency: "USD", cancelAtPeriodEnd: true }))).toBe("no_account");
+    expect(ctx.provider.stopped).toEqual([]);
+    const store = setupBilling(testProvider({ renewalStop: "store" }));
+    expect(await store.send(notice({ userId: "gone", currency: "USD" }))).toBe("no_account");
+    expect(store.provider.stopped).toEqual([]);
+  });
+
   it("throws when the provider cannot be reached", async () => {
     const ctx = setupBilling();
     ctx.provider.down = true;

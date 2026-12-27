@@ -15,7 +15,13 @@ export function membershipRouter(db: Db, config: Config, providers: readonly Bil
 
   router.get("/membership", authed, async (_req, res) => {
     const memberships = await db.membership.findMany({ where: { userId: userIdOf(res) } });
-    const access = accessOf({ salesOpen: config.salesOpen, memberships, providerIds, now: new Date() });
+    const now = new Date();
+    const access = accessOf({ salesOpen: config.salesOpen, memberships, providerIds, now });
+    // Any standing order that still charges counts, not only the one that gives access longest.
+    const renews = memberships.some((membership) => {
+      const { state } = accessOf({ salesOpen: config.salesOpen, memberships: [membership], providerIds, now });
+      return state === "active" || state === "grace";
+    });
     const row = access.membership;
     const body: MembershipDto = {
       salesOpen: config.salesOpen,
@@ -25,7 +31,7 @@ export function membershipRouter(db: Db, config: Config, providers: readonly Bil
       priceAgorot: row?.priceAgorot ?? null,
       paidUntil: access.paidUntil?.toISOString() ?? null,
       accessUntil: access.accessUntil?.toISOString() ?? null,
-      renews: row !== null && !row.cancelAtPeriodEnd && (access.state === "active" || access.state === "grace"),
+      renews,
       includes: access.includes,
     };
     res.json(body);
