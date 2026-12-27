@@ -1,3 +1,4 @@
+import { NAME_MAX } from "@money-memory/shared";
 import { useState } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -251,6 +252,8 @@ export function EntryFormScreen({
           onChangeText={setName}
           placeholder={t("form.example", { list: suggestions.slice(0, 3).join(", ") })}
           error={errors.name}
+          maxLength={NAME_MAX}
+          hint={name.length >= NAME_MAX ? t("form.nameMax", { max: NAME_MAX }) : undefined}
         />
         <AppText variant="caption" color={colors.textSubtle}>
           {t("form.suggestions")}

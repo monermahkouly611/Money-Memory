@@ -73,6 +73,7 @@
   "form.save": "حفظ",
   "form.deleteConfirm": "هل تريد حذف السجل؟",
   "form.errName": "الرجاء إدخال اسم",
+  "form.nameMax": "حتى {max} حرفًا.",
   "form.errAmount": "الرجاء إدخال مبلغ موجب بخانتين عشريتين كحد أقصى",
   "form.errDate": "الرجاء إدخال تاريخ صحيح",
   "kind.bill": "فاتورة للدفع",

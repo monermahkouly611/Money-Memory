@@ -1,3 +1,4 @@
+import { NAME_MAX } from "@money-memory/shared";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -60,7 +61,15 @@ export function GoalFormScreen({ editingId }: { editingId?: string }) {
     <Screen>
       <Header title={existing ? t("goal.titleEdit") : t("goal.titleNew")} onBack={() => nav.pop()} />
       <Card>
-        <Field label={t("goal.name")} value={name} onChangeText={setName} placeholder={t("goal.namePlaceholder")} error={errors.name} />
+        <Field
+          label={t("goal.name")}
+          value={name}
+          onChangeText={setName}
+          placeholder={t("goal.namePlaceholder")}
+          error={errors.name}
+          maxLength={NAME_MAX}
+          hint={name.length >= NAME_MAX ? t("form.nameMax", { max: NAME_MAX }) : undefined}
+        />
         <Field
           label={t("goal.targetAmount")}
           value={target}

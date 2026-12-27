@@ -73,6 +73,7 @@
   "form.save": "Save",
   "form.deleteConfirm": "Delete this entry?",
   "form.errName": "Please enter a name",
+  "form.nameMax": "Up to {max} characters.",
   "form.errAmount": "Enter a positive amount with at most two decimals",
   "form.errDate": "Please enter a valid date",
   "kind.bill": "Bill",

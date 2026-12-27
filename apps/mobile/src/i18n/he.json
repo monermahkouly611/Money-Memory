@@ -73,6 +73,7 @@
   "form.save": "שמור",
   "form.deleteConfirm": "למחוק את הרשומה?",
   "form.errName": "נא להזין שם",
+  "form.nameMax": "עד {max} תווים.",
   "form.errAmount": "נא להזין סכום חיובי, עד שתי ספרות אחרי הנקודה",
   "form.errDate": "נא להזין תאריך תקין",
   "kind.bill": "חשבון לתשלום",
