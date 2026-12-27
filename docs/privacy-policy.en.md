@@ -1,6 +1,6 @@
 # Privacy Policy: Money Memory
 
-> The published text now lives in `apps/api/src/legal/content.ts` and is served at `/privacy`. Change it there; keep this file in step or delete it.
+> The published text now lives in `packages/shared/src/legal/index.ts` and is served at `/privacy`. Change it there; keep this file in step or delete it.
 
 > **Draft for a lawyer's review. Do not publish without legal review.** Items marked `[TO CONFIRM]` need to be filled in. Based on `docs/privacy-data-map.md`. Version: `2026-12-draft-1`. Effective date: `[TO CONFIRM]`.
 > If this English version and the Hebrew version differ, the Hebrew version prevails.

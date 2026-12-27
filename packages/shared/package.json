@@ -6,7 +6,8 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./legal": { "types": "./dist/legal/index.d.ts", "default": "./dist/legal/index.js" }
   },
   "files": ["dist"],
   "scripts": {

@@ -1,4 +1,5 @@
 /** Text of the public pages: the three legal ones and how to delete an account. {name} style tokens are replaced with escaped business details in render.ts. */
+export * from "./render.js";
 export type Lang = "he" | "en";
 export type DocKey = "privacy" | "terms" | "accessibility" | "delete-account";
 

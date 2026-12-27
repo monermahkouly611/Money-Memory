@@ -1,28 +1,7 @@
+import { DOCS, UI_TEXT, NOT_SET, escapeHtml, renderLegalBlocks, type DocKey, type Lang } from "@money-memory/shared/legal";
 import type { LegalConfig } from "../config.js";
-import { DOCS, UI_TEXT, type DocKey, type Lang } from "./content.js";
 
-const NOT_SET = "[not set]";
-
-export function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-/** Replaces {tokens} with escaped business details. Unknown tokens are left as they are. */
-function fill(text: string, legal: LegalConfig): string {
-  const values: Record<string, string> = {
-    legalName: legal.name,
-    legalId: legal.id,
-    legalAddress: legal.address,
-    privacyEmail: legal.email,
-    emailProvider: legal.emailProvider,
-    effectiveDate: legal.effectiveDate,
-  };
-  return escapeHtml(text).replace(/\{(\w+)\}/g, (match, key: string) => {
-    const value = values[key];
-    if (value === undefined) return match;
-    return escapeHtml(value.length > 0 ? value : NOT_SET);
-  });
-}
+export { escapeHtml };
 
 export function parseLang(value: unknown): Lang {
   return value === "en" ? "en" : "he";
@@ -48,16 +27,7 @@ export function renderLegalPage(doc: DocKey, lang: Lang, info: PageInfo): string
         : `<a href="/${key}?lang=${lang}">${escapeHtml(ui.docs[key])}</a>`,
     )
     .join(" · ");
-  const blocks = content.blocks
-    .map((block) => {
-      const paragraphs = (block.paragraphs ?? []).map((p) => `<p>${fill(p, info.legal)}</p>`).join("");
-      const items =
-        block.items && block.items.length > 0
-          ? `<ul>${block.items.map((item) => `<li>${fill(item, info.legal)}</li>`).join("")}</ul>`
-          : "";
-      return `<section><h2>${escapeHtml(block.heading)}</h2>${items}${paragraphs}</section>`;
-    })
-    .join("");
+  const blocks = renderLegalBlocks(doc, lang, info.legal);
   // The delete-account page is instructions, not a document that people accept, so it has no version or date.
   const meta =
     doc === "delete-account"
