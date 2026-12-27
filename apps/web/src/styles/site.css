@@ -705,6 +705,7 @@ a.btn:hover {
 }
 .split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3rem;
   align-items: center;
 }
@@ -1326,6 +1327,16 @@ h2 + .lines {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+/* High contrast drops backgrounds: the chosen option needs a line, and focus a different one. */
+@media (forced-colors: active) {
+  .switch input:checked + span {
+    outline: 2px solid;
+  }
+  .switch input:focus-visible + span {
+    outline: 3px dashed;
+    outline-offset: 3px;
+  }
+}
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1358,6 +1369,9 @@ h2 + .lines {
 }
 .plan-head h2 {
   font-size: 1.5rem;
+}
+.plan-head .tag {
+  margin-top: 0;
 }
 .plan-head + .plan-body {
   margin-top: 0;
@@ -1525,10 +1539,74 @@ td.none {
     min-width: 0;
   }
 }
+/* Narrow screens: each feature on its own line, with the three plans in equal columns under it. */
 @media (max-width: 39.99rem) {
+  .table-box {
+    overflow: visible;
+  }
+  table,
+  thead,
+  tbody {
+    display: block;
+    min-width: 0;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  th,
+  td {
+    min-width: 0;
+    padding: 0.65rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
   tr > :first-child {
-    width: 9rem;
-    min-width: 9rem;
+    position: static;
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  thead tr > :first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  thead tr {
+    border-bottom: 1px solid var(--line-page);
+    border-radius: 19px 19px 0 0;
+    background: var(--surface);
+  }
+  thead th:nth-child(2) {
+    border-start-start-radius: 19px;
+  }
+  thead th:last-child {
+    border-start-end-radius: 19px;
+  }
+  tbody tr:first-child > th {
+    border-top: 0;
+  }
+  tbody th {
+    padding-bottom: 0;
+    font-weight: 600;
+  }
+  td {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+  td .tag,
+  thead .tag {
+    white-space: normal;
+  }
+}
+/* The plan names stay under the site header, as long as the header is one line high. */
+@media (min-width: 20em) and (max-width: 39.99rem) {
+  thead {
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
   }
 }
 @media (min-width: 60rem) {

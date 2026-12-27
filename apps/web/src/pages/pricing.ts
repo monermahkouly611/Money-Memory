@@ -41,10 +41,10 @@ ${action}
 function table({ lang, settings, pricing }: Context): Html {
   const word = (cell: Cell): Html => t(lang, `pricing.${cell}`);
   const value = (row: Row, cell: Cell): Html =>
-    html`<td class="${cell === "no" ? "none" : ""}">${word(cell)}${row.planned === true && cell !== "no" && html` ${plannedTag(lang)}`}</td>`;
+    html`<td role="cell" class="${cell === "no" ? "none" : ""}">${word(cell)}${row.planned === true && cell !== "no" && html` ${plannedTag(lang)}`}</td>`;
   const rows = pricing.rows.map(
     (row) =>
-      html`<tr><th scope="row">${t(lang, `pricing.row.${row.key}` as "pricing.row.track")}</th>${value(row, row.free)}${value(row, row.pro)}${value(row, row.business)}</tr>`,
+      html`<tr role="row"><th scope="row" role="rowheader">${t(lang, `pricing.row.${row.key}` as "pricing.row.track")}</th>${value(row, row.free)}${value(row, row.pro)}${value(row, row.business)}</tr>`,
   );
   const off = !settings.sales;
   const heading = t(lang, `pricing.table.h.${off ? "off" : "on"}`);
@@ -53,10 +53,10 @@ function table({ lang, settings, pricing }: Context): Html {
 <h2 id="table-heading">${heading}</h2>
 ${off && html`<p class="lead">${t(lang, "pricing.table.today")}</p>`}
 <div class="table-box" role="region" aria-labelledby="table-heading" tabindex="0">
-<table>
+<table role="table">
 <caption class="sr">${heading}</caption>
-<thead><tr><th scope="col">${t(lang, "pricing.table.feature")}</th><th scope="col">${t(lang, "pricing.free")}</th><th scope="col" class="pro">${t(lang, "pricing.pro")}${off && html` ${plannedTag(lang)}`}</th><th scope="col">${t(lang, "pricing.business")} ${plannedTag(lang)}</th></tr></thead>
-<tbody>${rows}</tbody>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">${t(lang, "pricing.table.feature")}</th><th scope="col" role="columnheader">${t(lang, "pricing.free")}</th><th scope="col" role="columnheader" class="pro">${t(lang, "pricing.pro")}${off && html` ${plannedTag(lang)}`}</th><th scope="col" role="columnheader">${t(lang, "pricing.business")} ${plannedTag(lang)}</th></tr></thead>
+<tbody role="rowgroup">${rows}</tbody>
 </table>
 </div>
 ${undecidedRows(pricing).length > 0 && html`<p class="small">${t(lang, "pricing.table.note")}</p>`}
