@@ -82,7 +82,7 @@ export function HomeScreen() {
   const attention = needsAttention(obligations, today);
   const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const goal = goals[0];
-  const remark = observe(transactions, today);
+  const remark = observe(transactions, obligations, today);
   const monthNumber = Number(monthKey(today).split("-")[1]);
   const year = today.slice(0, 4);
 

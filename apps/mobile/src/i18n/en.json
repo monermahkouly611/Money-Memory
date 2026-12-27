@@ -155,7 +155,7 @@
   "home.percentOfIncome": "{n}% of income",
   "home.observation": "Good to know",
   "home.obsLess": "You have spent {amount} less than at this point last month.",
-  "home.obsTop": "Most of your spending is {category}: {n}% of this month.",
+  "home.obsTop": "Your biggest category this month is {category}: {n}% of your spending.",
   "remind.message": "Hi, a friendly reminder about {name}: {amount}. Thank you!",
   "goal.noneTitle": "No savings goal yet",
   "goal.noneText": "Create a goal and move money toward it step by step.",

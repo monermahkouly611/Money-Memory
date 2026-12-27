@@ -155,7 +155,7 @@
   "home.percentOfIncome": "{n}% من الدخل",
   "home.observation": "للعلم",
   "home.obsLess": "أنفقت {amount} أقل مما أنفقته حتى هذا اليوم في الشهر الماضي.",
-  "home.obsTop": "معظم إنفاقك على {category}: {n}% من هذا الشهر.",
+  "home.obsTop": "أكبر فئة هذا الشهر هي {category}: {n}% من مصروفاتك.",
   "remind.message": "مرحبًا، تذكير ودّي بخصوص {name}: {amount}. شكرًا!",
   "goal.noneTitle": "لا يوجد هدف ادخار بعد",
   "goal.noneText": "أنشئ هدفًا وانقل المال إليه خطوة بخطوة.",

@@ -155,7 +155,7 @@
   "home.percentOfIncome": "{n}% מההכנסה",
   "home.observation": "טוב לדעת",
   "home.obsLess": "הוצאת {amount} פחות מאשר עד אותו יום בחודש שעבר.",
-  "home.obsTop": "רוב ההוצאות שלך הן ב{category}: {n}% מהחודש.",
+  "home.obsTop": "הקטגוריה הגדולה ביותר החודש היא {category}: {n}% מההוצאות.",
   "remind.message": "היי, תזכורת ידידותית בנוגע ל{name}: {amount}. תודה!",
   "goal.noneTitle": "עדיין אין יעד חיסכון",
   "goal.noneText": "צרו יעד והעבירו אליו כסף צעד אחר צעד.",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { israelDate, nextDueDate } from "../src/lib/dates";
-import { cashFlow, summarizeMonth } from "../src/lib/summary";
+import { cashFlow, observe, summarizeMonth } from "../src/lib/summary";
 import { bill, tx } from "./factories";
 
 const TODAY = "2026-12-23";
@@ -30,6 +30,21 @@ describe("month totals", () => {
     const paid = bill({ paidAt: "2026-11-30T22:30:00.000Z" });
     expect(summarizeMonth([], [paid], TODAY).billsPaidAgorot).toBe(10_000);
     expect(summarizeMonth([], [paid], "2026-11-15").billsPaidAgorot).toBe(0);
+  });
+});
+
+describe("the remark on Home", () => {
+  it("says nothing about a category when the biggest is Other", () => {
+    expect(observe([tx({ category: "other", amountAgorot: 9_000 }), tx({ amountAgorot: 1_000 })], [], TODAY)).toBeNull();
+  });
+
+  it("says nothing when two categories are equal", () => {
+    expect(observe([tx({ category: "fun" }), tx({ category: "groceries" })], [], TODAY)).toBeNull();
+  });
+
+  it("counts paid bills in the percent", () => {
+    const paid = bill({ amountAgorot: 15_000, paidAt: "2026-12-05T08:00:00.000Z" });
+    expect(observe([tx({ amountAgorot: 5_000 })], [paid], TODAY)).toEqual({ kind: "topCategory", category: "groceries", percent: 25 });
   });
 });
 
