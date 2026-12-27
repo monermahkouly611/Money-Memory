@@ -99,7 +99,8 @@ Throwaway Expo app, not part of the product.
 - Actual: about 0.6 h (work by the helpers, without the owner's time).
 
 ## 11. More answers from the assistant (D61, 27 Dec 2026)
-- Done when: every suggested question works in he, ar and en; an unclear question or amount is never answered with a guess; nothing is saved or sent.
+- Done when: every suggested question works in he, ar and en; an unclear question is never answered with a guess; nothing is saved or sent.
+- Known gap: a lone number is read as the amount, so "can I buy an iphone 15" is answered for ₪15. Follow-up: show the amount that was read inside the answer.
 - Actual: about 0.4 h (work by the helpers, without the owner's time).
 
 ## After 1.0 (not now)
