@@ -66,6 +66,7 @@ Throwaway Expo app, not part of the product.
 - Repeat: none, weekly, monthly, yearly.
 - Mark paid stores `paidAt`. A repeating bill then creates the next bill.
 - Money owed to me: "Mark received".
+- Follow-up 27 Dec 2026 (D59): paying ahead asks first. Actual: about 0.3 h.
 - **Done when:** S10 and its edge case (due on the 31st) pass; a paid bill creates exactly one next bill.
 
 ## 6. Local reminders (S1, F3, D20/D29)
