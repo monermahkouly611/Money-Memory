@@ -10,10 +10,39 @@ export interface ParsedSms {
   category: Category;
 }
 
-// The number is taken whole (lookahead plus back-reference), so the check after it cannot shorten it: a date that
-// follows the sign, as in "45.90 ₪ 27/12/2026", is never read as an amount.
-const AMOUNT_BEFORE = new RegExp(`(?:₪|NIS|ILS)\\s*(?=(${AMOUNT_TOKEN}))\\1(?![\\d/])`, "i");
-const AMOUNT_AFTER = new RegExp(`(${AMOUNT_TOKEN})\\s*(?:₪|ש"ח|ש״ח|שח|שקל|שקלים|شيكل|شيقل|NIS|ILS|shekels?)`, "i");
+// Currency signs and words. Only ₪, NIS and ILS may also stand before their number.
+const CURRENCY = /₪|NIS|ILS|ש"ח|ש״ח|שח|שקלים|שקל|شيكل|شيقل|shekels?/gi;
+const SIGN_FIRST = /^(?:₪|NIS|ILS)$/i;
+// Numbers are taken whole, so an unclear one can never be shortened into a smaller amount.
+const NUMBER_BEFORE_SIGN = new RegExp(`(?:^|[^\\d/.,\\u066C\\u060C])(${AMOUNT_TOKEN})\\s*$`);
+/** The hour and colon in front of minutes, as in "14:30". */
+const HOUR_AND_COLON = /(?:^|\D)\d{1,2}:$/;
+const NUMBER_AFTER_SIGN = new RegExp(`^\\s*(${AMOUNT_TOKEN})(\\/?)`);
+const DOTTED_DATE = /^(\d{1,2})\.(\d{1,2})(\.(\d{2}|\d{4}))?\.?$/;
+/** "27.12.26", but not "27.12". */
+const HAS_YEAR = /^\d{1,2}\.\d{1,2}\.\d{2}/;
+/** A whole number of 4 digits or more, without any mark: it can be the last digits of a card. */
+const BARE_DIGITS = /^\d{4,}$/;
+
+/** Ends with agorot: "45.90" or "45,9". */
+const HAS_DECIMALS = /[.,]\d{1,2}[.,]?$/;
+
+/** The number directly before the sign. The minutes of a time of day are not one. */
+function numberBefore(text: string): string | undefined {
+  const token = NUMBER_BEFORE_SIGN.exec(text)?.[1];
+  if (token === undefined) return undefined;
+  const head = text.trimEnd().slice(0, -token.length);
+  return HOUR_AND_COLON.test(head) ? undefined : token;
+}
+
+/** "27.12" or "27.12.2026". */
+function looksLikeDate(token: string): boolean {
+  const found = DOTTED_DATE.exec(token);
+  if (!found) return false;
+  const day = Number(found[1]);
+  const month = Number(found[2]);
+  return day >= 1 && day <= 31 && month >= 1 && month <= 12;
+}
 
 const MERCHANT_PATTERNS: readonly RegExp[] = [
   /(?:בבית עסק|בית עסק|אצל)\s*[:\-]?\s*([^.,\n]+?)(?=\s+(?:בתאריך|ב-?\d|ב־?\d|on\s)|[.,\n]|$)/i,
@@ -50,9 +79,42 @@ function dateFromText(text: string, today: string): string {
   return parseISODate(iso) ? iso : today;
 }
 
-function readAmount(pattern: RegExp, text: string): number | null {
-  const token = pattern.exec(text)?.[1];
-  return token ? parseAmountToken(token) : null;
+/**
+ * The amount beside the first currency sign that has a number next to it. A number directly before the sign comes
+ * first, so a date after the sign ("45.90 ₪ 27.12") is not read as money. If that amount is unclear the answer is
+ * null, never another amount further on.
+ */
+function amountInMessage(text: string): number | null {
+  for (const sign of text.matchAll(CURRENCY)) {
+    const before = numberBefore(text.slice(0, sign.index));
+    const found = SIGN_FIRST.test(sign[0]) ? NUMBER_AFTER_SIGN.exec(text.slice(sign.index + sign[0].length)) : null;
+    // A number with a slash after it starts a date.
+    const after = found && found[2] === "" ? found[1] : undefined;
+    const touchesBefore = before !== undefined && !/\s/.test(text.charAt(sign.index - 1));
+    const touchesAfter = after !== undefined && !/\s/.test(text.charAt(sign.index + sign[0].length));
+    if (after !== undefined && !looksLikeDate(after)) {
+      // "Cafe 65 ₪45.90": the sign belongs to the number it touches.
+      if (touchesAfter && !touchesBefore) return parseAmountToken(after);
+      // "Cafe 65 NIS 45.90": a whole number on one side and agorot on the other is unclear.
+      if (before !== undefined && touchesBefore === touchesAfter && !HAS_DECIMALS.test(before) && HAS_DECIMALS.test(after)) {
+        return null;
+      }
+    }
+    // Card digits or a date before the sign: "card 1234 ₪45.90", "27.12 ₪45.90".
+    if (before !== undefined && after !== undefined && (looksLikeDate(before) || BARE_DIGITS.test(before))) {
+      // A date with a year after the sign is clearly a date, so the number before it is the amount.
+      if (looksLikeDate(after)) {
+        if (HAS_YEAR.test(after)) return parseAmountToken(before);
+        return null;
+      }
+      // Otherwise only the number that the sign touches. Both or neither is unclear.
+      if (touchesBefore === touchesAfter) return null;
+      return parseAmountToken(touchesBefore ? before : after);
+    }
+    const token = before ?? after;
+    if (token !== undefined) return parseAmountToken(token);
+  }
+  return null;
 }
 
 /**
@@ -62,7 +124,7 @@ function readAmount(pattern: RegExp, text: string): number | null {
 export function parseSms(text: string, today: string = todayISO()): ParsedSms | null {
   const clean = normalizeDigits(text).replace(/\s+/g, " ").trim();
   if (clean.length === 0) return null;
-  const amountAgorot = readAmount(AMOUNT_BEFORE, clean) ?? readAmount(AMOUNT_AFTER, clean);
+  const amountAgorot = amountInMessage(clean);
   if (amountAgorot === null) return null;
 
   let merchant = "";
