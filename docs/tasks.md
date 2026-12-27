@@ -107,6 +107,11 @@ Throwaway Expo app, not part of the product.
 - Done when: "Left to spend" equals money in, minus money out, minus every payment listed in the forecast.
 - Actual: about 0.2 h (work by the helpers).
 
+## 13. Public website (D63, 28 Dec 2026)
+- Done when: every page opens in he, ar and en with no sideways scroll at 320 px; nothing on it claims a bank connection, an AI service or a sale that does not exist; the server's legal pages did not change by one byte.
+- Not part of it: publishing, a domain, Log in and Sign up (plan 3b).
+- Actual: about 0.6 h (work by the helpers).
+
 ## After 1.0 (not now)
 Version 1.1 by RICE: subscriptions screen, action cards, budgets, snooze, Apple and Google sign-in, savings tips, savings goal, email reminders.
 Version 2.0: receipt and SMS scanning, AI assistant, paid plan, website, in-app export.
