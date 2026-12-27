@@ -1,4 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from "express";
+import type { BillingProvider } from "./billing/provider.js";
+import { assertUniqueProviders } from "./billing/ready.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db.js";
 import type { SendContactMessage, SendLoginCode } from "./email.js";
@@ -8,6 +10,7 @@ import { authRouter } from "./routes/auth.js";
 import { contactRouter } from "./routes/contact.js";
 import { LEGAL_CSP, parseLang, renderLegalPage } from "./legal/render.js";
 import { entriesRouter } from "./routes/entries.js";
+import { membershipRouter } from "./routes/membership.js";
 import { planRouter } from "./routes/plan.js";
 
 export interface AppDeps {
@@ -17,9 +20,19 @@ export interface AppDeps {
   sendContactMessage: SendContactMessage;
   /** Where request log lines go. Tests pass a no-op. */
   log?: (line: string) => void;
+  /** Payment providers that count. None is connected today. */
+  billingProviders?: readonly BillingProvider[];
 }
 
-export function createApp({ db, config, sendLoginCode, sendContactMessage, log = console.log }: AppDeps) {
+export function createApp({
+  db,
+  config,
+  sendLoginCode,
+  sendContactMessage,
+  log = console.log,
+  billingProviders = [],
+}: AppDeps) {
+  assertUniqueProviders(billingProviders);
   const app = express();
   app.disable("x-powered-by");
   if (config.trustProxyHops !== null) app.set("trust proxy", config.trustProxyHops);
@@ -83,6 +96,7 @@ export function createApp({ db, config, sendLoginCode, sendContactMessage, log =
   app.use("/v1", authRouter(db, config, sendLoginCode, limiter));
   app.use("/v1", entriesRouter(db));
   app.use("/v1", planRouter(db));
+  app.use("/v1", membershipRouter(db, config, billingProviders));
   app.use("/v1", contactRouter(db, config, sendContactMessage, limiter));
 
   app.use((_req, res) => {

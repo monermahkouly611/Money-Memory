@@ -5,7 +5,7 @@ type Row = Record<string, unknown>;
 type Where = Record<string, unknown>;
 type Comparable = Date | number | string;
 
-function isOp(v: unknown): v is { gt?: Comparable; gte?: Comparable; lt?: Comparable; lte?: Comparable } {
+function isOp(v: unknown): v is { gt?: Comparable; gte?: Comparable; lt?: Comparable; lte?: Comparable; in?: unknown[] } {
   return typeof v === "object" && v !== null && !(v instanceof Date);
 }
 
@@ -14,6 +14,7 @@ function matches(row: Row, where: Where = {}): boolean {
     const value = row[key];
     if (isOp(cond)) {
       const v = value as Comparable;
+      if (cond.in !== undefined && !cond.in.includes(value)) return false;
       if (cond.gt !== undefined && !(v > cond.gt)) return false;
       if (cond.gte !== undefined && !(v >= cond.gte)) return false;
       if (cond.lt !== undefined && !(v < cond.lt)) return false;
@@ -33,6 +34,20 @@ function applyData(row: Row, data: Row): void {
       row[key] = value;
     }
   }
+}
+
+/** Sorts like Prisma's list form of orderBy: [{ column: "asc" | "desc" }, ...]. Empty values stay where they are. */
+function sorted(rows: Row[], orderBy: Row[] = []): Row[] {
+  return rows.sort((a, b) => {
+    for (const rule of orderBy) {
+      const [key, direction] = Object.entries(rule)[0] ?? ["", "asc"];
+      const left = a[key] as Comparable;
+      const right = b[key] as Comparable;
+      if (left < right) return direction === "desc" ? 1 : -1;
+      if (left > right) return direction === "desc" ? -1 : 1;
+    }
+    return 0;
+  });
 }
 
 class Table {
@@ -70,9 +85,11 @@ class Table {
     return found[0] ? { ...found[0] } : null;
   };
   findUnique = async ({ where }: { where: Where }): Promise<Row | null> => this.findFirst({ where });
-  findMany = async ({ where, skip = 0, take }: { where?: Where; orderBy?: unknown; skip?: number; take?: number } = {}): Promise<Row[]> =>
-    this.rows
-      .filter((r) => matches(r, where))
+  findMany = async ({ where, orderBy, skip = 0, take }: { where?: Where; orderBy?: Row[]; skip?: number; take?: number } = {}): Promise<Row[]> =>
+    sorted(
+      this.rows.filter((r) => matches(r, where)),
+      orderBy,
+    )
       .slice(skip, take === undefined ? undefined : skip + take)
       .map((r) => ({ ...r }));
   count = async ({ where }: { where?: Where } = {}): Promise<number> =>
