@@ -9,3 +9,15 @@ export function errorKey(error: unknown): "error.network" | "error.tooMany" | "e
   }
   return "error.generic";
 }
+
+/**
+ * Message for a failed "sign out on all devices". A 404 means the server is older than this button. Null for a
+ * 401: the session has already ended and the app is going back to sign-in.
+ */
+export function signOutAllErrorKey(error: unknown): ReturnType<typeof errorKey> | "account.signOutAllOld" | null {
+  if (error instanceof ApiError) {
+    if (error.status === 401) return null;
+    if (error.status === 404) return "account.signOutAllOld";
+  }
+  return errorKey(error);
+}

@@ -180,6 +180,12 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode,
     res.status(204).end();
   });
 
+  /** Ends every session of the user, this one included. */
+  router.post("/auth/logout-all", authed, async (_req, res) => {
+    await db.session.deleteMany({ where: { userId: userIdOf(res) } });
+    res.status(204).end();
+  });
+
   /** Delete account: all rows of the user go (cascade), and so do the sign-in codes stored for their email. */
   router.delete("/me", authed, async (_req, res) => {
     const user = await db.user.findUnique({ where: { id: userIdOf(res) } });

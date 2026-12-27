@@ -160,6 +160,8 @@ function Root() {
       if (alive) setStage(found ? "main" : "signin");
     });
     setSessionExpiredHandler(() => {
+      // The session may have been ended from another device: its reminders must not stay on this phone.
+      clearReminders();
       forgetSession();
       setExpired(true);
       setStage("signin");
