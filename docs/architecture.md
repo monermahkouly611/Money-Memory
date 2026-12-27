@@ -52,6 +52,17 @@ flowchart LR
 - **Email provider:** sends the sign-in code, nothing else.
 - **Render:** runs the api and the database.
 
+## The paid plan (server only, sales closed)
+
+Called **Membership** in tables, code and address. Nothing is sold, nothing is locked and no payment provider is connected, so no new party sees any data.
+
+- One list of prices and plan contents, `packages/shared/src/pricing.ts`, read by the website and the server.
+- `apps/api/src/billing/`: `access.ts` decides who may use what; `provider.ts` states what a provider must do; `apply.ts` takes a proven payment event into the database once, in the right order. No address receives notices yet. When one is added it must be mounted before `express.json`, because a signature needs the original bytes.
+- `GET /v1/membership` and `GET /v1/membership/payments` show the signed-in person their own plan and payments.
+- Deleting an account stops the renewal at the provider before deleting anything.
+- The server can only enforce what it does itself. The forecast, reports and reminders run on the phone on the person's own data.
+- What must happen before selling: `docs/sales-opening.md`.
+
 ## Target (versions 1.1 and 2.0, not now)
 
 ```mermaid
