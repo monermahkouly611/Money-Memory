@@ -112,6 +112,25 @@ export function nextWeek(today: string): { from: string; to: string } {
   return { from, to: addDays(from, 6) };
 }
 
+/** False for an answer that shows no figure, so there is no estimate to warn about. */
+export function hasFigure(answer: Answer): boolean {
+  switch (answer.intent) {
+    case "left":
+      return !answer.forecast.incomeMissing;
+    case "afford":
+    case "saveAmount":
+      return answer.result !== null && !answer.forecast.incomeMissing;
+    case "rising":
+      return (answer.lastMonth?.lines.length ?? 0) + answer.thisMonth.length + answer.payments.length > 0;
+    case "limits":
+      return answer.rows.length > 0;
+    case "subsYear":
+      return answer.items.length > 0;
+    default:
+      return true;
+  }
+}
+
 /** Every answer is computed from the person's own entries on the phone. Nothing is sent anywhere. */
 export function answerFor(intent: Intent, data: AssistantData, priceAgorot: number | null = null): Answer {
   switch (intent) {

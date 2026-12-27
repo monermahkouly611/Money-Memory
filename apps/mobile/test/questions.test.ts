@@ -43,6 +43,18 @@ describe("free wording", () => {
     expect(classify(text)).toEqual({ kind: "unknown", nearest: ["left", "due", "spending"] });
   });
 
+  it.each<[Intent, string]>([
+    ["iOwe", "כמה חובות יש לי"], ["iOwe", "how much debt do I have"], ["iOwe", "هل علي ديون"],
+    ["afford", "can I spend 300 today"], ["afford", "can I spend 300"],
+    ["rising", "אילו הוצאות עלו"], ["howPayEarly", "كيف أدفع فاتورة مبكرا"], ["howAddBill", "איך מוסיפים תשלום"],
+  ])("reads the direction and the verb, %s: %s", (intent, text) => {
+    expect(classify(text)).toEqual({ kind: "match", intent });
+  });
+
+  it.each(["how do I delete a bill", "איך מוחקים חשבון", "كيف أحذف فاتورة"])("does not answer about deleting: %s", (text) => {
+    expect(["unsure", "unknown"]).toContain(classify(text).kind);
+  });
+
   it("never guesses between two equal types", () => {
     expect(classify("netflix budget")).toMatchObject({ kind: "unsure" });
     expect(classify("netflix budget")).toHaveProperty("nearest", expect.arrayContaining(["subs", "budget"]));
@@ -61,8 +73,27 @@ describe("the amount in a question", () => {
     expect(amountInQuestion("بقدر أوفر 500 شيكل خلال 3 أشهر")).toBe(50_000);
   });
 
+  it.each([
+    "can I afford 5k", "אפשר לחסוך 2 אלף", "بقدر أوفر 2 ألف", "can I save in 3 months", "save 10% of my salary",
+    "can I afford 5 k", "1 million", "save 10 %", "over 2weeks", "3-month plan", "לחסוך 10 אחוז", "בעוד 3 חודשים", "خلال 3 أشهر", "بعد ٢ سنة",
+  ])("is not money: %s", (text) => {
+    expect(amountInQuestion(text)).toBeNull();
+  });
+
+  it.each([
+    ["can I save 500 in 3 months", 50_000],
+    ["אפשר לחסוך 700 שח תוך 2 שבועות", 70_000],
+    ["5 or 300 שח", 30_000],
+    ["5 or 300 ש''ח", 30_000],
+    ["5 or ILS 300", 30_000],
+    ["5 or 300 ILS", 30_000],
+    ["I have 500. Year end?", 50_000],
+    ["500 בחודש", 50_000],
+  ])("reads %s", (text, agorot) => {
+    expect(amountInQuestion(text)).toBe(agorot);
+  });
+
   it("asks when several numbers have no clear currency", () => {
-    expect(amountInQuestion("can I save 500 in 3 months")).toBeNull();
     expect(amountInQuestion("₪100 or ₪200?")).toBeNull();
   });
 });
@@ -73,12 +104,12 @@ describe("another period", () => {
     "what did I spend yesterday", "spending this week", "last week", "bills next week", "last month", "next month", "this year", "last year",
     "spending in May", "for march", "מה הוצאתי אתמול", "השבוע", "בשבוע שעבר", "בשבוע הבא", "בחודש שעבר", "בחודש הבא", "השנה",
     "שנה שעברה", "כמה הוצאתי בנובמבר", "صرفت امبارح", "هذا الأسبوع", "الأسبوع الماضي", "الأسبوع القادم", "الشهر الماضي",
-    "الشهر الجاي", "هذه السنة", "السنة الماضية", "مصاريف تشرين الثاني",
+    "الشهر الجاي", "previous month", "החודש הקודם", "בחודש הקודם", "الشهر الماضي", "spending in 2025", "כמה הוצאתי ב-2025", "في 2025", "هذه السنة", "السنة الماضية", "مصاريف تشرين الثاني",
   ])("notices %s", (text) => {
     expect(namesOtherPeriod(text, today)).toBe(true);
   });
 
-  it.each(["May I save 1,000?", "spending in December", "this month", "היום", "החודש", "מה הוצאתי בדצמבר", "هذا الشهر", "كم تكلف في السنة"])(
+  it.each(["May I save 1,000?", "spending in December", "this month", "היום", "החודש", "מה הוצאתי בדצמבר", "هذا الشهر", "كم تكلف في السنة", "spending in 2026"])(
     "stays quiet for %s",
     (text) => {
       expect(namesOtherPeriod(text, today)).toBe(false);

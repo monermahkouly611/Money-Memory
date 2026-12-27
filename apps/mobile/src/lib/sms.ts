@@ -17,6 +17,8 @@ const SIGN_FIRST = /^(?:₪|NIS|ILS)$/i;
 const NUMBER_BEFORE_SIGN = new RegExp(`(?<![\\d/.,\\u066C\\u060C])(${AMOUNT_TOKEN})\\s*$`);
 const NUMBER_AFTER_SIGN = new RegExp(`^\\s*(${AMOUNT_TOKEN})(\\/?)`);
 const DOTTED_DATE = /^(\d{1,2})\.(\d{1,2})(\.(\d{2}|\d{4}))?\.?$/;
+/** "27.12.26", but not "27.12". */
+const HAS_YEAR = /^\d{1,2}\.\d{1,2}\.\d{2}/;
 /** A whole number of 4 digits or more, without any mark: it can be the last digits of a card. */
 const BARE_DIGITS = /^\d{4,}$/;
 
@@ -75,11 +77,20 @@ function amountInMessage(text: string): number | null {
     const found = SIGN_FIRST.test(sign[0]) ? NUMBER_AFTER_SIGN.exec(text.slice(sign.index + sign[0].length)) : null;
     // A number with a slash after it starts a date.
     const after = found && found[2] === "" ? found[1] : undefined;
-    let token = before ?? after;
-    if (before !== undefined && after !== undefined && !looksLikeDate(after)) {
-      // "card 1234 ₪45.90" and "27.12 ₪45.90": what stands before the sign is not the amount.
-      if (looksLikeDate(before) || BARE_DIGITS.test(before)) token = after;
+    // Card digits or a date before the sign: "card 1234 ₪45.90", "27.12 ₪45.90".
+    if (before !== undefined && after !== undefined && (looksLikeDate(before) || BARE_DIGITS.test(before))) {
+      // A date with a year after the sign is clearly a date, so the number before it is the amount.
+      if (looksLikeDate(after)) {
+        if (HAS_YEAR.test(after)) return parseAmountToken(before);
+        return null;
+      }
+      // Otherwise only the number that the sign touches. Both or neither is unclear.
+      const touchesBefore = !/\s/.test(text.charAt(sign.index - 1));
+      const touchesAfter = !/\s/.test(text.charAt(sign.index + sign[0].length));
+      if (touchesBefore === touchesAfter) return null;
+      return parseAmountToken(touchesBefore ? before : after);
     }
+    const token = before ?? after;
     if (token !== undefined) return parseAmountToken(token);
   }
   return null;

@@ -74,4 +74,16 @@ describe("amounts in bank messages", () => {
       expect(parseSms(text)).toBeNull();
     },
   );
+
+  it.each<[string, number | null]>([
+    ["card 1234 ₪12.11", null],
+    ["חויבת 1500₪ 3 תשלומים", 150_000],
+    ["חויב 5000 ₪ 1234", null],
+    ["27.12 ₪12.11", null],
+    ["1500 ₪ 27.12.26", 150_000],
+    ["45.90 ₪ 27.12", 4_590],
+    ["card 1234 ₪45.90", 4_590],
+  ])("reads card digits and dates around the sign: %s", (text, agorot) => {
+    expect(parseSms(text)?.amountAgorot ?? null).toBe(agorot);
+  });
 });

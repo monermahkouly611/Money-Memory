@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerFor, needsMonthNote, nextWeek, paymentsBetween, type AssistantData } from "../src/lib/assistant";
+import { answerFor, hasFigure, needsMonthNote, nextWeek, paymentsBetween, type AssistantData } from "../src/lib/assistant";
 import { amountInQuestion, detectIntent, SUGGESTED } from "../src/lib/questions";
 import ar from "../src/i18n/ar.json";
 import en from "../src/i18n/en.json";
@@ -117,5 +117,23 @@ describe("answers", () => {
     expect(needsMonthNote("can I afford 500 next week", "afford", "2026-12-27")).toBe(true);
     expect(needsMonthNote("bills next week", "nextWeek", "2026-12-27")).toBe(false);
     expect(needsMonthNote("May I save 1,000?", "saveAmount", "2026-12-27")).toBe(false);
+  });
+
+  it("has no figure to warn about when nothing was calculated", () => {
+    const empty = data();
+    for (const intent of ["left", "afford", "saveAmount", "rising", "limits", "subsYear"] as const) {
+      expect([intent, hasFigure(answerFor(intent, empty))]).toEqual([intent, false]);
+    }
+    expect(hasFigure(answerFor("saveAmount", empty, 100))).toBe(false); // no income
+    const months = [tx({ date: "2026-10-01" }), tx({ date: "2026-11-01" })];
+    expect(hasFigure(answerFor("rising", data({ transactions: months })))).toBe(false);
+    const budgets = [{ id: "b", category: "groceries" as const, limitAgorot: 100 }];
+    expect(hasFigure(answerFor("limits", data({ transactions: months, budgets })))).toBe(false);
+    expect(hasFigure(answerFor("limits", data({ transactions: months })))).toBe(true);
+    const up = [
+      bill({ id: "p", paidAt: "2026-11-01T10:00:00Z" }),
+      bill({ previousId: "p", amountAgorot: 20_000, repeat: "monthly" }),
+    ];
+    expect(hasFigure(answerFor("rising", data({ obligations: up })))).toBe(true);
   });
 });

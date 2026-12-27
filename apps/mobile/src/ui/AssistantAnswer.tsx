@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { AccessibilityInfo, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
-import type { Answer } from "../lib/assistant";
+import { hasFigure, type Answer } from "../lib/assistant";
 import { formatDate } from "../lib/dates";
 import { MONTHS_NEEDED } from "../lib/history";
 import { formatAgorot, formatRounded } from "../lib/money";
@@ -248,7 +248,7 @@ export function AssistantAnswer({
   const blocks: Block[] = [
     ...(monthNote ? [{ type: "muted", text: t("assistant.a.onlyThisMonth") } as const] : []),
     ...blocksFor(answer, t),
-    ...(ESTIMATES.includes(answer.intent) ? [{ type: "caption", text: t("forecast.disclaimer") } as const] : []),
+    ...(ESTIMATES.includes(answer.intent) && hasFigure(answer) ? [{ type: "caption", text: t("forecast.disclaimer") } as const] : []),
   ];
 
   // A new answer is read out once, when it appears.

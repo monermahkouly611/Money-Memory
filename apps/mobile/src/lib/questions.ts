@@ -117,6 +117,9 @@ const RULES: Readonly<Record<Intent, readonly Rule[]>> = {
   afford: [
     [3, "afford|can i buy|להרשות|לקנות|أشتري|أتحمل|شراء"],
     [2, "אפשר לי|بقدر"],
+    // Two rules, so a named amount outweighs "spend ... today".
+    [3, "can i spend #"],
+    [3, "can i spend #"],
   ],
   save: [
     [3, "save more|how can i save|how do i save|cut down|cut back|לחסוך יותר|איך לחסוך|איך אפשר לחסוך|أوفر أكثر|كيف أوفر"],
@@ -127,11 +130,11 @@ const RULES: Readonly<Record<Intent, readonly Rule[]>> = {
     [3, "save #|לחסוך #|أوفر #|توفير #|أدخر #"],
   ],
   rising: [
-    [3, "going up|gone up|went up|go up|increase*|rising|more expensive|price rise"],
+    [3, "going up|gone up|went up|go up|increase*|rising|more expensive|price rise|הוצאות עלו|הוצאות שעלו"],
     [3, "התייקר|התייקרו|התייקרה|מתייקר|מתייקרים|עולות|עלייה|עליות|تزداد|تزيد|زادت|ارتفع|ارتفعت|أغلى|غليت|زيادة"],
     [2, "expenses + up|הוצאות עולות|زادت + مصاريفي|مصروفات + تزداد"],
   ],
-  iOwe: [[3, "i owe|my debt*|אני חייב|אני חייבת|החובות שלי|חובות שלי|أنا مدين|ديوني"]],
+  iOwe: [[3, "i owe|my debt*|אני חייב|אני חייבת|החובות שלי|חובות שלי|أنا مدين|ديوني|חובות יש לי|יש לי חובות|debt do i have|debts do i have|do i have debt*|علي ديون|عليا ديون"]],
   owed: [
     [3, "owe me|owes me|who owes|חייב לי|חייבים לי|מי חייב|مدين لي|يدين لي"],
     [2, "debt|debts|חובות|ديون"],
@@ -170,8 +173,8 @@ const RULES: Readonly<Record<Intent, readonly Rule[]>> = {
     [2, "next week + pay|next week + due|שבוע הבא + לשלם|שבוע הבא + אשלם|اسبوع القادم + سأدفع|اسبوع القادم + أدفع|اسبوع الجاي + أدفع|اسبوع المقبل + أدفع"],
   ],
   howAddBill: [
-    [3, "add a bill|add bill|add a payment|מוסיפים חשבון|להוסיף חשבון|הוספת חשבון|أضيف فاتورة|إضافة فاتورة|اضيف دفعة"],
-    [3, "how + add + bill|how + add + payment|איך + מוסיפים + חשבון|איך + להוסיף + חשבון|كيف + أضيف + فاتورة"],
+    [3, "add a bill|add bill|add a payment|מוסיפים חשבון|מוסיפים תשלום|להוסיף תשלום|להוסיף חשבון|הוספת חשבון|أضيف فاتورة|إضافة فاتورة|اضيف دفعة"],
+    [3, "how + add + bill|how + add + payment|איך + מוסיפים + חשבון|איך + להוסיף + חשבון|איך + מוסיפים + תשלום|איך + להוסיף + תשלום|كيف + أضيف + فاتورة"],
   ],
   howReminders: [
     [2, "reminder*|remind me|תזכורת|תזכורות|تذكير|تذكيرات|التذكيرات"],
@@ -183,7 +186,7 @@ const RULES: Readonly<Record<Intent, readonly Rule[]>> = {
   ],
   howExport: [[3, "export*|ייצוא|מייצאים|מייצא|לייצא|أصدر|تصدير"]],
   howPayEarly: [
-    [3, "pay + early|bill + early|payment + early|תשלום מוקדם|לשלם מוקדם|לשלם מראש|دفعا مبكرا|دفع مبكر|أدفع مبكرا"],
+    [3, "pay + early|bill + early|payment + early|תשלום מוקדם|לשלם מוקדם|לשלם מראש|دفعا مبكرا|دفع مبكر|أدفع مبكرا|فاتورة مبكرا|أدفع + مبكرا"],
     [3, "early|מוקדם|مبكر|مبكرا"],
   ],
 };
@@ -192,6 +195,9 @@ const COMPILED = (Object.entries(RULES) as [Intent, readonly Rule[]][]).map(([in
   intent,
   rules: rules.map(([weight, list]) => ({ weight, phrases: list.split("|").map(phrase) })),
 }));
+
+/** The app has no how-to for deleting, so a question about it is never answered as something else. */
+const DELETE_WORDS = "delete|remove|מוחקים|למחוק|מחיקה|مسح|أحذف|حذف".split("|").map(phrase);
 
 export function classify(text: string): Classification {
   const tokens = words(text);
@@ -203,7 +209,8 @@ export function classify(text: string): Classification {
     .sort((a, b) => b.score - a.score);
   const [best, second] = scored;
   if (!best) return { kind: "unknown", nearest: ["left", "due", "spending"] };
-  if (best.score >= 2 && best.score > (second?.score ?? 0)) return { kind: "match", intent: best.intent };
+  const deleting = DELETE_WORDS.some((p) => has(tokens, p));
+  if (!deleting && best.score >= 2 && best.score > (second?.score ?? 0)) return { kind: "match", intent: best.intent };
   return { kind: "unsure", nearest: scored.slice(0, 3).map((x) => x.intent) };
 }
 
@@ -213,8 +220,17 @@ export function detectIntent(text: string): Intent | null {
   return found.kind === "match" ? found.intent : null;
 }
 
-const CURRENCY_BEFORE = /(?:₪|\bnis)\s*$/i;
-const CURRENCY_AFTER = /^\s*(?:₪|ש"ח|ש״ח|שקלים|שקל|شيكل|شيقل|nis\b|shekels?\b)/i;
+const CURRENCY_BEFORE = /(?:₪|\bnis|\bils)\s*$/i;
+const CURRENCY_AFTER = /^\s*(?:₪|ש"ח|ש״ח|ש''ח|שח(?![\u05D0-\u05EA])|שקלים|שקל|شيكل|شيقل|nis\b|ils\b|shekels?\b)/i;
+
+// A number followed by one of these is not an amount of money: "5k", "10%", "3 months".
+const NOT_MONEY = [
+  "%|\u066A",
+  "k|thousands?|millions?|days?|weeks?|months?|years?",
+  "אלף|אלפים|מיליון|מיליונים|אחוז|אחוזים|יום|ימים|שבוע|שבועות|חודש|חודשים|שנה|שנים",
+  "ألف|الف|آلاف|مليون|ملايين|بالمئة|بالمية|يوم|أيام|ايام|أسبوع|اسبوع|أسابيع|شهر|أشهر|اشهر|شهور|سنة|سنه|سنوات|سنين",
+];
+const NOT_MONEY_AFTER = new RegExp(`^[\\s-]*(?:${NOT_MONEY[0]}|(?:${NOT_MONEY.slice(1).join("|")})(?![a-z\\u05D0-\\u05EA\\u0621-\\u064A]))`, "i");
 
 /**
  * The amount written in a question, for example "can I afford 1,200?". Read from the original text. With several
@@ -222,7 +238,10 @@ const CURRENCY_AFTER = /^\s*(?:₪|ש"ח|ש״ח|שקלים|שקל|شيكل|شي�
  */
 export function amountInQuestion(text: string): number | null {
   const clean = normalizeDigits(text);
-  const found = [...clean.matchAll(new RegExp(AMOUNT_TOKEN, "g"))];
+  const found = [...clean.matchAll(new RegExp(AMOUNT_TOKEN, "g"))].filter(
+    // A mark at the end of the token closes the sentence, so what comes next does not belong to the number.
+    (m) => /[.,\u066C\u060C]$/.test(m[0]) || !NOT_MONEY_AFTER.test(clean.slice(m.index + m[0].length)),
+  );
   const marked =
     found.length === 1
       ? found
@@ -256,7 +275,7 @@ const OTHER_PERIODS = [
   "this week|השבוע|هذا الاسبوع|هالاسبوع",
   "last week|שבוע שעבר|اسبوع الماضي|اسبوع الفائت",
   "next week|שבוע הבא|اسبوع القادم|اسبوع الجاي|اسبوع المقبل",
-  "last month|חודש שעבר|شهر الماضي|شهر الفائت",
+  "last month|previous month|חודש שעבר|חודש קודם|شهر الماضي|شهر الفائت",
   "next month|חודש הבא|شهر القادم|شهر الجاي|شهر المقبل",
   "this year|השנה|هذه السنة|هالسنة|هذا العام",
   "last year|שנה שעברה|سنة الماضية|عام الماضي",
@@ -265,10 +284,15 @@ const OTHER_PERIODS = [
   .split("|")
   .map(phrase);
 
+/** A year after a word that shows a year is meant, in the cleaned text. */
+const NAMED_YEAR = /(?:^| )(?:in|ב|בשנת|في|عام|سنه) (20\d\d)(?= |$)/;
+
 /** True when the question names a time other than the current month, which the app cannot calculate. */
 export function namesOtherPeriod(text: string, today: string): boolean {
   const tokens = words(text);
   if (OTHER_PERIODS.some((p) => has(tokens, p))) return true;
+  const year = NAMED_YEAR.exec(cleanText(text))?.[1];
+  if (year !== undefined && Number(year) < Number(today.slice(0, 4))) return true;
   const current = Number(today.slice(5, 7)) - 1;
   return MONTH_NAMES.some((names, month) => month !== current && names.some((name) => has(tokens, phrase(name))));
 }
