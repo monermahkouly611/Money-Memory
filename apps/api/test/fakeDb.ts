@@ -138,6 +138,9 @@ export function createFakeDb({ delayMs = 0 }: { delayMs?: number } = {}): { db: 
   const fake = {
     ...tables,
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn(fake),
+    // Stand-in for the one raw query there is: the lock on a user row (SELECT ... FOR KEY SHARE / FOR UPDATE).
+    // It returns the row if it exists; nothing is really locked here (the real-database tests cover that).
+    $queryRaw: async (_sql: unknown, id: unknown): Promise<Row[]> => tables.user.findMany({ where: { id } }),
   };
   // Deleting a user removes everything that belongs to them, like the real cascade.
   const deleteUser = tables.user.delete;

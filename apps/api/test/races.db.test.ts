@@ -1,6 +1,9 @@
+import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { applyEvent } from "../src/billing/apply.js";
+import type { BillingEvent } from "../src/billing/provider.js";
 import { createDb, type Db } from "../src/db.js";
 import { testConfig } from "./helpers.js";
 
@@ -75,5 +78,82 @@ describe.skipIf(process.env.RACE_TEST !== "1")("same-moment requests on a real d
     const out = await Promise.all(Array.from({ length: 30 }, () => request(app).post(url).set(auth).send({ amountAgorot: -100 })));
     expect(out.filter((r) => r.status === 200)).toHaveLength(20);
     expect(await saved()).toBe(0);
+  });
+
+  const newUser = () =>
+    db.user.create({ data: { email: `race-${randomUUID()}@example.com`, ageConfirmedAt: new Date() } });
+  const started = Date.now() - 60 * 60 * 1000;
+  const billingEvent = (userId: string, providerRef: string, over: Partial<BillingEvent> = {}): BillingEvent => ({
+    eventId: randomUUID(),
+    occurredAt: new Date(started),
+    userId,
+    providerRef,
+    plan: "pro",
+    period: "monthly",
+    priceAgorot: 2490,
+    currency: "ILS",
+    status: "active",
+    paidUntil: new Date(started + 30 * 24 * 60 * 60 * 1000),
+    cancelAtPeriodEnd: false,
+    kind: "payment",
+    amountAgorot: 2490,
+    ...over,
+  });
+  const rows = async (userId: string) => ({
+    memberships: await db.membership.findMany({ where: { userId } }),
+    events: await db.paymentEvent.findMany({ where: { userId } }),
+  });
+
+  it("stores one row for 20 copies of one event at the same moment", async () => {
+    const user = await newUser();
+    const event = billingEvent(user.id, randomUUID());
+    const results = await Promise.all(Array.from({ length: 20 }, () => applyEvent(db, "test", event)));
+    expect(results.filter((r) => r === "applied")).toHaveLength(1);
+    expect(results.filter((r) => r === "repeated")).toHaveLength(19);
+    const after = await rows(user.id);
+    expect(after.memberships).toHaveLength(1);
+    expect(after.events).toHaveLength(1);
+  });
+
+  it("ends in the newest state for 20 different events at once, in mixed order", async () => {
+    const user = await newUser();
+    const ref = randomUUID();
+    const events = Array.from({ length: 20 }, (_, i) =>
+      billingEvent(user.id, ref, { occurredAt: new Date(started + i * 1000), priceAgorot: 2000 + i }),
+    );
+    // 7 and 20 have no common divisor, so every event appears once, in a mixed order.
+    await Promise.all(events.map((_, i) => applyEvent(db, "test", events[(i * 7 + 3) % 20]!)));
+    const after = await rows(user.id);
+    expect(after.memberships).toHaveLength(1);
+    expect(after.events).toHaveLength(20);
+    expect(after.memberships[0]?.priceAgorot).toBe(2019);
+  });
+
+  it("lets a cancellation win within the same second, in both orders", async () => {
+    for (const cancelFirst of [true, false]) {
+      const user = await newUser();
+      const ref = randomUUID();
+      const cancel = billingEvent(user.id, ref, { cancelAtPeriodEnd: true, kind: "change", amountAgorot: null });
+      const paid = billingEvent(user.id, ref, { occurredAt: new Date(Math.floor(started / 1000) * 1000 + 999) });
+      cancel.occurredAt = new Date(Math.floor(started / 1000) * 1000);
+      for (const event of cancelFirst ? [cancel, paid] : [paid, cancel]) await applyEvent(db, "test", event);
+      expect((await rows(user.id)).memberships[0]?.cancelAtPeriodEnd).toBe(true);
+    }
+  });
+
+  it("leaves no rows when the account is deleted while events arrive", async () => {
+    for (let round = 0; round < 20; round += 1) {
+      const user = await newUser();
+      const ref = randomUUID();
+      const events = Array.from({ length: 4 }, () => billingEvent(user.id, ref));
+      const [results] = await Promise.all([
+        Promise.all(events.map((event) => applyEvent(db, "test", event))),
+        db.user.delete({ where: { id: user.id } }),
+      ]);
+      expect(results.every((r) => ["applied", "stale", "no_account"].includes(r))).toBe(true);
+      const after = await rows(user.id);
+      expect(after.memberships).toHaveLength(0);
+      expect(after.events).toHaveLength(0);
+    }
   });
 });
