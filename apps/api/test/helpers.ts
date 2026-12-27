@@ -26,15 +26,20 @@ export const testConfig: Config = {
   },
 };
 
-export function setup(overrides: Partial<Config> = {}) {
+export function setup(overrides: Partial<Config> = {}, { failSends = 0, delayMs = 0 }: { failSends?: number; delayMs?: number } = {}) {
+  let failuresLeft = failSends;
   const sent: { to: string; code: string }[] = [];
   const contacts: { replyTo: string; message: string }[] = [];
-  const fake = createFakeDb();
+  const fake = createFakeDb({ delayMs });
   const app = createApp({
     db: fake.db,
     config: { ...testConfig, ...overrides },
     log: () => undefined,
     sendLoginCode: async (to, code) => {
+      if (failuresLeft > 0) {
+        failuresLeft -= 1;
+        throw new Error("email_provider_error_500");
+      }
       sent.push({ to, code });
     },
     sendContactMessage: async (input) => {

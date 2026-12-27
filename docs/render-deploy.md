@@ -23,7 +23,12 @@ Check on GitHub that `.env` is not in the repo. `pnpm install` creates `pnpm-loc
 4. Open `https://<service>.onrender.com/health`: it must show `ok`.
 5. Mobile: set `EXPO_PUBLIC_API_URL` to that URL.
 
-## 3. Later
+## 3. Before the first deploy after D57
+1. On the API service, Environment: delete `ALLOW_DEV_CODE`. The server refuses to start on Render while it is `true`.
+2. Set `EMAIL_TRANSPORT` (`gmail` or `resend`) and `EMAIL_FROM`, so real sign-in codes are sent.
+3. Deploy by hand, then sign in once with a real code.
+
+## 4. Later
 - Task 2: add the first Prisma migration, then add `pnpm --filter api migrate:deploy` before `start`
   (paid instances: use `preDeployCommand`).
 - Before real users: paid web service and paid Postgres; add staging (branch `staging`) and production (branch `main`)

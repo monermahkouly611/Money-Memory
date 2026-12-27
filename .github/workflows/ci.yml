@@ -8,6 +8,10 @@ on:
   push:
     branches: [develop, main]
 
+# The checks only read the code; they never need to write to the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -55,3 +59,7 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm --filter api exec prisma migrate status
+      - name: Same-moment requests on a real database
+        run: pnpm --filter api... build && pnpm --filter api exec vitest run test/races.db.test.ts
+        env:
+          RACE_TEST: "1"

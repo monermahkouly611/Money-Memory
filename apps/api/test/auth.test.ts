@@ -39,6 +39,31 @@ describe("sign-in", () => {
     await request(ctx2.app).post("/v1/auth/verify").send({ email: "a@example.com", code: c2 }).expect(400);
   });
 
+  it("still allows only 5 tries when many guesses arrive at the same moment", async () => {
+    const ctx = setup({}, { delayMs: 15 });
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    const code = ctx.sent[0]?.code ?? "";
+    const wrong = code === "000000" ? "111111" : "000000";
+    const answers = await Promise.all(
+      Array.from({ length: 40 }, () => request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code: wrong })),
+    );
+    expect(answers.filter((r) => r.status === 400)).toHaveLength(5);
+    expect(answers.filter((r) => r.status === 429)).toHaveLength(35);
+    // Even the right code is refused once the tries are gone.
+    await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code }).expect(429);
+  });
+
+  it("signs in when the right code is the fifth try", async () => {
+    const ctx = setup();
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    const code = ctx.sent[0]?.code ?? "";
+    const wrong = code === "000000" ? "111111" : "000000";
+    for (let i = 0; i < 4; i += 1) {
+      await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code: wrong }).expect(400);
+    }
+    await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code }).expect(200);
+  });
+
   it("rejects an expired code", async () => {
     const ctx = setup();
     await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
@@ -55,6 +80,23 @@ describe("sign-in", () => {
       await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
     }
     await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(429);
+  });
+
+  it("never sends more than 5 codes when many requests arrive at the same moment", async () => {
+    const ctx = setup({}, { delayMs: 15 });
+    await Promise.all(
+      Array.from({ length: 20 }, () => request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" })),
+    );
+    expect(ctx.sent.length).toBeLessThanOrEqual(5);
+  });
+
+  it("a code whose email failed to send does not count towards the limit", async () => {
+    const ctx = setup({}, { failSends: 6 });
+    for (let i = 0; i < 6; i += 1) {
+      await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(502);
+    }
+    expect(ctx.tables.loginCode.rows).toHaveLength(0);
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
   });
 
   it("signup needs 18+, terms and the financial-data consent to be true, and a valid token", async () => {
@@ -86,6 +128,9 @@ describe("sign-in", () => {
     expect(() =>
       loadConfig({ DATABASE_URL: "x", SESSION_SECRET: "x".repeat(20), APP_ENV: "production", ALLOW_DEV_CODE: "true" }),
     ).toThrow();
+    const hosted = { DATABASE_URL: "x", SESSION_SECRET: "x".repeat(20), RENDER: "true" };
+    expect(() => loadConfig({ ...hosted, ALLOW_DEV_CODE: "true" })).toThrow(/local computer only/);
+    expect(loadConfig(hosted).devCodeEnabled).toBe(false);
   });
 
   it("requires a session for /me and deletes the account with its data", async () => {
@@ -101,6 +146,18 @@ describe("sign-in", () => {
     await request(ctx.app).delete("/v1/me").set("Authorization", `Bearer ${token}`).expect(204);
     expect(ctx.tables.transaction.rows).toHaveLength(0);
     await request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${token}`).expect(401);
+  });
+
+  it("sign-out and account deletion never touch another user's session", async () => {
+    const ctx = setup();
+    const a = await signUp(ctx, "a@example.com");
+    const b = await signUp(ctx, "b@example.com");
+    const c = await signUp(ctx, "c@example.com");
+    await request(ctx.app).post("/v1/auth/logout").set("Authorization", `Bearer ${a}`).expect(204);
+    await request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${a}`).expect(401);
+    await request(ctx.app).delete("/v1/me").set("Authorization", `Bearer ${b}`).expect(204);
+    const me = await request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${c}`).expect(200);
+    expect(me.body.email).toBe("c@example.com");
   });
 
   it("delete account also removes the sign-in codes stored for the email", async () => {
