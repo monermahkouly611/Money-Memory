@@ -1,0 +1,30 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": [
+        "SITE_ENV",
+        "SITE_URL",
+        "SITE_CONTACT_EMAIL",
+        "SITE_APP_STORE_URL",
+        "SITE_PLAY_URL",
+        "SITE_SALES",
+        "SITE_CHECKOUT_URL",
+        "SITE_CANCEL_URL",
+        "SITE_PHONE",
+        "LEGAL_NAME",
+        "LEGAL_ID",
+        "LEGAL_ADDRESS",
+        "PRIVACY_EMAIL",
+        "LEGAL_EMAIL_PROVIDER",
+        "LEGAL_EFFECTIVE_DATE",
+        "TERMS_VERSION",
+        "PRIVACY_VERSION"
+      ]
+    },
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "../mobile/src/theme.ts"]
+    }
+  }
+}
