@@ -1,6 +1,7 @@
 import type { Locale } from "@money-memory/shared";
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_LOCALE, isRtlLocale, translate } from "./index";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { readSetting, writeSetting } from "../lib/storage";
+import { DEFAULT_LOCALE, LOCALES, isRtlLocale, translate } from "./index";
 
 interface LocaleContextValue {
   locale: Locale;
@@ -12,14 +13,24 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  useEffect(() => {
+    void readSetting("mm.locale").then((saved) => {
+      const known = LOCALES.find((code) => code === saved);
+      if (known) setLocaleState(known);
+    });
+  }, []);
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    void writeSetting("mm.locale", next);
+  }, []);
   const t = useCallback(
     (key: string, params?: Record<string, string | number>) => translate(locale, key, params),
     [locale],
   );
   const value = useMemo<LocaleContextValue>(
     () => ({ locale, setLocale, rtl: isRtlLocale(locale), t }),
-    [locale, t],
+    [locale, setLocale, t],
   );
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }

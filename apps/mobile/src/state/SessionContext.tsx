@@ -2,7 +2,9 @@ import { createContext, useContext } from "react";
 
 /** What the screens inside the signed-in area can do about the session. */
 export interface SessionApi {
-  /** Forget the session on this phone and go back to sign-in. */
+  /** Sign out here and on the server, and go back to sign-in. */
+  signOut: () => void;
+  /** The server already ended the session (deleted account): only go back to sign-in. */
   endSession: () => void;
 }
 

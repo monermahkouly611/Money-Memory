@@ -1,11 +1,12 @@
 import { CONTACT_MESSAGE_MAX, CONTACT_MESSAGE_MIN } from "@money-memory/shared";
 import { useState } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { ApiError, contactApi } from "../api/client";
 import { errorKey } from "../api/errors";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useNav } from "../nav/NavProvider";
-import { colors, radius, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { Header } from "../ui/kit";
 import { AppText, Button, Card, Screen, useDir } from "../ui/primitives";
 
@@ -13,6 +14,8 @@ type Status = "idle" | "sending" | "sent";
 
 /** Write to the app's owner. The reply comes to the account's email. The message is not stored by the app. */
 export function ContactScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const dir = useDir();
   const nav = useNav();
@@ -92,7 +95,7 @@ export function ContactScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   input: {
     minHeight: 160,
     borderRadius: radius.md,
@@ -102,4 +105,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlignVertical: "top",
   },
-});
+}));

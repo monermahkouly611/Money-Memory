@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Text, TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { parseISODate, todayISO } from "../lib/dates";
 import { agorotToInputText, parseAmountToAgorot } from "../lib/money";
@@ -15,8 +15,10 @@ import {
   type Repeat,
 } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
+import { useReminders } from "../state/RemindersProvider";
 import { useEntries } from "../state/EntriesProvider";
-import { colors, radius, spacing } from "../theme";
+import { radius, spacing } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { DateField } from "../ui/DateField";
 import { Header, IconCircle } from "../ui/kit";
 import { AppText, Button, Card, Chip, ChipRow, Field, Row, Screen } from "../ui/primitives";
@@ -43,6 +45,8 @@ export function EntryFormScreen({
   prefill?: Partial<EntryDraft>;
   onClose: (result?: "saved" | "deleted") => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const nav = useNav();
   const { obligations, transactions, save, remove } = useEntries();
@@ -90,6 +94,8 @@ export function EntryFormScreen({
   const [planNumber, setPlanNumber] = useState(start.installmentNumber != null ? String(start.installmentNumber) : "1");
   const [planTotal, setPlanTotal] = useState(start.installmentTotal != null ? String(start.installmentTotal) : "");
   const [errors, setErrors] = useState<FormErrors>({});
+  const reminders = useReminders();
+  const remindersOn = reminders.prefs.enabled && reminders.permission === "granted";
   const [saving, setSaving] = useState(false);
 
   const obligation = isObligationKind(kind);
@@ -171,16 +177,7 @@ export function EntryFormScreen({
           <Row style={styles.quickRow}>
             <View style={styles.quickCard}>
               <Card style={styles.quickInner}>
-                <IconCircle glyph="📷" tone="neutral" />
-                <AppText variant="heading">{t("form.scanReceipt")}</AppText>
-                <AppText variant="caption" color={colors.textMuted}>
-                  {t("form.scanSoon")}
-                </AppText>
-              </Card>
-            </View>
-            <View style={styles.quickCard}>
-              <Card style={styles.quickInner}>
-                <IconCircle glyph="💬" />
+                <IconCircle glyph="chat" />
                 <AppText variant="heading">{t("form.pasteSms")}</AppText>
                 <Button small variant="secondary" label={t("form.pasteSmsOpen")} onPress={() => nav.push({ name: "sms" })} />
               </Card>
@@ -310,15 +307,14 @@ export function EntryFormScreen({
         {obligation ? (
           <>
             <AppText variant="label">{t("form.reminders")}</AppText>
-            <AppText color={colors.textMuted}>{t("form.remindersText")}</AppText>
+            <AppText color={colors.textMuted}>{t(remindersOn ? "form.remindersText" : "form.remindersOff")}</AppText>
+            {remindersOn ? null : (
+              <Button small variant="secondary" label={t("reminder.turnOn")} onPress={() => void reminders.update({ enabled: true })} />
+            )}
           </>
         ) : null}
       </Card>
 
-      <Card style={styles.tip}>
-        <AppText variant="heading">{t("form.tipTitle")}</AppText>
-        <AppText color={colors.textMuted}>{t("form.tipText")}</AppText>
-      </Card>
 
       <Button label={t("form.save")} onPress={submit} disabled={saving} />
       {editing ? <Button variant="danger" label={t("common.delete")} onPress={confirmDelete} /> : null}
@@ -326,7 +322,7 @@ export function EntryFormScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   quickRow: { gap: spacing.md },
   quickCard: { flex: 1 },
   quickInner: { alignItems: "center", gap: spacing.sm },
@@ -346,5 +342,4 @@ const styles = StyleSheet.create({
   quickAmounts: { justifyContent: "center", gap: spacing.sm, flexWrap: "wrap" },
   planRow: { gap: spacing.md },
   planField: { flex: 1 },
-  tip: { backgroundColor: colors.accentSoft, borderRadius: radius.lg },
-});
+}));

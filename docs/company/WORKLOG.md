@@ -9,4 +9,5 @@
 | 5 | Add to D46: squash-merge and delete the branch after each merge | CEO (owner's order) | - | in review (PR) | - | - |
 | 6 | Full accessibility scan of the app against IS 5568 level AA, then a fix plan | CEO (owner's order) | - | in review (PR): code scan done, 8 fixes; phone screen-reader test still open | - | - |
 | 7 | App features: phone reminders, date picker, donut chart | Technology | - | held | Install the 4 approved packages | - |
-| 8 | Check the app against the OWASP Top 10 and fix what is urgent; "do what you see is fit but add every change to GitHub" (27 Dec) | CEO (owner's order) | D57 | in review (PR) | - | Tests for requests sent together, also on a real PostgreSQL in CI |
+| 8 | Check the app against the OWASP Top 10 and fix what is urgent; "do what you see is fit but add every change to GitHub" (27 Dec) | CEO (owner's order) | D57 | closed: merged to develop, not deployed yet | - | Tests for requests sent together, also on a real PostgreSQL in CI |
+| 9 | Merge the waiting pull requests #9 to #12 into develop ("do that is best", 27 Dec) | CEO (owner's order) | - | closed | Try the app on a real phone before a release | CI green on the merged code |

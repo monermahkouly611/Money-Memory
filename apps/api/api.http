@@ -80,6 +80,10 @@ Content-Type: application/json
 { "kind": "bill", "name": "Ghost", "amountAgorot": 1000, "dueDate": "2026-12-31" }
 
 ### 12. Mark paid (use a real id from step 8): expect 200; a monthly bill returns the next one in "next"
+POST {{api}}/obligations/PASTE_ID/undo-done
+Authorization: Bearer {{token}}
+
+### Mark paid (undo is above; 409 next_paid when the next bill was already paid)
 POST {{api}}/obligations/PASTE_ID/done
 Authorization: Bearer {{token}}
 

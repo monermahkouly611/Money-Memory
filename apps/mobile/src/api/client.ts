@@ -19,11 +19,18 @@ export function legalPageUrl(doc: "privacy" | "terms" | "accessibility", locale:
   return `${BASE_URL}/${doc}?lang=${locale === "en" ? "en" : "he"}`;
 }
 
-/** Session token lives in memory only for now, so the user signs in again after closing the app. */
+/** Copy of the session token used for requests. auth.ts keeps the saved one in the phone's secure storage. */
 let sessionToken: string | null = null;
 
 export function setSessionToken(token: string | null): void {
   sessionToken = token;
+}
+
+/** Called when the server no longer accepts the saved session, so the app can go back to sign-in. */
+let onSessionExpired: (() => void) | null = null;
+
+export function setSessionExpiredHandler(handler: (() => void) | null): void {
+  onSessionExpired = handler;
 }
 
 export class ApiError extends Error {
@@ -49,6 +56,7 @@ const V1 = "/v1";
 
 export async function apiRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (!BASE_URL) throw new ApiError(0, "api_url_missing");
+  const tokenUsed = sessionToken;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
   let response: Response;
@@ -75,6 +83,8 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
     data = null;
   }
   if (!response.ok) {
+    // Only the session that was refused may be ended, not one that started meanwhile.
+    if (response.status === 401 && tokenUsed !== null && tokenUsed === sessionToken) onSessionExpired?.();
     throw new ApiError(response.status, errorCodeOf(data));
   }
   return data as T;
@@ -102,6 +112,8 @@ export const entriesApi = {
   restoreSubscription: (id: string) => apiRequest<ObligationDto>("POST", `/obligations/${id}/restore`),
   markDone: (id: string) =>
     apiRequest<{ done: ObligationDto; next: ObligationDto | null }>("POST", `/obligations/${id}/done`),
+  undoDone: (id: string) =>
+    apiRequest<{ item: ObligationDto; removedId: string | null }>("POST", `/obligations/${id}/undo-done`),
   listTransactions: () => fetchAllPages<TransactionDto>("/transactions"),
   createTransaction: (input: TransactionInput) => apiRequest<TransactionDto>("POST", "/transactions", input),
   updateTransaction: (id: string, input: TransactionInput) =>

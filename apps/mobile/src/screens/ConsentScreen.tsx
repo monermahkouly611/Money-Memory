@@ -3,12 +3,13 @@ import { Alert, StyleSheet, View } from "react-native";
 import { recordConsent } from "../api/auth";
 import { errorKey } from "../api/errors";
 import { useLocale } from "../i18n/LocaleProvider";
-import { colors } from "../theme";
+import { useColors } from "../state/ThemeProvider";
 import { useOpenLegal } from "../ui/useOpenLegal";
 import { AppText, BackButton, Button, Card, Checkbox, Screen, useDir } from "../ui/primitives";
 
 /** All three boxes start unticked (CLAUDE.md "Never pre-tick any consent checkbox"). */
 export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; onBack: () => void }) {
+  const colors = useColors();
   const { t, locale } = useLocale();
   const dir = useDir();
   const [adult, setAdult] = useState(false);
@@ -49,11 +50,11 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
         <Checkbox checked={terms} onToggle={() => setTerms((v) => !v)}>
           <AppText style={dir.textAlign}>
             {`${t("consent.accept")} `}
-            <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("terms")}>
+            <AppText color={colors.accent} style={styles.link} onPress={() => openLegal("terms")}>
               {t("consent.termsLink")}
             </AppText>
             {` ${t("consent.and")}`}
-            <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("privacy")}>
+            <AppText color={colors.accent} style={styles.link} onPress={() => openLegal("privacy")}>
               {t("consent.privacyLink")}
             </AppText>
           </AppText>
@@ -61,7 +62,7 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
         <Checkbox checked={financial} onToggle={() => setFinancial((v) => !v)}>
           <AppText style={dir.textAlign}>
             {`${t("consent.financial")} `}
-            <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("privacy")}>
+            <AppText color={colors.accent} style={styles.link} onPress={() => openLegal("privacy")}>
               {t("consent.financialLink")}
             </AppText>
           </AppText>
@@ -70,10 +71,10 @@ export function ConsentScreen({ onAccepted, onBack }: { onAccepted: () => void; 
       {/* The same links again outside the checkboxes: a screen reader reads each checkbox as one control,
           so links nested inside it cannot be opened on their own. */}
       <View style={[dir.row, styles.links]}>
-        <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("terms")}>
+        <AppText color={colors.accent} style={styles.link} onPress={() => openLegal("terms")}>
           {t("consent.termsLink")}
         </AppText>
-        <AppText color={colors.primary} style={styles.link} onPress={() => openLegal("privacy")}>
+        <AppText color={colors.accent} style={styles.link} onPress={() => openLegal("privacy")}>
           {t("consent.privacyLink")}
         </AppText>
       </View>

@@ -1,16 +1,20 @@
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate } from "../lib/dates";
+import { priceIncrease } from "../lib/insights";
 import { formatAgorot } from "../lib/money";
 import { monthlyEquivalent, subscriptionStats, yearlyEquivalent } from "../lib/summary";
 import type { Obligation } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
-import { colors, spacing } from "../theme";
+import { spacing } from "../theme";
+import { makeStyles, useColors } from "../state/ThemeProvider";
 import { EmptyCard, Header, IconCircle, SectionTitle, StatCard, Tag, kindGlyph } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
 
 export function SubscriptionsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { t } = useLocale();
   const nav = useNav();
   const { obligations, cancelSubscription, restoreSubscription, loading, loadError, retry } = useEntries();
@@ -53,14 +57,16 @@ export function SubscriptionsScreen() {
           {stats.active.length === 0 ? (
             <EmptyCard text={t("subs.empty")} />
           ) : (
-            stats.active.map((item) => (
+            stats.active.map((item) => {
+              const up = priceIncrease(item, obligations);
+              return (
               <Card key={item.id}>
                 <Row style={styles.top}>
                   <IconCircle glyph={kindGlyph("subscription")} />
                   <View style={styles.grow}>
                     <AppText variant="heading">{item.name}</AppText>
                     <Row style={styles.tags}>
-                      <Tag label={t(`repeat.${item.repeat}`)} tone="purple" />
+                      <Tag label={t(`repeat.${item.repeat}`)} tone="accent" />
                       <AppText variant="caption" color={colors.textMuted}>
                         {t("subs.renews", { date: formatDate(item.dueDate) })}
                       </AppText>
@@ -75,6 +81,9 @@ export function SubscriptionsScreen() {
                     ) : null}
                   </View>
                 </Row>
+                {up ? (
+                  <Tag label={t("subs.priceUp", { from: formatAgorot(up.fromAgorot), to: formatAgorot(up.toAgorot) })} tone="amber" />
+                ) : null}
                 <Row style={styles.actions}>
                   <View style={styles.grow}>
                     <Button
@@ -89,7 +98,8 @@ export function SubscriptionsScreen() {
                   </View>
                 </Row>
               </Card>
-            ))
+              );
+            })
           )}
 
           {stats.cancelled.length > 0 ? (
@@ -129,11 +139,11 @@ export function SubscriptionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { gap: spacing.md },
+const useStyles = makeStyles((colors) => ({
+  row: { gap: spacing.md, alignItems: "stretch" },
   top: { alignItems: "center", gap: spacing.md },
   grow: { flex: 1, gap: spacing.xs },
   tags: { alignItems: "center", gap: spacing.sm },
   actions: { gap: spacing.sm },
   saved: { backgroundColor: colors.incomeSoft },
-});
+}));

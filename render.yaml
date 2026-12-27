@@ -16,7 +16,7 @@ services:
     plan: free            # sleeps when idle: use a paid plan for production
     branch: develop
     autoDeploy: false     # deploy by hand only, after a release (D46)
-    buildCommand: corepack enable && pnpm install --no-frozen-lockfile && pnpm --filter api... build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter api... build
     startCommand: pnpm --filter api migrate:deploy && pnpm --filter api start
     healthCheckPath: /health
     envVars:

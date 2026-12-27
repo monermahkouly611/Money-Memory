@@ -63,6 +63,7 @@ Response time promised in the policy: 30 days.
 - Session tokens are random and stored only as hashes.
 - HTTPS everywhere (Render). Security headers set on every API answer.
 - Every query on user data filters by the signed-in user. Cross-user tests expect 404.
+- On the phone (secure storage): session token, language, theme, reminder settings, and short hashes of dismissed insights. Scheduled reminders hold the name and amount only if the person switched that on. Nothing here is sent to the server; sign out removes the token and the reminders.
 - Logs contain no amounts, names, emails, codes or tokens (tested).
 - Secrets only in environment variables, never in code.
 - Database backups and access rules: [TO CONFIRM], free plan has no backups. Upgrade before real users.

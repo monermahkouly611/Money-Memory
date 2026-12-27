@@ -32,6 +32,8 @@ interface EntriesApi {
   restoreSubscription: (id: string) => Promise<boolean>;
   /** Marks a bill as paid or a debt as received. The server creates the next bill of a repeating bill. */
   markDone: (id: string) => Promise<boolean>;
+  /** Puts a bill back to unpaid and removes the next bill it created. */
+  undoDone: (id: string) => Promise<boolean>;
 }
 
 const EntriesContext = createContext<EntriesApi | null>(null);
@@ -95,16 +97,8 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
       try {
         const wantsObligation = isObligationKind(draft.kind);
         const sameSource = editing !== undefined && (editing.source === "obligation") === wantsObligation;
-        // Changing between a bill/debt and income/spending means deleting the old entry and creating a new one.
-        if (editing && !sameSource) {
-          if (editing.source === "obligation") {
-            await entriesApi.deleteObligation(editing.id);
-            setObligations((prev) => prev.filter((o) => o.id !== editing.id));
-          } else {
-            await entriesApi.deleteTransaction(editing.id);
-            setTransactions((prev) => prev.filter((x) => x.id !== editing.id));
-          }
-        }
+        // Changing between a bill/debt and income/spending means a new entry. It is created first and the old one is
+        // deleted after, so a lost connection in between can never lose the entry.
         const existingId = editing && sameSource ? editing.id : undefined;
 
         if (isObligationKind(draft.kind)) {
@@ -141,13 +135,14 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
             prev.some((x) => x.id === saved.id) ? prev.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...prev],
           );
         }
+        if (editing && !sameSource) return await remove(editing);
         return true;
       } catch (error) {
         fail(error);
         return false;
       }
     },
-    [fail],
+    [fail, remove],
   );
 
   const replaceObligation = useCallback((saved: Obligation) => {
@@ -197,6 +192,20 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
     [fail],
   );
 
+  const undoDone = useCallback(
+    async (id: string) => {
+      try {
+        const { item, removedId } = await entriesApi.undoDone(id);
+        setObligations((prev) => prev.filter((o) => o.id !== removedId).map((o) => (o.id === item.id ? item : o)));
+        return true;
+      } catch (error) {
+        fail(error);
+        return false;
+      }
+    },
+    [fail],
+  );
+
   const value = useMemo<EntriesApi>(
     () => ({
       obligations,
@@ -207,10 +216,11 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
       save,
       remove,
       markDone,
+      undoDone,
       cancelSubscription,
       restoreSubscription,
     }),
-    [obligations, transactions, loading, loadError, load, save, remove, markDone, cancelSubscription, restoreSubscription],
+    [obligations, transactions, loading, loadError, load, save, remove, markDone, undoDone, cancelSubscription, restoreSubscription],
   );
   return <EntriesContext.Provider value={value}>{children}</EntriesContext.Provider>;
 }

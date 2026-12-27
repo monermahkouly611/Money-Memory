@@ -7,8 +7,10 @@ import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { usePlan } from "../state/PlanProvider";
 import { useSession } from "../state/SessionContext";
-import { colors } from "../theme";
+import { useColors } from "../state/ThemeProvider";
 import { useOpenLegal } from "../ui/useOpenLegal";
+import { AppearanceSettings } from "../ui/AppearanceSettings";
+import { ReminderSettings } from "../ui/ReminderSettings";
 import { Header, SectionTitle } from "../ui/kit";
 import { AppText, Button, Card, LanguageSwitcher } from "../ui/primitives";
 import { Screen } from "../ui/primitives";
@@ -16,6 +18,7 @@ import { Screen } from "../ui/primitives";
 const APP_VERSION = "1.0";
 
 export function AccountScreen() {
+  const colors = useColors();
   const { t } = useLocale();
   const nav = useNav();
   const session = useSession();
@@ -79,10 +82,8 @@ export function AccountScreen() {
         <LanguageSwitcher />
       </Card>
 
-      <Card>
-        <AppText variant="heading">{t("account.reminders")}</AppText>
-        <AppText color={colors.textMuted}>{t("account.remindersText")}</AppText>
-      </Card>
+      <AppearanceSettings />
+      <ReminderSettings />
 
       <Card>
         <AppText variant="heading">{t("account.contact")}</AppText>
@@ -100,7 +101,7 @@ export function AccountScreen() {
       </Card>
 
       <View>
-        <Button variant="secondary" label={t("account.signOut")} onPress={() => session.endSession()} />
+        <Button variant="secondary" label={t("account.signOut")} onPress={() => session.signOut()} />
       </View>
       <Button variant="danger" label={t("account.delete")} onPress={confirmDelete} />
       <AppText variant="caption" color={colors.textSubtle}>
