@@ -59,12 +59,12 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - Logs never contain amounts, names, emails, codes or tokens.
 
 ## How we work
-- Before a change to more than one file: write a short plan and wait for approval.
+- Before a change to more than one file: write a short plan and get it approved by the architect (D58). Ask the owner as well when the change alters scope or a decision, costs money, needs a new package, deletes something, or reaches real users.
 - One task from `docs/tasks.md` at a time. Small steps; run `pnpm test` after each.
 - Ask before installing any new package.
 - Branches and releases (D46):
   - Every new task (a feature, a category, a deletion, any change) gets its own branch from `develop`, named `<type>/<short-name>` (for example `feat/reminders`, `fix/consent-text`). Never commit a task directly to `develop` or `main`.
-  - Only when the task is finished and ready to merge, open a PR from its branch to `develop`. CI (`.github/workflows/ci.yml`: typecheck, tests, migrations on a fresh Postgres) must pass before merging (D48).
+  - Only when the task is finished and ready to merge, open a PR from its branch to `develop`. CI (`.github/workflows/ci.yml`: typecheck, tests, migrations on a fresh Postgres) must pass before merging (D48). Merging to `develop` needs no question to the owner when the architect approved the exact commit and CI is green; tell the owner afterwards (D58).
   - After merging, delete the task branch (D48).
   - Do not open a PR from `develop` to `main` right after a merge. Open it only when a planned group of tasks is all merged to `develop` and has sat there for several days (at least 3) with no new problems.
   - Only after that PR is merged: deploy the server (through `gh` and Render) and build the app.
@@ -77,15 +77,17 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - When I ask to add, change or remove a rule here: update this file, then log it in `docs/decisions.md` ("CLAUDE.md updated: ...").
 - If you make the same mistake twice, propose a new rule for this file.
 
-## Company structure (D45)
-- Org file: `docs/company/ORG.md`; state: `docs/company/COMPANY-BRAIN.md`; tasks: `docs/company/WORKLOG.md`.
-- The main session is the CEO. The CEO does not do tasks and does not run subagents. It hands each task to the manager who owns that area and oversees the work.
-- Managers work the same way: they hand items to their workers and supervise them. They do not do the work themselves.
-- Every approval goes through the CEO only: opening and closing sessions, archiving a session, firing a worker. The owner does not give approvals to managers or workers.
-- A new manager needs the owner's approval, given to the CEO. Every manager has a named role.
-- Models (D47): the CEO and every manager run on Opus 5.5 (`claude-opus-5-5`). A worker runs on Sonnet 5.5 (`claude-sonnet-5-5`) for any task that is not trivial; Haiku 5.5 (`claude-haiku-5-5`) only for a very simple task (for example a text fix, one translation key, a one-line config change). The manager says which in the plan, and the CEO approves it with the plan. When in doubt, Sonnet 5.5. Check the model of every new session right after it opens.
-- Each manager has exactly one worker at a time, never two.
-- A manager must always have at least one active worker session under it. A manager left with no workers is closed or given a worker, with the CEO's approval (closing a manager also needs the owner's approval).
+## Company structure (D58)
+- One company, on GitHub. Org file: `docs/company/ORG.md`; state: `docs/company/COMPANY-BRAIN.md`; tasks: `docs/company/WORKLOG.md`. How to run it: the `money-memory-company` skill.
+- The CEO is the main chat with the owner. It hands each task to the manager who owns the area, checks the outcome and reports to the owner. The owner talks only to the CEO.
+- Managers and workers are temporary helpers (subagents), defined in `.claude/agents/`. They open for a task and close when it ends. With no work, nothing is open. There are no permanent manager or worker chats.
+- A manager (`group-lead`) writes the plan, briefs its worker and reads the real diff and test output. It does not make the change itself and writes no files. If it cannot open a helper, the CEO opens it for the manager.
+- A manager has at most one worker at a time, never two: `worker`, or `quick-worker` for a very simple task (for example a text fix or one translation key). The plan says which. When in doubt, `worker`.
+- The architect (`architect`, read-only) approves every plan before work starts and the exact commit before it is merged. Its approval is never the owner's yes.
+- The CEO may do a very small job itself (a text fix, a note, a check) without a manager and a worker, and tells the owner each time. The architect still checks the result before it is merged. Never sign-in, permissions, money, personal data, the database, legal or consent texts, or a change to these rules.
+- Models: CEO, managers and architect on Opus 5.6 (`claude-opus-5-6`), worker on Sonnet 5.6 (`claude-sonnet-5-6`), quick worker on Haiku 5.5 (`claude-haiku-5-5`).
+- The CEO writes the company files, the hours in `docs/tasks.md` and the decision log, from the manager's report, on the task's branch before the architect checks the result.
+- Only the owner approves: opening or closing a manager role, a release, a deploy, an app build, a payment, a new package, any deletion (a feature, files, data or an account; not a task branch that was merged), and any change to these rules.
 
 ## Never
 - Secrets, API keys or passwords in code or in this file. Use `.env` (in `.gitignore`); keep `.env.example` without real values.

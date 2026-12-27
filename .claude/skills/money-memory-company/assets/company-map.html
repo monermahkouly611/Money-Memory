@@ -15,17 +15,19 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 10px
 .you{background:var(--tint);border-radius:12px;padding:14px 18px}.you ul{margin:6px 0 0;padding-left:1.2em}
 </style></head><body><main>
 <h1>Money Memory company map</h1>
-<p class="soft">How the company works. Who is open right now is written in docs/company/ORG.md.</p>
+<p class="soft">How the company works. Which manager roles exist is written in docs/company/ORG.md.</p>
 <ol class="chain">
 <li><b>You, the owner</b>You talk only to the CEO.</li>
-<li><b>CEO</b><span class="model">Opus 5.5</span><br>Gets your task, gives it to the right manager, reports back to you.</li>
-<li><b>Manager, one for each area with waiting work</b><span class="model">Opus 5.5</span><br>Writes the plan and checks the finished work.</li>
-<li><b>Worker, exactly one for each manager</b><span class="model">Sonnet 5.5</span>, or Haiku 5.5 for a very simple task<br>Makes the change and tests it.</li>
+<li><b>CEO: your main chat</b><span class="model">Opus 5.6</span><br>Gets your task, gives it to the right manager, reports back to you. Does very small jobs itself, and tells you.</li>
+<li><b>Manager: a temporary helper</b><span class="model">Opus 5.6</span><br>Writes the plan and checks the finished work.</li>
+<li><b>Worker: a temporary helper, one at a time</b><span class="model">Sonnet 5.6</span>, or Haiku 5.5 for a very simple task<br>Makes the change and tests it.</li>
 </ol>
+<p style="margin-top:18px"><b>The architect</b> (<span class="model">Opus 5.6</span>) stands beside them. It only reads: it approves the plan before work starts, and the result before it is added to the project.</p>
+<p>Helpers open for a task and close when it ends. With no work, nothing is open.</p>
 <h2>What happens to a task</h2>
-<ol class="path"><li>You tell the CEO.</li><li>The manager writes a plan, and it is approved.</li><li>The worker does it on its own branch (a separate copy of the code).</li><li>The manager reads the real change and the test results.</li><li>Automatic checks pass, and you say yes to adding it to the project.</li><li>After a group of tasks has been quiet for 3 days, you decide about a release.</li></ol>
+<ol class="path"><li>You tell the CEO.</li><li>The manager writes a plan, and the architect approves it.</li><li>The worker does it on its own branch (a separate copy of the code).</li><li>The manager reads the real change and the test results.</li><li>The architect approves the result, and the automatic checks pass.</li><li>The CEO adds it to <b>develop</b>, the main working version, and tells you.</li><li>After a group of tasks has been quiet for 3 days, you decide about a release.</li></ol>
 <h2>What needs your yes</h2>
-<div class="you"><ul><li>Opening or closing a manager</li><li>Adding a finished change to the project</li><li>A release, or building the app (up to 15 builds a month for Android and 15 for iPhone)</li><li>A new package</li><li>Anything that costs money, and any terms to accept</li></ul></div>
+<div class="you"><ul><li>Opening or closing a manager</li><li>Deleting something: a feature, files, data or an account</li><li>A change to the company's rules</li><li>A release, or building the app (up to 15 builds a month for Android and 15 for iPhone)</li><li>A new package</li><li>Anything that costs money, and any terms to accept</li></ul></div>
 <h2>Possible managers</h2>
 <table><tr><th>Area</th><th>Takes care of</th></tr>
 <tr><td>App and server</td><td>The phone app, the server, the database</td></tr><tr><td>Product</td><td>What to build, and in what order</td></tr><tr><td>Design</td><td>How it looks and flows</td></tr><tr><td>Security and privacy</td><td>Sign-in, personal data, policies</td></tr><tr><td>Testing</td><td>Checks on real phones, accessibility</td></tr><tr><td>Business</td><td>Costs, partners, questions for a lawyer</td></tr><tr><td>Marketing</td><td>Store pages and videos</td></tr><tr><td>Operations</td><td>Company files, accounts, renewal dates</td></tr></table>
