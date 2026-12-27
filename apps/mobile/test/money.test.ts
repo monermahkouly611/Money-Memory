@@ -51,4 +51,27 @@ describe("amounts in bank messages", () => {
     expect(parseSms("Paid ILS 1.200,50 at Shop")).toBeNull();
     expect(parseSms("חויבת 1,2345 ש\"ח")).toBeNull();
   });
+
+  it.each(["סכום 45.90 ₪ 27.12", "45.90 ₪ 27.12 בבית עסק", "45.90 ILS 27.12.26"])(
+    "prefers the number before the sign over a dotted date after it: %s",
+    (text) => {
+      expect(parseSms(text)?.amountAgorot).toBe(4_590);
+    },
+  );
+
+  it.each([
+    ["בכרטיס 1234 ₪45.90", 4_590],
+    ["27.12 ₪45.90", 4_590],
+    ["₪45.90, balance 5,000 ש\"ח", 4_590],
+    ["₪27.12", 2_712],
+  ])("still reads the amount after the sign: %s", (text, agorot) => {
+    expect(parseSms(text)?.amountAgorot).toBe(agorot);
+  });
+
+  it.each(["₪1.200,50 ... balance 5,000 ש\"ח", "חויבת 1,2345 ש\"ח, יתרה 100 ש\"ח"])(
+    "does not take another amount when the first one is unclear: %s",
+    (text) => {
+      expect(parseSms(text)).toBeNull();
+    },
+  );
 });
