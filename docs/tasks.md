@@ -98,6 +98,10 @@ Throwaway Expo app, not part of the product.
 - Done when: "1,200" and "١٬٢٠٠" are read as 1,200; nothing leaves the screen at 320 px in he, ar and en; too many sign-in requests from one address answer 429 once the server setting is on; "Sign out on all devices" ends every session of this person and nobody else's; `/delete-account` opens in Hebrew and English.
 - Actual: about 0.6 h (work by the helpers, without the owner's time).
 
+## 11. More answers from the assistant (D61, 27 Dec 2026)
+- Done when: every suggested question works in he, ar and en; an unclear question or amount is never answered with a guess; nothing is saved or sent.
+- Actual: about 0.4 h (work by the helpers, without the owner's time).
+
 ## After 1.0 (not now)
 Version 1.1 by RICE: subscriptions screen, action cards, budgets, snooze, Apple and Google sign-in, savings tips, savings goal, email reminders.
 Version 2.0: receipt and SMS scanning, AI assistant, paid plan, website, in-app export.
