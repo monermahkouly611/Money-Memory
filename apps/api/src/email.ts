@@ -13,12 +13,16 @@ export type EmailTransport = (email: OutgoingEmail) => Promise<void>;
 
 type Fetch = typeof fetch;
 
+/** A mail service that does not answer must not keep the person waiting. */
+const EMAIL_TIMEOUT_MS = 10_000;
+
 /** Resend's HTTP API. Needs EMAIL_PROVIDER_API_KEY and EMAIL_FROM on a domain verified in Resend. */
 export function createResendTransport(config: Config, fetchImpl: Fetch = fetch): EmailTransport {
   return async ({ to, subject, text, replyTo }) => {
     if (!config.emailApiKey || !config.emailFrom) throw new Error("email_not_configured");
     const response = await fetchImpl("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
       headers: { Authorization: `Bearer ${config.emailApiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: config.emailFrom, to: [to], subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
@@ -67,6 +71,7 @@ export function createGmailTransport(config: Config, fetchImpl: Fetch = fetch, n
     if (cached && now() < cached.expiresAt) return cached.token;
     const response = await fetchImpl("https://oauth2.googleapis.com/token", {
       method: "POST",
+      signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         client_id: config.gmail.clientId,
@@ -89,6 +94,7 @@ export function createGmailTransport(config: Config, fetchImpl: Fetch = fetch, n
     const send = async (token: string) =>
       fetchImpl("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
         method: "POST",
+        signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ raw: buildGmailRaw(config.emailFrom, email) }),
       });

@@ -38,25 +38,29 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     await db.loginCode.deleteMany({ where: { expiresAt: { lt: dayAgo } } });
     await db.session.deleteMany({ where: { expiresAt: { lt: dayAgo } } });
-    const recent = await db.loginCode.count({
-      where: { email, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
-    });
-    if (recent >= MAX_CODES_PER_HOUR) {
-      sendError(res, 429, "too_many_requests");
-      return;
-    }
     const code = config.devCodeEnabled ? DEV_CODE : generateCode();
-    await db.loginCode.create({
+    const created = await db.loginCode.create({
       data: {
         email,
         codeHash: hashCode(config.sessionSecret, email, code),
         expiresAt: new Date(Date.now() + CODE_TTL_MS),
       },
     });
+    // Counted after the row is stored: requests sent at the same moment see each other, so the limit holds.
+    const recent = await db.loginCode.count({
+      where: { email, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
+    });
+    if (recent > MAX_CODES_PER_HOUR) {
+      await db.loginCode.deleteMany({ where: { id: created.id } });
+      sendError(res, 429, "too_many_requests");
+      return;
+    }
     if (!config.devCodeEnabled) {
       try {
         await sendLoginCode(email, code);
       } catch {
+        // The person never got this code, so it must not count towards the hourly limit.
+        await db.loginCode.deleteMany({ where: { id: created.id } });
         sendError(res, 502, "email_failed");
         return;
       }
@@ -80,12 +84,17 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
       sendError(res, 400, "invalid_code");
       return;
     }
-    if (record.attempts >= MAX_CODE_ATTEMPTS) {
+    // Take one attempt before comparing, in a single database update. Checking first and counting afterwards
+    // would let many guesses sent at the same moment all pass the limit.
+    const attempt = await db.loginCode.updateMany({
+      where: { id: record.id, usedAt: null, attempts: { lt: MAX_CODE_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (attempt.count === 0) {
       sendError(res, 429, "too_many_attempts");
       return;
     }
     if (!safeEqualHex(record.codeHash, hashCode(config.sessionSecret, email, code))) {
-      await db.loginCode.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
       sendError(res, 400, "invalid_code");
       return;
     }

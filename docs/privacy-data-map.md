@@ -59,7 +59,7 @@ Response time promised in the policy: 30 days.
 
 ## 6. Security measures (Data Security Regulations 2017, basic level)
 
-- Sign-in without passwords. Codes: 6 digits, hashed, 10 minutes, single use, 5 attempts, 5 codes per hour per email.
+- Sign-in without passwords. Codes: 6 digits, hashed, 10 minutes, single use, 5 attempts (also when guesses arrive at the same moment), 5 codes per hour per email. The fixed test code cannot run on Render (D57).
 - Session tokens are random and stored only as hashes.
 - HTTPS everywhere (Render). Security headers set on every API answer.
 - Every query on user data filters by the signed-in user. Cross-user tests expect 404.

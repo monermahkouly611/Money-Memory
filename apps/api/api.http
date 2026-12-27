@@ -1,9 +1,9 @@
 ### Money Memory API: manual route checks (VS Code "REST Client" extension).
 ### All routes except /health live under /v1. Errors look like { "error": { "code", "message" } }.
-### Run the requests top to bottom. Use the dev server; the dev sign-in code is 123456.
+### Run the requests top to bottom. Use a local server with ALLOW_DEV_CODE=true; the sign-in code is then 123456.
 ### Never paste a real token into this file: set @token below only on your own machine and do not commit it.
 
-@host = https://money-memory-api-dev-8pfo.onrender.com
+@host = http://localhost:4000
 @api = {{host}}/v1
 @token = PASTE_TOKEN_HERE
 @email = test.user@example.com

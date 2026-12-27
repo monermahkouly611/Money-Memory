@@ -2,8 +2,8 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { setup, signUp } from "./helpers.js";
 
-async function twoUsers() {
-  const ctx = setup();
+async function twoUsers(delayMs = 0) {
+  const ctx = setup({}, { delayMs });
   const a = await signUp(ctx, "a@example.com");
   const b = await signUp(ctx, "b@example.com");
   const as = (t: string) => ({ Authorization: `Bearer ${t}` });
@@ -82,6 +82,14 @@ describe("savings goals", () => {
     await request(ctx.app).post(url).set(a).send({ amountAgorot: -40001 }).expect(400);
     await request(ctx.app).post(url).set(a).send({ amountAgorot: 0 }).expect(400);
     await request(ctx.app).post(url).set(a).send({ amountAgorot: 1.5 }).expect(400);
+  });
+
+  it("keeps every deposit when several arrive at the same moment", async () => {
+    const { ctx, a } = await twoUsers(15);
+    const created = await request(ctx.app).post("/v1/goals").set(a).send(goal).expect(201);
+    const url = `/v1/goals/${created.body.id}/deposit`;
+    await Promise.all(Array.from({ length: 20 }, () => request(ctx.app).post(url).set(a).send({ amountAgorot: 100 }).expect(200)));
+    expect((await request(ctx.app).get("/v1/goals").set(a).expect(200)).body.items[0].savedAgorot).toBe(2000);
   });
 
   it("rejects bad input", async () => {
