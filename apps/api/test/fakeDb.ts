@@ -3,8 +3,9 @@ import type { Db } from "../src/db.js";
 
 type Row = Record<string, unknown>;
 type Where = Record<string, unknown>;
+type Comparable = Date | number;
 
-function isOp(v: unknown): v is { gt?: Date; gte?: Date; lt?: Date } {
+function isOp(v: unknown): v is { gt?: Comparable; gte?: Comparable; lt?: Comparable; lte?: Comparable } {
   return typeof v === "object" && v !== null && !(v instanceof Date);
 }
 
@@ -12,10 +13,11 @@ function matches(row: Row, where: Where = {}): boolean {
   return Object.entries(where).every(([key, cond]) => {
     const value = row[key];
     if (isOp(cond)) {
-      const v = value as Date;
-      if (cond.gt && !(v > cond.gt)) return false;
-      if (cond.gte && !(v >= cond.gte)) return false;
-      if (cond.lt && !(v < cond.lt)) return false;
+      const v = value as Comparable;
+      if (cond.gt !== undefined && !(v > cond.gt)) return false;
+      if (cond.gte !== undefined && !(v >= cond.gte)) return false;
+      if (cond.lt !== undefined && !(v < cond.lt)) return false;
+      if (cond.lte !== undefined && !(v <= cond.lte)) return false;
       return true;
     }
     if (cond instanceof Date) return value instanceof Date && value.getTime() === cond.getTime();
@@ -81,8 +83,22 @@ class Table {
   };
 }
 
+type AsyncMethod = (args: never) => Promise<unknown>;
+
+/** Makes every call take a moment, like a real database, so requests sent together really overlap. */
+function slowDown(table: Table, delayMs: number): void {
+  const methods = table as unknown as Record<string, AsyncMethod>;
+  for (const [name, method] of Object.entries(methods)) {
+    if (typeof method !== "function" || name === "defaults") continue;
+    methods[name] = async (args: never) => {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      return method(args);
+    };
+  }
+}
+
 /** Small in-memory stand-in for the Prisma client, enough for the API tests. */
-export function createFakeDb(): { db: Db; tables: Record<string, Table> } {
+export function createFakeDb({ delayMs = 0 }: { delayMs?: number } = {}): { db: Db; tables: Record<string, Table> } {
   const tables = {
     user: new Table(),
     loginCode: new Table(() => ({ attempts: 0, usedAt: null })),
@@ -112,5 +128,6 @@ export function createFakeDb(): { db: Db; tables: Record<string, Table> } {
     }
     return row;
   };
+  if (delayMs > 0) for (const table of Object.values(tables)) slowDown(table, delayMs);
   return { db: fake as unknown as Db, tables };
 }

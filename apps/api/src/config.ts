@@ -4,6 +4,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1),
   SESSION_SECRET: z.string().min(16),
+  // Render sets this to "true" on every service it runs.
+  RENDER: z.string().default(""),
   APP_ENV: z.enum(["development", "staging", "production"]).default("development"),
   ALLOW_DEV_CODE: z.enum(["true", "false"]).default("false"),
   // Which service sends email over HTTPS: "resend" (EMAIL_PROVIDER_API_KEY) or "gmail" (the GMAIL_* values).
@@ -42,7 +44,7 @@ export interface Config {
   databaseUrl: string;
   sessionSecret: string;
   appEnv: "development" | "staging" | "production";
-  /** When true every sign-in code is the fixed DEV_CODE and no email is sent. Never allowed in production. */
+  /** When true every sign-in code is the fixed DEV_CODE and no email is sent. Never allowed in production or on Render. */
   devCodeEnabled: boolean;
   emailTransport: "resend" | "gmail";
   emailApiKey: string;
@@ -60,6 +62,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const devCodeEnabled = parsed.ALLOW_DEV_CODE === "true";
   if (devCodeEnabled && parsed.APP_ENV === "production") {
     throw new Error("ALLOW_DEV_CODE must not be enabled when APP_ENV=production");
+  }
+  if (devCodeEnabled && parsed.RENDER === "true") {
+    throw new Error("ALLOW_DEV_CODE is for a local computer only: anyone could sign in on a public server");
   }
   const legal: LegalConfig = {
     name: parsed.LEGAL_NAME.trim(),

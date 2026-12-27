@@ -33,6 +33,9 @@ function goalDto(row: SavingsGoal): GoalDto {
 }
 
 /** Plan screen: monthly limits per category and savings goals. */
+/** The most a savings goal can hold; fits the database integer column. */
+const MAX_SAVED_AGOROT = 2_000_000_000;
+
 export function planRouter(db: Db): Router {
   const router = Router();
   router.use(requireAuth(db));
@@ -195,9 +198,13 @@ export function planRouter(db: Db): Router {
     const outcome = await db.$transaction(async (tx) => {
       const row = await tx.savingsGoal.findFirst({ where: { id: params.data.id, userId } });
       if (!row) return "not_found" as const;
-      const saved = row.savedAgorot + body.data.amountAgorot;
-      if (saved < 0 || saved > 2_000_000_000) return "invalid" as const;
-      await tx.savingsGoal.updateMany({ where: { id: row.id, userId }, data: { savedAgorot: saved } });
+      // The database adds the amount and checks the limits in one step, so two deposits at once both count.
+      const amount = body.data.amountAgorot;
+      const updated = await tx.savingsGoal.updateMany({
+        where: { id: row.id, userId, savedAgorot: { gte: -amount, lte: MAX_SAVED_AGOROT - amount } },
+        data: { savedAgorot: { increment: amount } },
+      });
+      if (updated.count === 0) return "invalid" as const;
       return tx.savingsGoal.findFirst({ where: { id: row.id, userId } });
     });
     if (outcome === "not_found" || outcome === null) {

@@ -1,0 +1,79 @@
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.js";
+import { createDb, type Db } from "../src/db.js";
+import { testConfig } from "./helpers.js";
+
+/**
+ * The same-moment checks against a real PostgreSQL, because an in-memory stand-in cannot prove them.
+ * Runs in CI with a throwaway database (RACE_TEST=1 and DATABASE_URL). Skipped everywhere else.
+ */
+describe.skipIf(process.env.RACE_TEST !== "1")("same-moment requests on a real database", () => {
+  const sent: string[] = [];
+  let db: Db;
+  let app: ReturnType<typeof createApp>;
+
+  beforeAll(() => {
+    db = createDb();
+    app = createApp({
+      db,
+      config: testConfig,
+      log: () => undefined,
+      sendLoginCode: async (_to, code) => {
+        sent.push(code);
+      },
+      sendContactMessage: async () => undefined,
+    });
+  });
+
+  afterAll(async () => {
+    await db.$disconnect();
+  });
+
+  it("compares at most 5 guesses out of 60", async () => {
+    const email = "race-guess@example.com";
+    await request(app).post("/v1/auth/request-code").send({ email }).expect(204);
+    const code = sent[sent.length - 1] ?? "";
+    const wrong = code === "000000" ? "111111" : "000000";
+    const answers = await Promise.all(
+      Array.from({ length: 60 }, () => request(app).post("/v1/auth/verify").send({ email, code: wrong })),
+    );
+    expect(answers.filter((r) => r.status === 400)).toHaveLength(5);
+    expect(answers.filter((r) => r.status === 429)).toHaveLength(55);
+    await request(app).post("/v1/auth/verify").send({ email, code }).expect(429);
+  });
+
+  it("sends at most 5 codes out of 20 requests", async () => {
+    const before = sent.length;
+    const email = "race-codes@example.com";
+    await Promise.all(Array.from({ length: 20 }, () => request(app).post("/v1/auth/request-code").send({ email })));
+    expect(sent.length - before).toBeLessThanOrEqual(5);
+  });
+
+  it("keeps all 20 deposits and never goes below zero", async () => {
+    const email = "race-goal@example.com";
+    await request(app).post("/v1/auth/request-code").send({ email }).expect(204);
+    const verified = await request(app)
+      .post("/v1/auth/verify")
+      .send({ email, code: sent[sent.length - 1] ?? "" })
+      .expect(200);
+    const signup = await request(app)
+      .post("/v1/auth/signup")
+      .send({ signupToken: verified.body.signupToken, ageConfirmed: true, acceptedTerms: true, acceptedFinancial: true, locale: "he" })
+      .expect(201);
+    const auth = { Authorization: `Bearer ${signup.body.token as string}` };
+    const goal = await request(app)
+      .post("/v1/goals")
+      .set(auth)
+      .send({ name: "Trip", targetAgorot: 100000, targetDate: null })
+      .expect(201);
+    const url = `/v1/goals/${goal.body.id as string}/deposit`;
+    const saved = async () => (await request(app).get("/v1/goals").set(auth).expect(200)).body.items[0].savedAgorot as number;
+    await Promise.all(Array.from({ length: 20 }, () => request(app).post(url).set(auth).send({ amountAgorot: 100 }).expect(200)));
+    expect(await saved()).toBe(2000);
+    // 30 withdrawals of 100 from 2000: exactly 20 can succeed.
+    const out = await Promise.all(Array.from({ length: 30 }, () => request(app).post(url).set(auth).send({ amountAgorot: -100 })));
+    expect(out.filter((r) => r.status === 200)).toHaveLength(20);
+    expect(await saved()).toBe(0);
+  });
+});

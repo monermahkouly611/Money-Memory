@@ -4,6 +4,7 @@ databases:
   - name: money-memory-db-dev
     plan: free            # free Postgres expires: move to a paid plan before real users
     region: frankfurt
+    ipAllowList: []       # closed to the internet: only services on Render can connect
     databaseName: money_memory
     user: money_memory
 
@@ -14,8 +15,8 @@ services:
     region: frankfurt
     plan: free            # sleeps when idle: use a paid plan for production
     branch: develop
-    autoDeploy: true
-    buildCommand: corepack enable && pnpm install --no-frozen-lockfile && pnpm --filter api... build
+    autoDeploy: false     # deploy by hand only, after a release (D46)
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter api... build
     startCommand: pnpm --filter api migrate:deploy && pnpm --filter api start
     healthCheckPath: /health
     envVars:
@@ -33,9 +34,17 @@ services:
         sync: false
       - key: APP_ENV
         value: development
-      # Development only: every sign-in code is 123456 and no email is sent. Remove when an email provider is set.
-      - key: ALLOW_DEV_CODE
-        value: "true"
+      # The fixed test code (ALLOW_DEV_CODE) is for a local computer only: the server refuses to start with it on Render.
+      - key: EMAIL_TRANSPORT
+        sync: false       # "resend" or "gmail"
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: CONTACT_TO
+        sync: false
       - key: TERMS_VERSION
         value: 2026-11-v1
       - key: PRIVACY_VERSION
