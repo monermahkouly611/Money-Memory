@@ -17,6 +17,12 @@ GET {{host}}/terms?lang=en
 ###
 GET {{host}}/accessibility
 
+### 1c. How to delete the account (HTML, no sign-in): expect 200, Hebrew by default, English with ?lang=en, no version or date line
+GET {{host}}/delete-account
+
+###
+GET {{host}}/delete-account?lang=en
+
 ### 1. Health: expect 200 "ok"
 GET {{host}}/health
 

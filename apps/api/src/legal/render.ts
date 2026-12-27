@@ -41,7 +41,7 @@ export function renderLegalPage(doc: DocKey, lang: Lang, info: PageInfo): string
   const rtl = lang === "he";
   const version = doc === "terms" ? info.termsVersion : doc === "privacy" ? info.privacyVersion : "";
   const effective = info.legal.effectiveDate.length > 0 ? info.legal.effectiveDate : NOT_SET;
-  const nav = (["privacy", "terms", "accessibility"] as const)
+  const nav = (["privacy", "terms", "accessibility", "delete-account"] as const)
     .map((key) =>
       key === doc
         ? `<strong>${escapeHtml(ui.docs[key])}</strong>`
@@ -58,12 +58,16 @@ export function renderLegalPage(doc: DocKey, lang: Lang, info: PageInfo): string
       return `<section><h2>${escapeHtml(block.heading)}</h2>${items}${paragraphs}</section>`;
     })
     .join("");
-  const meta = [
-    version ? `${escapeHtml(ui.version)}: ${escapeHtml(version)}` : "",
-    `${escapeHtml(ui.effective)}: ${escapeHtml(effective)}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  // The delete-account page is instructions, not a document that people accept, so it has no version or date.
+  const meta =
+    doc === "delete-account"
+      ? ""
+      : [
+          version ? `${escapeHtml(ui.version)}: ${escapeHtml(version)}` : "",
+          `${escapeHtml(ui.effective)}: ${escapeHtml(effective)}`,
+        ]
+          .filter(Boolean)
+          .join(" · ");
   return `<!doctype html>
 <html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}">
 <head>
@@ -86,7 +90,7 @@ li{margin:.4rem 0}
 <main>
 <nav aria-label="Money Memory"><span>${nav}</span><a href="/${doc}?lang=${ui.other}" lang="${ui.other}" hreflang="${ui.other}">${escapeHtml(ui.language)}</a></nav>
 <h1>${escapeHtml(content.title)}</h1>
-<p class="meta">${meta}</p>
+${meta ? `<p class="meta">${meta}</p>` : ""}
 ${blocks}
 </main>
 </body>

@@ -64,8 +64,8 @@ export function createApp({ db, config, sendLoginCode, sendContactMessage, log =
     res.type("text/plain").send("ok");
   });
 
-  // Public legal pages for the app's sign-up screen and the app stores. HTML, no cookies, no scripts.
-  for (const doc of ["privacy", "terms", "accessibility"] as const) {
+  // Public legal and account-deletion pages for the app's sign-up screen and the app stores. HTML, no cookies, no scripts.
+  for (const doc of ["privacy", "terms", "accessibility", "delete-account"] as const) {
     app.get(`/${doc}`, (req, res) => {
       res.setHeader("Content-Security-Policy", LEGAL_CSP);
       res.setHeader("Cache-Control", "public, max-age=300");

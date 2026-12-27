@@ -1,6 +1,6 @@
-/** Text of the three public legal pages. {name} style tokens are replaced with escaped business details in render.ts. */
+/** Text of the public pages: the three legal ones and how to delete an account. {name} style tokens are replaced with escaped business details in render.ts. */
 export type Lang = "he" | "en";
-export type DocKey = "privacy" | "terms" | "accessibility";
+export type DocKey = "privacy" | "terms" | "accessibility" | "delete-account";
 
 export interface Block {
   heading: string;
@@ -20,7 +20,7 @@ export const UI_TEXT: Record<Lang, { version: string; effective: string; updated
     language: "English",
     other: "en",
     home: "Money Memory",
-    docs: { privacy: "מדיניות פרטיות", terms: "תנאי שימוש", accessibility: "הצהרת נגישות" },
+    docs: { privacy: "מדיניות פרטיות", terms: "תנאי שימוש", accessibility: "הצהרת נגישות", "delete-account": "מחיקת חשבון" },
     draftNote: "מסמך זה עדיין לא נבדק על ידי עורך דין.",
   },
   en: {
@@ -30,7 +30,7 @@ export const UI_TEXT: Record<Lang, { version: string; effective: string; updated
     language: "עברית",
     other: "he",
     home: "Money Memory",
-    docs: { privacy: "Privacy Policy", terms: "Terms of Use", accessibility: "Accessibility Statement" },
+    docs: { privacy: "Privacy Policy", terms: "Terms of Use", accessibility: "Accessibility Statement", "delete-account": "Delete account" },
     draftNote: "This document has not yet been reviewed by a lawyer.",
   },
 };
@@ -507,8 +507,89 @@ const accessibilityHe: LegalDoc = {
   ],
 };
 
+const deleteAccountEn: LegalDoc = {
+  title: "Delete your Money Memory account",
+  blocks: [
+    {
+      heading: "In the App",
+      items: [
+        "Open Money Memory and sign in.",
+        "Tap the round person button at the top.",
+        "At the bottom tap \"Delete my account\" and confirm with \"Delete everything\".",
+      ],
+      paragraphs: [
+        "The account is deleted right away and this cannot be undone. To keep a copy, first use \"Export my data\" on the same screen.",
+      ],
+    },
+    {
+      heading: "By email, without the App",
+      paragraphs: [
+        "Write to {privacyEmail} from the email address of the account and ask us to delete it. You do not need to install the App. We may reply to that address to make sure the request is yours. We answer within 30 days.",
+      ],
+    },
+    {
+      heading: "What is deleted",
+      items: [
+        "Email address, language and consent records.",
+        "Bills, debts, subscriptions, money owed to you, income and spending.",
+        "Budget limits and savings goals.",
+        "Sign-in codes and sign-in tokens on every device.",
+      ],
+    },
+    {
+      heading: "What is not deleted with the account",
+      items: [
+        "Messages you sent through the contact form are emails in our mailbox. You can ask us by email to delete them.",
+        "Emails already sent to you, such as sign-in codes, may remain with {emailProvider}.",
+        "Server operation data, without names, amounts, emails or codes, is kept by our hosting provider for a limited period.",
+      ],
+    },
+    { heading: "Who runs the App", paragraphs: ["Money Memory is operated by {legalName}."] },
+  ],
+};
+
+const deleteAccountHe: LegalDoc = {
+  title: "מחיקת החשבון ב-Money Memory",
+  blocks: [
+    {
+      heading: "באפליקציה",
+      items: [
+        "פתחו את Money Memory והיכנסו.",
+        "לחצו על הכפתור העגול עם סמל האדם למעלה.",
+        "בתחתית המסך לחצו «מחיקת החשבון שלי» ואשרו ב«מחיקת הכול».",
+      ],
+      paragraphs: ["החשבון נמחק מיד ואי אפשר לבטל. כדי לשמור עותק, השתמשו קודם ב«ייצוא הנתונים שלי» באותו מסך."],
+    },
+    {
+      heading: "במייל, בלי האפליקציה",
+      paragraphs: [
+        "כתבו ל-{privacyEmail} מכתובת האימייל של החשבון ובקשו למחוק אותו. אין צורך להתקין את האפליקציה. ייתכן שנשיב לכתובת הזאת כדי לוודא שהבקשה שלכם. אנחנו משיבים תוך 30 יום.",
+      ],
+    },
+    {
+      heading: "מה נמחק",
+      items: [
+        "כתובת האימייל, השפה ורישומי ההסכמה.",
+        "חשבונות, חובות, מנויים, כסף שחייבים לכם, הכנסות והוצאות.",
+        "מסגרות תקציב ויעדי חיסכון.",
+        "קודי כניסה ואסימוני התחברות בכל המכשירים.",
+      ],
+    },
+    {
+      heading: "מה לא נמחק יחד עם החשבון",
+      items: [
+        "הודעות ששלחתם בטופס יצירת הקשר הן מיילים בתיבה שלנו. אפשר לבקש מאיתנו במייל למחוק אותן.",
+        "מיילים שכבר נשלחו אליכם, כמו קודי כניסה, עשויים להישאר אצל {emailProvider}.",
+        "נתוני תפעול של השרת, בלי שמות, סכומים, אימיילים או קודים, נשמרים אצל ספק האחסון לתקופה מוגבלת.",
+      ],
+    },
+    { heading: "מי מפעיל את האפליקציה", paragraphs: ["Money Memory מופעלת על ידי {legalName}."] },
+  ],
+};
+
 export const DOCS: Record<DocKey, Record<Lang, LegalDoc>> = {
   privacy: { en: privacyEn, he: privacyHe },
   terms: { en: termsEn, he: termsHe },
   accessibility: { en: accessibilityEn, he: accessibilityHe },
+  "delete-account": { en: deleteAccountEn, he: deleteAccountHe },
 };
