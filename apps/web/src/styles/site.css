@@ -990,6 +990,56 @@ main > .closing:last-child + * {
     --row: clamp(4.9rem, 14cqi, 5.5rem);
   }
 }
+/* The same narrow calendar when the sheet is small next to its text: a large text size on a wide screen. */
+@container (max-width: 25em) {
+  .what,
+  .sum {
+    display: none;
+  }
+  .cal-page {
+    --row: clamp(3.1rem, 14cqi, 5.5rem);
+  }
+  .day {
+    justify-content: flex-start;
+  }
+  .num {
+    font-size: 0.8125rem;
+  }
+  .weekdays,
+  .days {
+    margin-inline: 0.5rem;
+  }
+  .days {
+    padding-bottom: 0;
+  }
+  .note {
+    min-height: 0;
+  }
+  .tick,
+  .dot {
+    top: auto;
+    bottom: 0.25rem;
+    inset-inline-start: 0.65rem;
+    inset-inline-end: auto;
+  }
+  .dot {
+    bottom: 0.45rem;
+    inset-inline-start: 0.9rem;
+  }
+  .due .dot {
+    border-color: var(--ink);
+  }
+  .note {
+    position: static;
+    grid-column: 1 / -1;
+    align-self: start;
+    width: auto;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .pointer {
+    display: none;
+  }
+}
 @media (min-width: 72rem) {
   .hero-art {
     --outset: 40px;
