@@ -2,6 +2,7 @@
 import { html, type Html } from "../html.js";
 import { LANGS, plain, t, type Lang, type TextKey } from "../i18n.js";
 import type { Context } from "../parts.js";
+import { home } from "./home.js";
 
 export interface Page {
   slug: string;
@@ -25,7 +26,7 @@ const plainPage = (slug: string, meta: MetaName, heading: TextKey, body?: (conte
 });
 
 export const PAGES: readonly Page[] = [
-  plainPage("", "home", "home.h1"),
+  plainPage("", "home", "home.h1", home),
   plainPage("features", "features", "features.h1"),
   plainPage("how-it-works", "how", "how.h1"),
   plainPage("pricing", "pricing", "pricing.h1"),

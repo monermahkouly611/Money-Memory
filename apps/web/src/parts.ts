@@ -60,3 +60,19 @@ export function phone({ asset }: Context, screen: Screen, lang: Lang, alt: strin
   if (light === null || dark === null) return false;
   return html`<figure class="phone ${options.kind ?? ""}" dir="${dirOf(lang)}"><picture><source media="(prefers-color-scheme: dark)" srcset="${dark}"><img src="${light}" alt="${alt}" width="${PICTURE_WIDTH}" height="${PICTURE_HEIGHT}" decoding="async"${raw(options.eager ? "" : ' loading="lazy"')}></picture></figure>`;
 }
+
+export type Question = "bank" | "when" | "cost" | "data" | "remind" | "left" | "ai" | "who" | "advice" | "delete";
+
+/** One question that opens to its answer. The answer about stores and prices follows the settings. */
+export function question(context: Context, id: Question, open = false): Html {
+  const { lang, settings, pricing } = context;
+  const answer: TextKey =
+    id === "when"
+      ? hasStore(settings) ? "faq.when.on" : "faq.when.off"
+      : id === "cost"
+        ? settings.sales ? "faq.cost.on" : "faq.cost.off"
+        : `faq.${id}.a`;
+  return html`<details class="question"${raw(open ? " open" : "")}><summary><h3>${t(lang, `faq.${id}.q`)}</h3></summary><div class="answer"><p>${t(lang, answer, moneyTokens(pricing))}</p>${
+    id === "delete" && html`<p><a href="${pageUrl(lang, "delete-account")}">${t(lang, "faq.delete.link")}</a></p>`
+  }</div></details>`;
+}

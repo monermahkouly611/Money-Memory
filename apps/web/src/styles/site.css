@@ -412,3 +412,676 @@ a.btn:hover {
     display: none;
   }
 }
+
+/* The hero */
+.hero {
+  padding-block: 2rem 3rem;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 1.35rem + 4.6vw, 4.5rem);
+  line-height: 1.05;
+}
+:lang(ar) .hero h1 {
+  line-height: 1.3;
+}
+.hero .lead {
+  color: var(--quiet-on-deep);
+  max-width: 34rem;
+}
+.soon {
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+.soon + .actions {
+  margin-top: 1rem;
+}
+.hero-art {
+  position: relative;
+  margin-top: 3rem;
+}
+.example {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--quiet-on-deep);
+}
+.hero-phone {
+  display: none;
+}
+
+/* The calendar page */
+.cal {
+  --ink: #2b3330;
+  --ink-muted: #4f5a55;
+  --tick: #41694f;
+  --line: rgb(43 51 48 / 0.12);
+  container-type: inline-size;
+  margin-top: 14px;
+}
+.cal-page {
+  --row: clamp(2.75rem, 14cqi, 5.5rem);
+  position: relative;
+  border-radius: 28px;
+  background: var(--sheet);
+  color: var(--ink);
+  line-height: 1.3;
+  box-shadow: var(--shadow);
+}
+.hoop {
+  position: absolute;
+  top: -14px;
+  width: 14px;
+  height: 36px;
+  border-radius: 7px;
+  background: var(--sheet);
+  box-shadow: 0 2px 4px rgb(22 33 27 / 0.35);
+}
+.hoop.one {
+  left: 20%;
+}
+.hoop.two {
+  right: 20%;
+}
+.cal-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding-top: 6px;
+  border-radius: 28px 28px 0 0;
+  background: var(--peach);
+  color: var(--on-peach);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: 0.75rem;
+}
+.weekdays {
+  padding-block: 0.6rem 0.4rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.days {
+  position: relative;
+  grid-auto-rows: var(--row);
+  padding-bottom: 0.75rem;
+}
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 0.35rem 0.3rem;
+  border-top: 1px solid var(--line);
+  font-size: clamp(0.6875rem, 2cqi, 0.8125rem);
+  line-height: 1.25;
+}
+.day.due {
+  background: #f2b8a2;
+  border-radius: 10px;
+  border-top-color: transparent;
+}
+.num {
+  position: absolute;
+  top: 0.3rem;
+  inset-inline-start: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.today .num {
+  font-weight: 700;
+}
+.what {
+  color: var(--ink-muted);
+}
+.due .what {
+  color: var(--ink);
+}
+.sum {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tick,
+.ring,
+.dot {
+  position: absolute;
+}
+.tick {
+  top: 0.6rem;
+  inset-inline-end: 0.35rem;
+  width: 1rem;
+  height: 1rem;
+}
+.tick path,
+.ring circle {
+  fill: none;
+  stroke: var(--tick);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.ring {
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+}
+.ring circle {
+  stroke-width: 2.2;
+}
+.dot {
+  top: 0.9rem;
+  inset-inline-end: 0.6rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--tick);
+}
+
+/* The dotted line from today to the day the payment is due: down, then back along the week line. */
+.trail {
+  position: absolute;
+  top: calc(var(--row) + 2.1rem);
+  inset-inline-start: 1.05rem;
+  width: calc(100% * 5 / 7 + 2px);
+  height: calc(var(--row) - 2.1rem + 1px);
+  border-inline-end: 3px dotted var(--tick);
+  border-bottom: 3px dotted var(--tick);
+}
+.note {
+  position: absolute;
+  top: 0.2rem;
+  inset-inline-end: 0.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: calc(100% * 4 / 7);
+  min-height: calc(var(--row) - 0.45rem);
+  padding: 0.35rem 0.65rem;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 8px 20px -8px rgb(22 33 27 / 0.45);
+  font-size: clamp(0.6875rem, 2.1cqi, 0.8125rem);
+  line-height: 1.3;
+}
+.note strong,
+.note p > span {
+  display: block;
+}
+.note p > span {
+  color: var(--ink-muted);
+}
+.note-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: #2f5a41;
+}
+.note-mark .mark {
+  width: 18px;
+  height: 21px;
+}
+.pointer {
+  position: absolute;
+  top: calc(var(--row) - 0.3rem);
+  inset-inline-start: calc(100% * 5 / 7 + 0.7rem);
+  width: 0.8rem;
+  height: 0.45rem;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Phones */
+.phone {
+  margin: 0;
+  width: 300px;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 44px;
+  background: var(--frame);
+  box-shadow: var(--shadow);
+}
+.phone picture {
+  display: block;
+}
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 34px;
+}
+@media (prefers-color-scheme: dark) {
+  .phone {
+    outline: 1px solid rgb(238 241 236 / 0.18);
+  }
+}
+
+/* Six things */
+.columns {
+  display: grid;
+  gap: 2rem;
+}
+.columns > * {
+  margin-top: 0;
+}
+.lines {
+  list-style: none;
+  padding: 0;
+}
+:root {
+  --line-page: rgb(123 134 128 / 0.35);
+}
+.lines li {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line-page);
+}
+.lines li:last-child {
+  border-bottom: 1px solid var(--line-page);
+}
+
+/* Text beside a picture */
+.shown {
+  overflow-x: clip;
+}
+.split {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+.split > * {
+  margin-top: 0;
+}
+.stage {
+  --reach: max(var(--pad), (100vw - var(--max)) / 2);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block: 0 2.5rem;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  top: 7rem;
+  bottom: 0;
+  inset-inline-start: 0;
+  inset-inline-end: calc(-1 * var(--reach));
+  background: var(--accent-soft);
+  border-start-start-radius: 28px;
+  border-end-start-radius: 28px;
+}
+.flip .stage::before {
+  inset-inline-start: calc(-1 * var(--reach));
+  inset-inline-end: 0;
+  border-radius: 0;
+  border-start-end-radius: 28px;
+  border-end-end-radius: 28px;
+}
+.stage .phone {
+  position: relative;
+}
+.stage:empty {
+  display: none;
+}
+
+/* Three languages */
+.centred {
+  max-width: 38rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.trio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 3rem;
+}
+.trio .phone {
+  --w: min(150px, calc((100vw - 2 * var(--pad)) / 2.34));
+  flex: none;
+  width: var(--w);
+  padding: 5px;
+  border-radius: 24px;
+}
+.trio img {
+  border-radius: 19px;
+}
+.trio .middle {
+  position: relative;
+  z-index: 1;
+  margin-inline: calc(var(--w) / -3);
+}
+
+/* What it does not do */
+.not {
+  background: var(--surface-low);
+  padding-block: var(--gap);
+}
+.statements {
+  list-style: none;
+  padding: 0;
+  margin-top: 2.5rem;
+}
+.statements li {
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line-page);
+}
+.statements li:last-child {
+  padding-bottom: 0;
+}
+.statements h3 {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+:lang(ar) .statements h3 {
+  line-height: 1.35;
+}
+.statements p {
+  margin-top: 0.5rem;
+}
+
+/* Questions */
+.narrow {
+  max-width: calc(48rem + 2 * var(--pad));
+}
+.questions {
+  margin-top: 2rem;
+}
+.question {
+  border-top: 1px solid var(--line-page);
+}
+.question:last-child {
+  border-bottom: 1px solid var(--line-page);
+}
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding-block: 0.9rem;
+  list-style: none;
+  cursor: pointer;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question summary::after {
+  content: "+";
+  flex: none;
+  color: var(--accent);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.question[open] summary::after {
+  content: "\2212";
+}
+.question h3 {
+  font-size: 1.125rem;
+}
+.answer {
+  padding-bottom: 1.25rem;
+  max-width: 38rem;
+}
+.questions + p {
+  margin-top: 1rem;
+}
+
+/* Closing band */
+.closing {
+  padding-block: var(--gap);
+  text-align: center;
+}
+.closing .soon,
+.closing p {
+  color: var(--quiet-on-deep);
+}
+.closing .stores {
+  justify-content: center;
+}
+.price-line h2 {
+  max-width: 24ch;
+}
+main > .closing:last-child + * {
+  margin-top: 0;
+}
+
+@media (max-width: 39.99rem) {
+  .what,
+  .sum {
+    display: none;
+  }
+  .day {
+    justify-content: flex-start;
+  }
+  .num {
+    font-size: 0.8125rem;
+  }
+  .weekdays,
+  .days {
+    margin-inline: 0.5rem;
+  }
+  .days {
+    padding-bottom: 0;
+  }
+  .tick,
+  .dot {
+    top: auto;
+    bottom: 0.25rem;
+    inset-inline-start: 0.65rem;
+    inset-inline-end: auto;
+  }
+  .dot {
+    bottom: 0.45rem;
+    inset-inline-start: 0.9rem;
+  }
+  .due .dot {
+    border-color: var(--ink);
+  }
+  .note {
+    position: static;
+    grid-column: 1 / -1;
+    align-self: start;
+    width: auto;
+    margin: 0.5rem 0.25rem 0.75rem;
+  }
+  .pointer {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  .trio {
+    gap: 2rem;
+  }
+  .trio .phone {
+    --w: min(260px, calc((100vw - 2 * var(--pad) - 4rem) / 3));
+    padding: 8px;
+    border-radius: 36px;
+  }
+  .trio img {
+    border-radius: 28px;
+  }
+  .trio .middle {
+    margin-inline: 0;
+  }
+}
+@media (min-width: 60rem) {
+  .hero {
+    padding-block: 4rem 4.5rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .hero-art {
+    margin-top: 0;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+  .stay {
+    position: sticky;
+    top: calc(var(--bar) + 2rem);
+  }
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+  .flip .split > .text {
+    order: 2;
+  }
+  .statements {
+    display: block;
+  }
+  .statements li {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+    align-items: center;
+  }
+  .statements p {
+    margin: 0;
+  }
+}
+@media (min-width: 72rem) {
+  .hero-art .cal,
+  .hero-art .example {
+    margin-inline-end: 12.5rem;
+  }
+  .hero-phone {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    width: 240px;
+    inset-inline-end: -1rem;
+    bottom: calc(-4.5rem - 96px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick path {
+    animation: draw 280ms var(--ease) backwards;
+  }
+  .d1 .tick path {
+    animation-delay: 300ms;
+  }
+  .d2 .tick path {
+    animation-delay: 500ms;
+  }
+  .d8 .tick path {
+    animation-delay: 850ms;
+  }
+  .d10 .tick path {
+    animation-delay: 1050ms;
+  }
+  .ring circle {
+    animation: draw 300ms var(--ease) 1300ms backwards;
+  }
+  .trail {
+    animation: run-ltr 350ms var(--ease) 1550ms backwards;
+  }
+  html[dir="rtl"] .trail {
+    animation-name: run-rtl;
+  }
+  .note,
+  .pointer {
+    animation: rise 320ms var(--ease) 1900ms backwards;
+  }
+  .hero-phone {
+    animation: lift 700ms var(--ease) 200ms backwards;
+  }
+  .question::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 320ms var(--ease),
+      content-visibility 320ms allow-discrete;
+  }
+  .question[open]::details-content {
+    height: auto;
+  }
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  /* The three phones start behind the middle one and slide apart as the reader reaches them. */
+  @supports (animation-timeline: view()) {
+    .trio .side {
+      animation: apart linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+    .trio .first {
+      --from: 100%;
+    }
+    .trio .last {
+      --from: -100%;
+    }
+    html[dir="rtl"] .trio .first {
+      --from: -100%;
+    }
+    html[dir="rtl"] .trio .last {
+      --from: 100%;
+    }
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes run-ltr {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes run-rtl {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(28px);
+  }
+}
+@keyframes apart {
+  from {
+    transform: translateX(var(--from));
+  }
+}
