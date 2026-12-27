@@ -74,10 +74,9 @@ ${languagesSection(context)}
 </div>
 </section>
 <section class="section">
-<div class="wrap narrow">
-<h2>${t(lang, "home.faq.h")}</h2>
+<div class="wrap columns">
+<div><h2>${t(lang, "home.faq.h")}</h2><p><a class="more" href="${pageUrl(lang, "faq")}">${t(lang, "home.faq.all")}</a></p></div>
 <div class="questions">${FIRST_QUESTIONS.map((id) => question(context, id))}</div>
-<p><a class="more" href="${pageUrl(lang, "faq")}">${t(lang, "home.faq.all")}</a></p>
 </div>
 </section>
 <section class="closing deep">

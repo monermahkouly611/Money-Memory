@@ -201,6 +201,7 @@ a.btn:hover {
 }
 .bar-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   min-height: var(--bar);
@@ -214,7 +215,8 @@ a.btn:hover {
   font-weight: 700;
   font-size: 1.125rem;
   text-decoration: none;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .mark {
   flex: none;
@@ -298,6 +300,7 @@ a.btn:hover {
 
 /* Footer */
 .foot {
+  border-top: 1px solid rgb(247 245 240 / 0.2);
   padding-block: 3.5rem 2.5rem;
   font-size: 0.9375rem;
   line-height: 1.55;
@@ -378,6 +381,7 @@ a.btn:hover {
   }
   .bar nav ul {
     display: flex;
+    flex-wrap: wrap;
     gap: 0 1.1rem;
   }
   .bar .langs {
@@ -415,6 +419,7 @@ a.btn:hover {
 
 /* The hero */
 .hero {
+  overflow-x: clip;
   padding-block: 2rem 3rem;
 }
 .hero h1 {
@@ -508,7 +513,7 @@ a.btn:hover {
 }
 .days {
   position: relative;
-  grid-auto-rows: var(--row);
+  grid-template-rows: repeat(5, var(--row));
   padding-bottom: 0.75rem;
 }
 .day {
@@ -517,7 +522,7 @@ a.btn:hover {
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
-  padding: 0 0.35rem 0.3rem;
+  padding: 0 0.35rem 0.5rem;
   border-top: 1px solid var(--line);
   font-size: clamp(0.6875rem, 2cqi, 0.8125rem);
   line-height: 1.25;
@@ -557,8 +562,8 @@ a.btn:hover {
   position: absolute;
 }
 .tick {
-  top: 0.6rem;
-  inset-inline-end: 0.35rem;
+  top: 0.55rem;
+  inset-inline-start: 2rem;
   width: 1rem;
   height: 1rem;
 }
@@ -582,7 +587,7 @@ a.btn:hover {
 }
 .dot {
   top: 0.9rem;
-  inset-inline-end: 0.6rem;
+  inset-inline-start: 2.2rem;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
@@ -733,6 +738,7 @@ a.btn:hover {
 }
 .stage .phone {
   position: relative;
+  max-width: min(300px, 82vw);
 }
 .stage:empty {
   display: none;
@@ -832,12 +838,22 @@ a.btn:hover {
 .question[open] summary::after {
   content: "\2212";
 }
+.question h2,
 .question h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
   font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
 }
 .answer {
   padding-bottom: 1.25rem;
   max-width: 38rem;
+}
+.columns .questions {
+  margin-top: 0;
 }
 .questions + p {
   margin-top: 1rem;
@@ -867,6 +883,9 @@ main > .closing:last-child + * {
   .sum {
     display: none;
   }
+  .cal-page {
+    --row: clamp(3.1rem, 14cqi, 5.5rem);
+  }
   .day {
     justify-content: flex-start;
   }
@@ -879,6 +898,9 @@ main > .closing:last-child + * {
   }
   .days {
     padding-bottom: 0;
+  }
+  .note {
+    min-height: 0;
   }
   .tick,
   .dot {
@@ -899,7 +921,7 @@ main > .closing:last-child + * {
     grid-column: 1 / -1;
     align-self: start;
     width: auto;
-    margin: 0.5rem 0.25rem 0.75rem;
+    margin: 0.5rem 0 0.75rem;
   }
   .pointer {
     display: none;
@@ -962,21 +984,35 @@ main > .closing:last-child + * {
     margin: 0;
   }
 }
+@media (min-width: 40rem) {
+  /* Taller than wide when the sheet is narrow, so a day number never meets its entry. */
+  .cal-page {
+    --row: clamp(4.9rem, 14cqi, 5.5rem);
+  }
+}
 @media (min-width: 72rem) {
+  .hero-art {
+    --outset: 40px;
+  }
   .hero-art .cal,
   .hero-art .example {
-    margin-inline-end: 12.5rem;
+    margin-inline-end: calc(220px - var(--outset) - 16px);
   }
   .hero-phone {
     display: block;
     position: absolute;
     z-index: 2;
-    width: 240px;
-    inset-inline-end: -1rem;
+    width: 220px;
+    inset-inline-end: calc(-1 * var(--outset));
     bottom: calc(-4.5rem - 96px);
   }
 }
 
+@media (min-width: 80rem) {
+  .hero-art {
+    --outset: 72px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .tick path {
     animation: draw 280ms var(--ease) backwards;
@@ -1100,6 +1136,9 @@ main > .page-head:last-child,
 main > .section:last-child {
   margin-bottom: var(--gap);
 }
+.reading {
+  max-width: 44rem;
+}
 .shown .lines {
   margin-top: 1.5rem;
 }
@@ -1146,25 +1185,24 @@ h2 + .lines {
 .steps {
   list-style: none;
   padding: 0;
-  position: relative;
 }
-.steps::before,
-.steps::after {
+/* The line between one number and the next; a second one on top of it fills while scrolling. */
+.step:not(:last-child)::before,
+.step:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 0.75rem;
-  bottom: 0.75rem;
+  top: 3.25rem;
+  bottom: 0.25rem;
   inset-inline-start: 1.25rem;
   width: 2px;
   background: var(--line-page);
 }
-.steps::after {
+.step:not(:last-child)::after {
   background: var(--accent);
   transform-origin: top;
 }
 .step {
   position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: 2.6rem minmax(0, 1fr);
   gap: 0 1.25rem;
@@ -1178,7 +1216,6 @@ h2 + .lines {
   display: grid;
   justify-items: center;
   padding-block: 0.25rem;
-  background: var(--bg);
   color: var(--accent);
   font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
   font-weight: 700;
@@ -1202,6 +1239,9 @@ h2 + .lines {
 }
 .switch {
   display: inline-flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   gap: 4px;
   margin: 0 0 1.5rem;
   padding: 4px;
@@ -1223,7 +1263,7 @@ h2 + .lines {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  min-width: 7.5rem;
+  min-width: min(7.5rem, 34vw);
   padding-inline: 1.25rem;
   border-radius: 14px;
   font-weight: 600;
@@ -1238,6 +1278,7 @@ h2 + .lines {
 }
 .sheet {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border-radius: 20px;
   background: var(--surface);
@@ -1246,6 +1287,8 @@ h2 + .lines {
 .plan {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .plan + .plan {
   border-top: 1px solid var(--line-page);
@@ -1280,7 +1323,7 @@ h2 + .lines {
 .plan-body > * {
   margin: 0;
 }
-.plan-body > p:last-child {
+.plan-body > .action {
   margin-top: auto;
   padding-top: 0.75rem;
 }
@@ -1414,6 +1457,12 @@ td.none {
 .legal article ul {
   padding-inline-start: 1.25rem;
 }
+.legal article ul + p {
+  margin-top: 0.75rem;
+}
+.notice + article {
+  margin-top: 1.5rem;
+}
 .legal article li {
   margin-top: 0.5rem;
 }
@@ -1463,10 +1512,10 @@ td.none {
       visibility 160ms;
   }
   @supports (animation-timeline: view()) {
-    .steps::after {
+    .step::after {
       animation: fill linear both;
       animation-timeline: view();
-      animation-range: cover 15% cover 70%;
+      animation-range: cover 20% cover 55%;
     }
   }
 }

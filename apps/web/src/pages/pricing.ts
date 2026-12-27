@@ -14,8 +14,8 @@ function columns({ lang, settings, pricing }: Context): Html {
   const head = (key: "pricing.free" | "pricing.pro" | "pricing.business", planned: boolean): Html =>
     html`<div class="plan-head"><h2>${t(lang, key)}</h2>${planned && plannedTag(lang)}</div>`;
   const action = settings.sales
-    ? html`<p><a class="btn" href="${settings.checkoutUrl}" rel="noopener">${t(lang, "pricing.subscribe")}</a></p>`
-    : html`<p class="not-yet">${t(lang, "pricing.notYet")}</p>`;
+    ? html`<p class="action"><a class="btn" href="${settings.checkoutUrl}" rel="noopener">${t(lang, "pricing.subscribe")}</a></p>`
+    : html`<p class="action not-yet">${t(lang, "pricing.notYet")}</p>`;
   return html`<div class="sheet">
 <div class="plan">${head("pricing.free", false)}<div class="plan-body">
 <p class="price"><strong>${money(0)}</strong></p>
@@ -33,7 +33,7 @@ ${action}
 <div class="plan">${head("pricing.business", true)}<div class="plan-body">
 <p class="price"><strong class="words">${t(lang, "pricing.businessPrice")}</strong></p>
 <p class="muted">${t(lang, "pricing.businessFor")}</p>
-<p><a class="more" href="${pageUrl(lang, "contact")}">${t(lang, "pricing.businessCta")}</a></p>
+<p class="action"><a class="more" href="${pageUrl(lang, "contact")}">${t(lang, "pricing.businessCta")}</a></p>
 </div></div>
 </div>`;
 }
@@ -74,13 +74,13 @@ ${columns(context)}
 </div>
 ${table(context)}
 <section class="section">
-<div class="wrap narrow">
+<div class="wrap"><div class="reading">
 <h2>${t(lang, "pricing.bill.h")}</h2>
 <div class="billing">
 <h3>${t(lang, "pricing.renew.q")}</h3><p>${t(lang, `pricing.renew.${sales}`)}</p>
 <h3>${t(lang, "pricing.cancel.q")}</h3><p>${t(lang, `pricing.cancel.${sales}`, settings.sales ? { contactEmail: mail(settings.contactEmail) } : {})}</p>
 <h3>${t(lang, "pricing.keep.q")}</h3><p>${t(lang, "pricing.keep.a")}</p>
 </div>
-</div>
+</div></div>
 </section>`;
 }

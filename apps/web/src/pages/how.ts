@@ -20,6 +20,6 @@ export function how(context: Context): Html {
   return html`<div class="wrap page-head"><h1>${t(lang, "how.h1")}</h1><p class="lead text">${t(lang, "how.lead")}</p></div>
 <div class="wrap section"><ol class="steps">${steps}</ol></div>
 <section class="section">
-<div class="wrap narrow"><h2>${t(lang, "how.need.h")}</h2><p class="lead">${t(lang, "how.need.text")}</p>${stores(context)}</div>
+<div class="wrap"><div class="reading"><h2>${t(lang, "how.need.h")}</h2><p class="lead">${t(lang, "how.need.text")}</p>${stores(context)}</div></div>
 </section>`;
 }

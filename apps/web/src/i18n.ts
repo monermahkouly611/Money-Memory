@@ -36,10 +36,14 @@ function fill(text: string, key: string, values: Record<string, string>): string
   });
 }
 
+/** Keeps the product's name on one line, and a Hebrew prefix with the Latin word or number after its hyphen. */
+export const typeset = (text: string): string =>
+  text.replace(/Money Memory/g, "Money\u00a0Memory").replace(/([\u05d0-\u05ea])-(?=[A-Za-z0-9{])/g, "$1-\u2060");
+
 /** Text for an HTML body: the text is escaped first, then each {token} gets its ready markup. */
 export function t(lang: Lang, key: TextKey, tokens: Record<string, Html> = {}): Html {
   const values = Object.fromEntries(Object.entries(tokens).map(([name, markup]) => [name, markup.value]));
-  return raw(fill(escapeHtml(lookup(lang, key)), key, values));
+  return raw(fill(typeset(escapeHtml(lookup(lang, key))), key, values));
 }
 
 /** Text as a plain string, for attributes and titles. Whoever prints it escapes it. */

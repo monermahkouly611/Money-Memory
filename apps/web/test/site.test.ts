@@ -1,6 +1,6 @@
 import { DOCS, escapeHtml } from "@money-memory/shared/legal";
 import { afterAll, describe, expect, it } from "vitest";
-import { LANGS, TEXTS, usedKeys, type Lang } from "../src/i18n.js";
+import { LANGS, TEXTS, typeset, usedKeys, type Lang } from "../src/i18n.js";
 import { PRICING } from "../src/pricing.js";
 import { CSP } from "../src/security.js";
 import { build, LEGAL, PAGE_PATHS, pathOf, SLUGS, visible } from "./build.js";
@@ -17,7 +17,7 @@ afterAll(() => {
 const all = (html: string, pattern: RegExp): string[] => [...html.matchAll(pattern)].map((match) => match[1] ?? "");
 const pagesOf = (files: string[]): string[] => files.filter((file) => file.endsWith(".html"));
 /** The text of one key as it stands in a page, up to its first {token}. */
-const written = (lang: Lang, key: string): string => escapeHtml((TEXTS[lang][key] ?? "").split("{")[0] ?? "");
+const written = (lang: Lang, key: string): string => typeset(escapeHtml(TEXTS[lang][key] ?? "")).split("{")[0] ?? "";
 
 describe("the built site", () => {
   it("has 33 pages, the redirect and the 404 page", () => {

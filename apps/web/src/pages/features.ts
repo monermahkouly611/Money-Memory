@@ -28,10 +28,10 @@ export function features(context: Context): Html {
 ${groups}
 ${beside(context, ask, "assistant", "img.assistant", false)}
 <section class="section">
-<div class="wrap narrow"><h2>${t(lang, "features.yours.h")}</h2><p class="lead">${t(lang, "features.yours.text")}</p></div>
+<div class="wrap"><div class="reading"><h2>${t(lang, "features.yours.h")}</h2><p class="lead">${t(lang, "features.yours.text")}</p></div></div>
 </section>
 <section class="section">
-<div class="wrap narrow"><div class="later">
+<div class="wrap"><div class="later reading">
 <h2>${t(lang, "features.next.h")}</h2>
 <p class="muted">${t(lang, "features.next.text")}</p>
 <ul>${next}</ul>
