@@ -82,6 +82,8 @@ The scripts are not in the repository.
 - [ ] A lawyer has read the site and the legal texts.
 - [ ] The same `LEGAL_*` values and versions as the server.
 - [ ] The accessibility statement is corrected first.
+- [ ] With text at 200% on a phone, long words break in the middle and the header takes much of the screen: fix it, or name it in the accessibility text.
+- [ ] The privacy policy mentions contact-form messages (D50). The lawyer checks whether new consent is needed.
 - [ ] Checked with a real screen reader.
 - [ ] An Arabic reader has read the Arabic pages.
 - [ ] The owner and the accountant confirm the prices and the words "VAT included".

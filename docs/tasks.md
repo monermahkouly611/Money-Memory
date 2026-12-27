@@ -112,6 +112,11 @@ Throwaway Expo app, not part of the product.
 - Not part of it: publishing, a domain, Log in and Sign up (plan 3b).
 - Actual: about 0.6 h (work by the helpers).
 
+## 14. Server base for paid plans (D64, 28 Dec 2026)
+- Done when: with sales off nothing changes for anyone; a repeated or late payment notice changes nothing wrongly; deleting an account never leaves a running charge; the server refuses to open sales while something is missing.
+- Not part of it: a payment provider, buying in the app or on the website.
+- Actual: about 0.4 h (work by the helpers).
+
 ## After 1.0 (not now)
 Version 1.1 by RICE: subscriptions screen, action cards, budgets, snooze, Apple and Google sign-in, savings tips, savings goal, email reminders.
 Version 2.0: receipt and SMS scanning, AI assistant, paid plan, website, in-app export.
