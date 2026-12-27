@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountInQuestion, detectIntent, SUGGESTED } from "../src/lib/assistant";
+import { amountInQuestion, detectIntent, SUGGESTED } from "../src/lib/questions";
 import ar from "../src/i18n/ar.json";
 import en from "../src/i18n/en.json";
 import he from "../src/i18n/he.json";

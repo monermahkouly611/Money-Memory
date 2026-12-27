@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { TextInput, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
-import { amountInQuestion, answerFor, detectIntent, SUGGESTED, type Answer, type Intent } from "../lib/assistant";
+import { answerFor, type Answer } from "../lib/assistant";
 import { formatDate, todayISO } from "../lib/dates";
 import { formatAgorot, formatRounded } from "../lib/money";
+import { amountInQuestion, detectIntent, SUGGESTED, type Intent } from "../lib/questions";
 import { goalPercent, remainingAgorot } from "../lib/summary";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
@@ -31,7 +32,7 @@ export function AssistantScreen() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
 
-  function ask(question: string, intent: Intent) {
+  function ask(question: string, intent: Intent | "help") {
     const answer = answerFor(intent, { today: todayISO(), obligations, transactions, budgets, goals }, amountInQuestion(question));
     setTurns((prev) => [...prev, { id: prev.length, question, answer }]);
   }
@@ -40,7 +41,7 @@ export function AssistantScreen() {
     const question = text.trim();
     if (question.length === 0) return;
     setText("");
-    ask(question, detectIntent(question));
+    ask(question, detectIntent(question) ?? "help");
   }
 
   return (
