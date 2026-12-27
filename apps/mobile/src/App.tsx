@@ -108,6 +108,8 @@ function Main() {
   const { push } = nav;
   // Tapping a reminder opens the list of bills.
   useEffect(() => onReminderTap(() => push({ name: "billsDebts" })), [push]);
+  // Measured, because large text makes the bar taller and the message must stay above it.
+  const [tabBarHeight, setTabBarHeight] = useState(0);
   const tabScreen =
     nav.tab === "home" ? <HomeScreen /> : nav.tab === "history" ? <HistoryScreen /> : nav.tab === "plan" ? <PlanScreen /> : <AssistantScreen />;
   const [home, history, plan, assistant] = TABS;
@@ -116,7 +118,7 @@ function Main() {
     <View style={styles.main}>
       {nav.route ? <RouteView route={nav.route} /> : tabScreen}
       {nav.route ? null : (
-        <View style={[dir.row, styles.tabBar]}>
+        <View style={[dir.row, styles.tabBar]} onLayout={(e) => setTabBarHeight(e.nativeEvent.layout.height)}>
           {home ? <TabButton tab={home.key} glyph={home.glyph} /> : null}
           {history ? <TabButton tab={history.key} glyph={history.glyph} /> : null}
           <Pressable
@@ -132,7 +134,12 @@ function Main() {
         </View>
       )}
       {nav.notice ? (
-        <Notice text={t(nav.notice)} actionLabel={nav.undo ? t("common.undo") : undefined} onAction={nav.undo ?? undefined} />
+        <Notice
+          text={t(nav.notice, nav.noticeParams)}
+          actionLabel={nav.undo ? t("common.undo") : undefined}
+          onAction={nav.undo ?? undefined}
+          bottom={nav.route ? spacing.xl : spacing.xl + tabBarHeight + spacing.sm}
+        />
       ) : null}
     </View>
   );

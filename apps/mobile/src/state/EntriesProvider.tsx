@@ -30,8 +30,11 @@ interface EntriesApi {
   /** Marks a subscription cancelled, or brings it back (Undo). */
   cancelSubscription: (id: string) => Promise<boolean>;
   restoreSubscription: (id: string) => Promise<boolean>;
-  /** Marks a bill as paid or a debt as received. The server creates the next bill of a repeating bill. */
-  markDone: (id: string) => Promise<boolean>;
+  /**
+   * Marks a bill as paid or a debt as received. The server creates the next bill of a repeating bill, returned as
+   * `next`. Resolves to null when it failed.
+   */
+  markDone: (id: string) => Promise<{ next: Obligation | null } | null>;
   /** Puts a bill back to unpaid and removes the next bill it created. */
   undoDone: (id: string) => Promise<boolean>;
 }
@@ -183,10 +186,10 @@ export function EntriesProvider({ children }: { children: ReactNode }) {
           const updated = prev.map((o) => (o.id === done.id ? done : o));
           return next && !updated.some((o) => o.id === next.id) ? [...updated, next].sort(byDueDate) : updated;
         });
-        return true;
+        return { next };
       } catch (error) {
         fail(error);
-        return false;
+        return null;
       }
     },
     [fail],

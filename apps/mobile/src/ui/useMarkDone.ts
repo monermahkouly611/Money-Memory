@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { doneNotice } from "../lib/pay";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import type { Obligation } from "../lib/types";
@@ -9,9 +10,11 @@ export function useMarkDone(): (item: Obligation) => Promise<boolean> {
   const { flash } = useNav();
   return useCallback(
     async (item: Obligation) => {
-      const ok = await markDone(item.id);
-      if (ok) flash(item.kind === "owed_to_me" ? "notice.received" : "notice.paid", () => void undoDone(item.id));
-      return ok;
+      const result = await markDone(item.id);
+      if (!result) return false;
+      const notice = doneNotice(item, result.next);
+      flash(notice.key, () => void undoDone(item.id), notice.params);
+      return true;
     },
     [markDone, undoDone, flash],
   );

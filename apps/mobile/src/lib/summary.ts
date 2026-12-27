@@ -1,4 +1,5 @@
 import { addDays, diffDays, israelDate, monthKey, parseISODate, toISODate } from "./dates";
+import { payState } from "./pay";
 import type { Budget, Category, Goal, Obligation, Transaction } from "./types";
 
 /** Open items: not paid yet and, for subscriptions, not cancelled. */
@@ -124,10 +125,10 @@ export function cashFlow(summary: MonthSummary, obligations: readonly Obligation
   return { bufferAgorot: buffer, reservedAgorot: reserved, freeAgorot: buffer - reserved };
 }
 
-/** Obligations that need action now: late ones first, then due within 7 days. */
+/** Obligations that need action now: late ones first, then due within 7 days. One just paid ahead is left out. */
 export function needsAttention(obligations: readonly Obligation[], today: string): Obligation[] {
   const groups = groupObligations(obligations, today);
-  return [...groups.overdue, ...groups.next7];
+  return [...groups.overdue, ...groups.next7].filter((o) => payState(o, obligations, today).state !== "paid");
 }
 
 // ---- subscriptions ----
