@@ -193,6 +193,20 @@ Content-Type: application/json
 POST {{api}}/auth/logout-all
 Authorization: Bearer {{token}}
 
-### 18. Delete the account and everything in it (do this last, on a test account): expect 204. Then GET {{api}}/me expects 401
+### 17m. The paid plan: expect 200. A new account: { "salesOpen": false, "plan": "free", "state": "none", ..., "includes": every existing feature }. Without a token: 401
+GET {{api}}/membership
+Authorization: Bearer {{token}}
+
+### 17n. Payments and refunds, newest first: expect 200 and { items, page, limit, total }, empty while sales are closed. Without a token: 401
+GET {{api}}/membership/payments?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### 17o. Failure: limit above 100: expect 400 invalid_request
+GET {{api}}/membership/payments?limit=101
+Authorization: Bearer {{token}}
+
+### 18. Delete the account and everything in it (do this last, on a test account): expect 204. Then GET {{api}}/me expects 401.
+### A paid plan is cancelled at the provider first. If that fails: 502 cancel_failed, nothing is deleted, and a second try works.
+### No provider is connected today, so this cannot be produced by hand (test/auth.test.ts covers it).
 DELETE {{api}}/me
 Authorization: Bearer {{token}}

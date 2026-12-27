@@ -1,7 +1,8 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { setup, signUp } from "./helpers.js";
+import { testProvider } from "./testProvider.js";
 
 describe("sign-in", () => {
   it("sends a 6-digit code, stores it hashed, and signs a new user up with consent", async () => {
@@ -200,5 +201,130 @@ describe("sign out on all devices", () => {
   it("needs a session", async () => {
     const ctx = setup();
     await request(ctx.app).post("/v1/auth/logout-all").expect(401);
+  });
+});
+
+describe("deleting an account with a paid plan", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function withAccount(provider = testProvider()) {
+    const ctx = setup({}, { billingProviders: [provider] });
+    const token = await signUp(ctx, "a@example.com");
+    const userId = ctx.tables.user!.rows[0]!.id as string;
+    const add = (providerRef: string, over: Record<string, unknown> = {}) =>
+      ctx.tables.membership!.create({
+        data: { userId, provider: provider.id, providerRef, status: "active", paidUntil: new Date(), ...over },
+      });
+    const remove = () => request(ctx.app).delete("/v1/me").set("Authorization", `Bearer ${token}`);
+    const counts = () => ({
+      users: ctx.tables.user!.rows.length,
+      sessions: ctx.tables.session!.rows.length,
+      codes: ctx.tables.loginCode!.rows.length,
+      memberships: ctx.tables.membership!.rows.length,
+    });
+    return { ...ctx, provider, token, userId, add, remove, counts };
+  }
+  const nothingLeft = { users: 0, sessions: 0, codes: 0, memberships: 0 };
+
+  it("stops the charges before deleting anything", async () => {
+    const ctx = await withAccount();
+    await ctx.add("order-1");
+    await ctx.add("order-2", { status: "past_due" });
+    const usersAtStop: number[] = [];
+    ctx.provider.onStop = async () => {
+      usersAtStop.push(ctx.tables.user!.rows.length);
+    };
+    await ctx.remove().expect(204);
+    expect(usersAtStop).toEqual([1, 1]);
+    expect(ctx.provider.stopped).toEqual(["order-1", "order-2"]);
+    expect(ctx.counts()).toEqual(nothingLeft);
+  });
+
+  it("deletes nothing when the provider fails, and a second try works", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ctx = await withAccount();
+    await ctx.add("order-1");
+    const before = ctx.counts();
+    expect(before.codes).toBeGreaterThan(0);
+    ctx.provider.failStops = 1;
+    const res = await ctx.remove().expect(502);
+    expect(res.body.error.code).toBe("cancel_failed");
+    expect(ctx.counts()).toEqual(before);
+    expect(logged.mock.calls).toEqual([["stopping a renewal failed"]]);
+    await ctx.remove().expect(204);
+    expect(ctx.counts()).toEqual(nothingLeft);
+  });
+
+  it("deletes nothing when a provider is not registered", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ctx = await withAccount();
+    await ctx.add("order-1", { provider: "removed" });
+    const before = ctx.counts();
+    await ctx.remove().expect(502);
+    expect(ctx.counts()).toEqual(before);
+  });
+
+  it("does not call for an ended or cancelled plan, and does call for a refunded one", async () => {
+    const ctx = await withAccount();
+    await ctx.add("expired", { status: "expired" });
+    await ctx.add("cancelled", { cancelAtPeriodEnd: true });
+    await ctx.add("cancelled-elsewhere", { cancelAtPeriodEnd: true, provider: "removed" });
+    await ctx.add("refunded", { status: "refunded" });
+    await ctx.remove().expect(204);
+    expect(ctx.provider.stopped).toEqual(["refunded"]);
+    expect(ctx.counts()).toEqual(nothingLeft);
+  });
+
+  it("makes no call without a membership", async () => {
+    const ctx = await withAccount();
+    await ctx.remove().expect(204);
+    expect(ctx.provider.stopped).toEqual([]);
+  });
+
+  it("deletes without a call when only the store can stop the renewal", async () => {
+    const ctx = await withAccount(testProvider({ id: "shop", renewalStop: "store" }));
+    ctx.provider.failStops = 1;
+    await ctx.add("order-1");
+    await ctx.remove().expect(204);
+    expect(ctx.provider.stopped).toEqual([]);
+    expect(ctx.counts()).toEqual(nothingLeft);
+  });
+
+  it("also stops a membership that appears while the others are being stopped", async () => {
+    const ctx = await withAccount();
+    await ctx.add("order-1");
+    ctx.provider.onStop = async (ref) => {
+      if (ref === "order-1") await ctx.add("order-2");
+    };
+    await ctx.remove().expect(204);
+    expect(ctx.provider.stopped).toEqual(["order-1", "order-2"]);
+    expect(ctx.counts()).toEqual(nothingLeft);
+  });
+
+  it("gives up after 3 rounds when new memberships keep appearing", async () => {
+    const ctx = await withAccount();
+    await ctx.add("order-0");
+    let next = 1;
+    ctx.provider.onStop = async () => {
+      await ctx.add(`order-${next++}`);
+    };
+    const res = await ctx.remove().expect(502);
+    expect(res.body.error.code).toBe("cancel_failed");
+    expect(ctx.provider.stopped).toEqual(["order-0", "order-1", "order-2"]);
+    expect(ctx.tables.user!.rows).toHaveLength(1);
+    expect(ctx.tables.loginCode!.rows.length).toBeGreaterThan(0);
+  });
+
+  it("never stops or deletes another person's membership", async () => {
+    const ctx = await withAccount();
+    await signUp(ctx, "b@example.com");
+    const other = ctx.tables.user!.rows[1]!.id as string;
+    await ctx.add("theirs", { userId: other });
+    await ctx.remove().expect(204);
+    expect(ctx.provider.stopped).toEqual([]);
+    expect(ctx.tables.membership!.rows).toHaveLength(1);
+    expect(ctx.tables.user!.rows).toHaveLength(1);
   });
 });

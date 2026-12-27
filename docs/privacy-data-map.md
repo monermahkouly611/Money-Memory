@@ -23,12 +23,15 @@ Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in
 | 10 | Network address of the request | Render platform (host, outside our code). Our code also uses it to limit requests on the sign-in and contact routes, as a keyed hash in memory. It is never stored or logged. Off while `TRUST_PROXY_HOPS` is empty | Hosting and abuse protection | Automatic | [TO CONFIRM] set by Render. Our hash: about 15 minutes | Expires with the host. Our hash is removed after its window or at a restart |
 | 11 | Website visit (`apps/web`, not published yet): network address, time and page of each visit | The website host's logs, outside our code. The website has no cookies, scripts, forms or analytics | Sending the pages; abuse protection by the host | Automatic when a page is opened | [TO CONFIRM] the host's log retention | Expires with the host |
 | 12 | Mail a person writes to the website's contact address or the privacy address: their address and message | The owner's mailbox | Answer the person | No. Only if the person chooses to write | Until the owner deletes it [TO CONFIRM retention rule for the mailbox] | The owner deletes the email |
+| 13 | Paid plan: that a person has Pro, billing period, price, payment provider and its number for the standing order, state, paid-until date, cancelled or not. **Empty: sales are closed and no provider is connected** | `Membership` | Give the person what they paid for, and stop the charges on deletion | Only for someone who buys | Until the account is deleted. [TO CONFIRM accountant: bookkeeping records that must be kept longer] | Delete account (stops the renewal first, then cascade) |
+| 14 | Payment events: kind (payment, failed charge, refund, change), amount, time, the provider's event number. No card data, name, phone or raw notice. **Empty: sales are closed** | `PaymentEvent` | Payment history; never apply one notice twice | Only for someone who buys | Same as row 13 | Delete account (cascade) |
 
 Not collected in version 1.0: phone number, name, address, ID number, location, contacts, photos, receipts, SMS, bank connections, device identifiers, advertising identifiers, analytics events, crash reports.
 
 ## 2. Which data needs extra care
 
 - **Spending, income, debts and the names the person types** are personal financial data. Amendment 13 lists some financial data as "data of special sensitivity". We treat all of rows 7, 7b, 8 and 8b that way: access only by the signed-in owner, filtered by `userId` in every query, tested with another user's data returning 404.
+- Rows 13 and 14 (paid plan and payments, empty while sales are closed) get the same care: only the signed-in owner reads them, filtered by `userId`. The one place without a signed-in person is a payment notice, which takes the user only from a proven notice. The provider's numbers are never sent to the app.
 - Free-text names can contain anything (for example "Dr. Cohen loan"). The log never contains them. Keep it that way.
 - No AI processing, no profiling, no automated decisions, no sale of data.
 
@@ -54,7 +57,7 @@ A written processing agreement is needed with Render and with the email provider
 | --- | --- | --- |
 | See my data | Visible in the app (entries). Email and language in `GET /v1/me` | No export button. Version 1.0 plan: the owner sends an export by email on request (concierge, decisions D32) |
 | Correct my data | Edit entries in the app. Language can change | Email cannot be changed (new email = new account) |
-| Delete my data | `DELETE /v1/me` deletes the user and, by cascade, consents, sessions, bills and spending. It now also deletes sign-in codes for that email | No Delete account button in the app yet. Add in the Settings screen |
+| Delete my data | `DELETE /v1/me` deletes the user and, by cascade, consents, sessions, bills and spending. It now also deletes sign-in codes for that email. A paid plan (none today) is cancelled at the provider first; if that fails nothing is deleted and the manual steps in `docs/sales-opening.md` apply | No Delete account button in the app yet. Add in the Settings screen |
 | Withdraw consent | Delete account | None |
 | Complain | Privacy Protection Authority (policy lists it) | None |
 
@@ -84,3 +87,4 @@ Response time promised in the policy: 30 days.
 6. Write the breach procedure.
 7. Check whether registration or notification duties apply to the PPA at the current size.
 8. The public privacy policy does not mention network addresses. Before the limits per address are switched on for real users it needs a sentence about them, with the owner's yes and the lawyer's review.
+9. Before sales open: the privacy policy and the `/delete-account` page must describe the payment data (rows 13 and 14), what the payment provider keeps, and that deletion can wait for the provider. Needs the owner's yes and the lawyer's review. Add the provider to section 3.

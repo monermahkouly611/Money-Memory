@@ -21,6 +21,8 @@ import {
   verifySignupToken,
 } from "../auth/crypto.js";
 import { createSession, requireAuth, userIdOf } from "../auth/sessions.js";
+import { stopRenewal } from "../billing/apply.js";
+import type { BillingProvider } from "../billing/provider.js";
 import type { SendLoginCode } from "../email.js";
 import { sendError } from "../http.js";
 import type { RateLimiter } from "../rateLimit.js";
@@ -28,7 +30,61 @@ import type { RateLimiter } from "../rateLimit.js";
 /** Requests per network address every 15 minutes. Generous, because many phones can share one address. */
 const PER_ADDRESS = { requestCode: 20, verify: 40, signup: 20 } as const;
 
-export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode, limiter: RateLimiter): Router {
+/** How often account deletion starts over when a new membership appears while the others are being stopped. */
+const DELETE_ROUNDS = 3;
+
+/**
+ * Deletes the account and everything in it. Charges are stopped first: deleting our rows alone would leave
+ * the provider charging. Returns false, with nothing deleted, when a renewal could not be stopped.
+ */
+async function deleteAccount(db: Db, providers: readonly BillingProvider[], userId: string): Promise<boolean> {
+  const providerOf = (id: string) => providers.find((provider) => provider.id === id);
+  // A store plan can only be stopped by the person in the store, so it never holds up the deletion.
+  // A refunded one is stopped too: the refund does not say that the standing order ended.
+  const mustStop = (m: { provider: string; status: string; cancelAtPeriodEnd: boolean }) =>
+    m.status !== "expired" && !m.cancelAtPeriodEnd && providerOf(m.provider)?.renewalStop !== "store";
+  const stopped = new Set<string>();
+
+  for (let round = 0; round < DELETE_ROUNDS; round += 1) {
+    // The provider is called with no database transaction open.
+    const memberships = await db.membership.findMany({ where: { userId } });
+    for (const membership of memberships.filter((m) => mustStop(m) && !stopped.has(m.id))) {
+      const provider = providerOf(membership.provider);
+      if (!provider) {
+        console.error("stopping a renewal failed");
+        return false;
+      }
+      try {
+        await stopRenewal(provider, membership.providerRef);
+      } catch {
+        return false;
+      }
+      stopped.add(membership.id);
+    }
+
+    const deleted = await db.$transaction(async (tx) => {
+      // Holds back payment events for this person until the deletion is done (see billing/apply.ts).
+      const owner = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+      if (owner.length === 0) return true;
+      const now = await tx.membership.findMany({ where: { userId } });
+      if (now.some((m) => mustStop(m) && !stopped.has(m.id))) return false;
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (user) await tx.loginCode.deleteMany({ where: { email: user.email } });
+      await tx.user.delete({ where: { id: userId } });
+      return true;
+    });
+    if (deleted) return true;
+  }
+  return false;
+}
+
+export function authRouter(
+  db: Db,
+  config: Config,
+  sendLoginCode: SendLoginCode,
+  limiter: RateLimiter,
+  billingProviders: readonly BillingProvider[],
+): Router {
   const router = Router();
 
   router.post("/auth/request-code", limiter.limit("request-code", PER_ADDRESS.requestCode), async (req, res) => {
@@ -186,11 +242,15 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode,
     res.status(204).end();
   });
 
-  /** Delete account: all rows of the user go (cascade), and so do the sign-in codes stored for their email. */
+  /**
+   * Delete account: all rows of the user go (cascade), and so do the sign-in codes stored for their email.
+   * A paid plan is cancelled at the provider first; if that fails nothing is deleted.
+   */
   router.delete("/me", authed, async (_req, res) => {
-    const user = await db.user.findUnique({ where: { id: userIdOf(res) } });
-    if (user) await db.loginCode.deleteMany({ where: { email: user.email } });
-    await db.user.delete({ where: { id: userIdOf(res) } });
+    if (!(await deleteAccount(db, billingProviders, userIdOf(res)))) {
+      sendError(res, 502, "cancel_failed");
+      return;
+    }
     res.status(204).end();
   });
 

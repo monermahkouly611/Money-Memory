@@ -34,11 +34,11 @@ A missing or wrong setting stops the build and names every problem. Values are n
 
 - Texts: `apps/web/src/i18n/{he,ar,en}.json`. The tests keep the three files in step and guard the claims (banks, artificial intelligence, promises we do not make).
 - Legal texts: `packages/shared/src/legal/`, shared with the server's pages. A change there changes both.
-- Prices and the plan table: `apps/web/src/pricing.ts`. Colours: `apps/web/src/tokens.ts`. Styles: `apps/web/src/styles/site.css`.
+- Prices and the plan table: `packages/shared/src/pricing.ts`, shared with the server; `apps/web/src/pricing.ts` only formats them. Colours: `apps/web/src/tokens.ts`. Styles: `apps/web/src/styles/site.css`.
 
 ## Change a price
 
-Change `monthlyAgorot` or `yearlyAgorot` in `apps/web/src/pricing.ts` (whole agorot). The monthly equivalent and the saving are calculated. Update the expected amounts in `apps/web/test/site.test.ts`, run `pnpm test`, and look at the Home, Pricing and Questions pages. Sharing pictures show no price.
+Change `PRO_PRICES` in `packages/shared/src/pricing.ts` (whole agorot). The monthly equivalent and the saving are calculated. Update the expected amounts in `apps/web/test/site.test.ts` and `apps/api/test/pricing.test.ts`, run `pnpm test`, and look at the Home, Pricing and Questions pages. Sharing pictures show no price.
 
 A row marked `undecided` keeps sales closed: the build refuses `SITE_SALES=on` until the exact limits are decided and the mark is removed.
 
@@ -82,6 +82,8 @@ The scripts are not in the repository.
 - [ ] A lawyer has read the site and the legal texts.
 - [ ] The same `LEGAL_*` values and versions as the server.
 - [ ] The accessibility statement is corrected first.
+- [ ] With text at 200% on a phone, long words break in the middle and the header takes much of the screen: fix it, or name it in the accessibility text.
+- [ ] The privacy policy mentions contact-form messages (D50). The lawyer checks whether new consent is needed.
 - [ ] Checked with a real screen reader.
 - [ ] An Arabic reader has read the Arabic pages.
 - [ ] The owner and the accountant confirm the prices and the words "VAT included".
@@ -89,8 +91,4 @@ The scripts are not in the repository.
 
 ## Before sales on
 
-- [ ] **Lawyer to confirm:** prices with VAT, the cancellation link and page (a notice needs a name and an ID number), refund wording and seller details.
-- [ ] New Terms with new consent (today's Terms say the app is free).
-- [ ] Exact limits for every plan.
-- [ ] Apple and Google rules for payments checked.
-- [ ] A working checkout page and cancellation page.
+See [sales-opening.md](sales-opening.md): the list, and the order of switching (server first, website second).

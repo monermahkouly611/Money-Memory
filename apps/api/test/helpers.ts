@@ -1,5 +1,6 @@
 import request from "supertest";
 import { createApp } from "../src/app.js";
+import type { BillingProvider } from "../src/billing/provider.js";
 import type { Config } from "../src/config.js";
 import { createFakeDb } from "./fakeDb.js";
 
@@ -14,6 +15,7 @@ export const testConfig: Config = {
   emailTransport: "resend",
   gmail: { clientId: "", clientSecret: "", refreshToken: "" },
   contactTo: "owner@example.com",
+  salesOpen: false,
   termsVersion: "t1",
   privacyVersion: "p1",
   legal: {
@@ -31,7 +33,8 @@ export function setup(overrides: Partial<Config> = {}, {
   failSends = 0,
   delayMs = 0,
   log = () => undefined,
-}: { failSends?: number; delayMs?: number; log?: (line: string) => void } = {}) {
+  billingProviders = [],
+}: { failSends?: number; delayMs?: number; log?: (line: string) => void; billingProviders?: BillingProvider[] } = {}) {
   let failuresLeft = failSends;
   const sent: { to: string; code: string }[] = [];
   const contacts: { replyTo: string; message: string }[] = [];
@@ -40,6 +43,7 @@ export function setup(overrides: Partial<Config> = {}, {
     db: fake.db,
     config: { ...testConfig, ...overrides },
     log,
+    billingProviders,
     sendLoginCode: async (to, code) => {
       if (failuresLeft > 0) {
         failuresLeft -= 1;

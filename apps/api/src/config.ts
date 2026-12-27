@@ -18,6 +18,8 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default(""),
   // Inbox that receives contact-form messages. Empty = the contact form answers 503.
   CONTACT_TO: z.string().default(""),
+  // Whether the paid plan is sold. The start is refused while something is missing (src/billing/ready.ts).
+  SALES_OPEN: z.enum(["true", "false"]).default("false"),
   TERMS_VERSION: z.string().min(1).default("dev"),
   PRIVACY_VERSION: z.string().min(1).default("dev"),
   // Who runs the service. Shown on the public legal pages. Required when APP_ENV=production.
@@ -59,6 +61,8 @@ export interface Config {
   emailFrom: string;
   /** Inbox for contact-form messages; empty turns the contact form off. */
   contactTo: string;
+  /** The paid plan is sold. False: every existing feature is open to everyone. */
+  salesOpen: boolean;
   termsVersion: string;
   privacyVersion: string;
   legal: LegalConfig;
@@ -116,6 +120,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     },
     emailFrom: parsed.EMAIL_FROM,
     contactTo: parsed.CONTACT_TO.trim(),
+    salesOpen: parsed.SALES_OPEN === "true",
     termsVersion: parsed.TERMS_VERSION,
     privacyVersion: parsed.PRIVACY_VERSION,
     legal,
