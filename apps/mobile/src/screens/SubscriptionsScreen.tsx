@@ -126,7 +126,9 @@ export function SubscriptionsScreen() {
                       name={
                         <>
                           <AppText variant="heading">{item.name}</AppText>
-                          <Tag label={t("history.status.cancelled")} tone="neutral" />
+                          <Row>
+                            <Tag label={t("history.status.cancelled")} tone="neutral" />
+                          </Row>
                         </>
                       }
                       amount={

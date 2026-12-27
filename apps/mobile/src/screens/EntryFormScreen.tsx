@@ -1,6 +1,6 @@
 import { NAME_MAX } from "@money-memory/shared";
 import { useState } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
+import { Alert, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { parseISODate, todayISO } from "../lib/dates";
 import { agorotToInputText, normalizeDigits, parseAmountToAgorot } from "../lib/money";
@@ -48,6 +48,7 @@ export function EntryFormScreen({
 }) {
   const colors = useColors();
   const styles = useStyles();
+  const { width } = useWindowDimensions();
   const { t } = useLocale();
   const nav = useNav();
   const { obligations, transactions, save, remove } = useEntries();
@@ -198,7 +199,8 @@ export function EntryFormScreen({
 
       <Card>
         <AppText variant="label">{t("form.kind")}</AppText>
-        <ChipRow columns={3}>
+        {/* On a narrow phone three columns are too narrow for the longest type name. */}
+        <ChipRow columns={width < 360 ? 2 : 3}>
           {ENTRY_KINDS.map((k) => (
             <Chip key={k} label={t(`kind.${k}`)} selected={k === kind} onPress={() => chooseKind(k)} />
           ))}

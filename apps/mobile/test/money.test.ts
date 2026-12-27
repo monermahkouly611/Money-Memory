@@ -39,6 +39,14 @@ describe("amounts in bank messages", () => {
     expect(parseSms(text)?.amountAgorot).toBe(120_000);
   });
 
+  it.each([
+    "סכום 45.90 ₪ 27/12/2026",
+    "סכום 45.90 ₪ 27.12.2026",
+    "₪45.90 27/12",
+  ])("reads the amount and not the date after the sign: %s", (text) => {
+    expect(parseSms(text)?.amountAgorot).toBe(4_590);
+  });
+
   it("never turns an unclear amount into a smaller one", () => {
     expect(parseSms("Paid ILS 1.200,50 at Shop")).toBeNull();
     expect(parseSms("חויבת 1,2345 ש\"ח")).toBeNull();
