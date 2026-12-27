@@ -26,6 +26,15 @@ Content-Type: application/json
 
 { "email": "{{email}}" }
 
+### 2b. Limit per network address (only with TRUST_PROXY_HOPS=1 on a local server): send this 21 times within 15 minutes.
+### Expect 400 twenty times, then 429 too_many_requests with a Retry-After header. The made-up address stands for a caller.
+### The same limit applies to verify (40), signup (20) and contact (20), each counted separately.
+POST {{api}}/auth/request-code
+Content-Type: application/json
+X-Forwarded-For: 203.0.113.10
+
+{}
+
 ### 3. Wrong code: expect 400 invalid_code
 POST {{api}}/auth/verify
 Content-Type: application/json

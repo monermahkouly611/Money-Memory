@@ -27,6 +27,13 @@ const envSchema = z.object({
   PRIVACY_EMAIL: z.string().default(""),
   LEGAL_EMAIL_PROVIDER: z.string().default(""),
   LEGAL_EFFECTIVE_DATE: z.string().default(""),
+  // How many proxies stand in front of the server, 0 to 5. Empty = no limits per network address.
+  // Read as text: converting first would turn an empty value into 0.
+  TRUST_PROXY_HOPS: z
+    .string()
+    .trim()
+    .regex(/^[0-5]?$/, "TRUST_PROXY_HOPS must be empty or a whole number from 0 to 5")
+    .default(""),
 });
 
 /** Business details printed on the privacy policy, terms and accessibility statement. */
@@ -55,6 +62,8 @@ export interface Config {
   termsVersion: string;
   privacyVersion: string;
   legal: LegalConfig;
+  /** Proxies to trust when reading the caller's address. Null turns the limits per address off. */
+  trustProxyHops: number | null;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -110,5 +119,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     termsVersion: parsed.TERMS_VERSION,
     privacyVersion: parsed.PRIVACY_VERSION,
     legal,
+    trustProxyHops: parsed.TRUST_PROXY_HOPS === "" ? null : Number(parsed.TRUST_PROXY_HOPS),
   };
 }

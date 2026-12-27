@@ -24,9 +24,14 @@ export const testConfig: Config = {
     emailProvider: "Test Mail",
     effectiveDate: "2026-12-15",
   },
+  trustProxyHops: null,
 };
 
-export function setup(overrides: Partial<Config> = {}, { failSends = 0, delayMs = 0 }: { failSends?: number; delayMs?: number } = {}) {
+export function setup(overrides: Partial<Config> = {}, {
+  failSends = 0,
+  delayMs = 0,
+  log = () => undefined,
+}: { failSends?: number; delayMs?: number; log?: (line: string) => void } = {}) {
   let failuresLeft = failSends;
   const sent: { to: string; code: string }[] = [];
   const contacts: { replyTo: string; message: string }[] = [];
@@ -34,7 +39,7 @@ export function setup(overrides: Partial<Config> = {}, { failSends = 0, delayMs 
   const app = createApp({
     db: fake.db,
     config: { ...testConfig, ...overrides },
-    log: () => undefined,
+    log,
     sendLoginCode: async (to, code) => {
       if (failuresLeft > 0) {
         failuresLeft -= 1;

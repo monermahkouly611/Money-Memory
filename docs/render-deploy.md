@@ -39,3 +39,23 @@ Set these in Render: Environment, on the API service. They are public, printed o
 `LEGAL_NAME`, `LEGAL_ID`, `LEGAL_ADDRESS`, `PRIVACY_EMAIL`, `LEGAL_EMAIL_PROVIDER`, `LEGAL_EFFECTIVE_DATE` (YYYY-MM-DD).
 While one is empty the page shows `[not set]` in its place. With `APP_ENV=production` the server refuses to start until all six are filled.
 Change `TERMS_VERSION` or `PRIVACY_VERSION` whenever the text changes in a way that needs new consent.
+
+## Limits per network address (`TRUST_PROXY_HOPS`)
+The server limits the sign-in and contact routes per caller address. It needs to know how many proxies stand in front
+of it on Render. While `TRUST_PROXY_HOPS` is empty the limits are off.
+
+Before the limits are switched on for real users, the privacy policy needs a sentence about this use of network
+addresses, with the owner's yes and the lawyer's review.
+
+Finding the number, with PowerShell (replace `<service>`):
+```
+1..21 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code}`n" -X POST https://<service>.onrender.com/v1/auth/request-code -H "Content-Type: application/json" -d "{}" }
+curl.exe -s -o NUL -w "%{http_code}`n" -X POST https://<service>.onrender.com/v1/auth/request-code -H "Content-Type: application/json" -H "X-Forwarded-For: 203.0.113.77" -d "{}"
+```
+1. Set `TRUST_PROXY_HOPS=1`. Run step 1 (the first line): expect `400` twenty times, then `429`.
+2. Run step 2 (the second line, a made-up `X-Forwarded-For`): expect `429` still. `400` means the number is too high.
+3. Raise the number by one and run steps 1 and 2 again. Every change restarts the server and clears the counts.
+   Go on as long as both steps end in `429`. The right number is the **largest** one where they do. Set it.
+4. Last check: run step 1 again until it ends in `429`, then send one request from another network (for example a
+   phone on mobile data): expect `400`. `429` means the number is too low.
+5. If anything is unclear, clear the value.
