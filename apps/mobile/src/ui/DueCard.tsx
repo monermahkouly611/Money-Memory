@@ -9,7 +9,7 @@ import type { Obligation } from "../lib/types";
 import { radius, spacing } from "../theme";
 import { makeStyles, useColors, useTheme } from "../state/ThemeProvider";
 import { Icon } from "./Icon";
-import { IconCircle, ProgressBar, Tag, kindGlyph } from "./kit";
+import { IconCircle, NameAmount, ProgressBar, Tag, kindGlyph } from "./kit";
 import { AppText, Button, Card, Row, useDir } from "./primitives";
 
 const PAID_SHOWN_MS = 700;
@@ -109,27 +109,34 @@ export function DueCard({
       >
         <Row style={styles.top}>
           <IconCircle glyph={kindGlyph(item.kind)} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
-          <View style={styles.grow}>
-            <AppText variant="heading">{item.name}</AppText>
-            <Row style={styles.tags}>
-              {paidText ? (
-                <Tag label={paidText} tone="green" />
-              ) : (
-                <Tag label={receivable && days >= 0 ? t("debts.owesYou") : status} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
-              )}
-              <AppText variant="caption" color={colors.textMuted}>
-                {t(`kind.${item.kind}`)}
+          <NameAmount
+            style={styles.nameAmount}
+            name={
+              <>
+                <AppText variant="heading">{item.name}</AppText>
+                <Row style={styles.tags}>
+                  {paidText ? (
+                    <Tag label={paidText} tone="green" />
+                  ) : (
+                    <Tag label={receivable && days >= 0 ? t("debts.owesYou") : status} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
+                  )}
+                  <AppText variant="caption" color={colors.textMuted}>
+                    {t(`kind.${item.kind}`)}
+                  </AppText>
+                </Row>
+                {nextText ? (
+                  <AppText variant="caption" color={colors.textMuted}>
+                    {nextText}
+                  </AppText>
+                ) : null}
+              </>
+            }
+            amount={
+              <AppText variant="heading" color={receivable ? colors.income : days < 0 ? colors.error : colors.text}>
+                {amount}
               </AppText>
-            </Row>
-            {nextText ? (
-              <AppText variant="caption" color={colors.textMuted}>
-                {nextText}
-              </AppText>
-            ) : null}
-          </View>
-          <AppText variant="heading" color={receivable ? colors.income : days < 0 ? colors.error : colors.text}>
-            {amount}
-          </AppText>
+            }
+          />
         </Row>
       </Pressable>
       {hasPlan ? (
@@ -209,6 +216,7 @@ export function DueCard({
 const useStyles = makeStyles((colors) => ({
   top: { alignItems: "center", gap: spacing.md },
   grow: { flex: 1, gap: spacing.xs },
+  nameAmount: { flex: 1 },
   tags: { flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
   plan: { gap: spacing.sm },
   between: { justifyContent: "space-between", gap: spacing.md },

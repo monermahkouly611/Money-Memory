@@ -9,7 +9,7 @@ import { useEntries } from "../state/EntriesProvider";
 import { spacing } from "../theme";
 import { useColors } from "../state/ThemeProvider";
 import { BalanceChart } from "../ui/BalanceChart";
-import { EmptyCard, Header, IconCircle, SectionTitle, Tag, kindGlyph } from "../ui/kit";
+import { EmptyCard, Header, IconCircle, NameAmount, SectionTitle, Tag, kindGlyph } from "../ui/kit";
 import { LeftToSpendCard } from "../ui/LeftToSpendCard";
 import { useCountUp } from "../ui/motion";
 import { AppText, Card, ErrorState, Field, LoadingState, Row, Screen } from "../ui/primitives";
@@ -42,7 +42,7 @@ export function ForecastScreen() {
             <AppText variant="label" color={colors.textMuted}>
               {usual === null ? t("forecast.endBills") : t("forecast.end")}
             </AppText>
-            <AppText variant="hero" color={forecast.endAgorot < 0 ? colors.error : colors.text}>
+            <AppText variant="hero" color={forecast.endAgorot < 0 ? colors.error : colors.text} fit>
               {formatAgorot(shown)}
             </AppText>
             <BalanceChart points={forecast.points} />
@@ -89,13 +89,18 @@ export function ForecastScreen() {
               {due.map((o) => (
                 <Row key={o.id} style={styles.line}>
                   <IconCircle glyph={kindGlyph(o.kind)} tone={o.dueDate < today ? "red" : "accent"} />
-                  <View style={styles.grow}>
-                    <AppText variant="heading">{o.name}</AppText>
-                    <AppText variant="caption" color={o.dueDate < today ? colors.error : colors.textMuted}>
-                      {formatDate(o.dueDate)}
-                    </AppText>
-                  </View>
-                  <AppText variant="heading">{formatAgorot(o.amountAgorot)}</AppText>
+                  <NameAmount
+                    style={styles.nameAmount}
+                    name={
+                      <>
+                        <AppText variant="heading">{o.name}</AppText>
+                        <AppText variant="caption" color={o.dueDate < today ? colors.error : colors.textMuted}>
+                          {formatDate(o.dueDate)}
+                        </AppText>
+                      </>
+                    }
+                    amount={<AppText variant="heading">{formatAgorot(o.amountAgorot)}</AppText>}
+                  />
                 </Row>
               ))}
             </Card>
@@ -112,5 +117,5 @@ export function ForecastScreen() {
 const styles = StyleSheet.create({
   answer: { gap: spacing.sm },
   line: { alignItems: "center", gap: spacing.md, minHeight: 52 },
-  grow: { flex: 1 },
+  nameAmount: { flex: 1 },
 });

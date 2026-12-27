@@ -3,6 +3,7 @@ import type { Config } from "./config.js";
 import type { Db } from "./db.js";
 import type { SendContactMessage, SendLoginCode } from "./email.js";
 import { sendError } from "./http.js";
+import { createRateLimiter } from "./rateLimit.js";
 import { authRouter } from "./routes/auth.js";
 import { contactRouter } from "./routes/contact.js";
 import { LEGAL_CSP, parseLang, renderLegalPage } from "./legal/render.js";
@@ -21,6 +22,8 @@ export interface AppDeps {
 export function createApp({ db, config, sendLoginCode, sendContactMessage, log = console.log }: AppDeps) {
   const app = express();
   app.disable("x-powered-by");
+  if (config.trustProxyHops !== null) app.set("trust proxy", config.trustProxyHops);
+  const limiter = createRateLimiter({ enabled: config.trustProxyHops !== null });
 
   // Request log: method, route pattern, status and duration only. The route pattern (for example
   // /v1/obligations/:id) never holds ids, query strings, bodies, headers, names, amounts, emails, codes or tokens.
@@ -61,8 +64,8 @@ export function createApp({ db, config, sendLoginCode, sendContactMessage, log =
     res.type("text/plain").send("ok");
   });
 
-  // Public legal pages for the app's sign-up screen and the app stores. HTML, no cookies, no scripts.
-  for (const doc of ["privacy", "terms", "accessibility"] as const) {
+  // Public legal and account-deletion pages for the app's sign-up screen and the app stores. HTML, no cookies, no scripts.
+  for (const doc of ["privacy", "terms", "accessibility", "delete-account"] as const) {
     app.get(`/${doc}`, (req, res) => {
       res.setHeader("Content-Security-Policy", LEGAL_CSP);
       res.setHeader("Cache-Control", "public, max-age=300");
@@ -77,10 +80,10 @@ export function createApp({ db, config, sendLoginCode, sendContactMessage, log =
   }
 
   // Version 1 of the API. A breaking change gets /v2; the old version keeps working until the app moves.
-  app.use("/v1", authRouter(db, config, sendLoginCode));
+  app.use("/v1", authRouter(db, config, sendLoginCode, limiter));
   app.use("/v1", entriesRouter(db));
   app.use("/v1", planRouter(db));
-  app.use("/v1", contactRouter(db, config, sendContactMessage));
+  app.use("/v1", contactRouter(db, config, sendContactMessage, limiter));
 
   app.use((_req, res) => {
     sendError(res, 404, "not_found");

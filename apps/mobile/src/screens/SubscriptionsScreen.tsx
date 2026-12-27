@@ -9,7 +9,7 @@ import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { spacing } from "../theme";
 import { makeStyles, useColors } from "../state/ThemeProvider";
-import { EmptyCard, Header, IconCircle, SectionTitle, StatCard, Tag, kindGlyph } from "../ui/kit";
+import { EmptyCard, Header, IconCircle, NameAmount, SectionTitle, StatCard, Tag, kindGlyph } from "../ui/kit";
 import { AppText, Button, Card, ErrorState, LoadingState, Row, Screen } from "../ui/primitives";
 
 export function SubscriptionsScreen() {
@@ -63,23 +63,30 @@ export function SubscriptionsScreen() {
               <Card key={item.id}>
                 <Row style={styles.top}>
                   <IconCircle glyph={kindGlyph("subscription")} />
-                  <View style={styles.grow}>
-                    <AppText variant="heading">{item.name}</AppText>
-                    <Row style={styles.tags}>
-                      <Tag label={t(`repeat.${item.repeat}`)} tone="accent" />
-                      <AppText variant="caption" color={colors.textMuted}>
-                        {t("subs.renews", { date: formatDate(item.dueDate) })}
-                      </AppText>
-                    </Row>
-                  </View>
-                  <View>
-                    <AppText variant="heading">{formatAgorot(item.amountAgorot)}</AppText>
-                    {item.repeat === "yearly" ? (
-                      <AppText variant="caption" color={colors.textMuted}>
-                        {t("subs.perMonth", { amount: formatAgorot(monthlyEquivalent(item)) })}
-                      </AppText>
-                    ) : null}
-                  </View>
+                  <NameAmount
+                    style={styles.nameAmount}
+                    name={
+                      <>
+                        <AppText variant="heading">{item.name}</AppText>
+                        <Row style={styles.tags}>
+                          <Tag label={t(`repeat.${item.repeat}`)} tone="accent" />
+                          <AppText variant="caption" color={colors.textMuted}>
+                            {t("subs.renews", { date: formatDate(item.dueDate) })}
+                          </AppText>
+                        </Row>
+                      </>
+                    }
+                    amount={
+                      <>
+                        <AppText variant="heading">{formatAgorot(item.amountAgorot)}</AppText>
+                        {item.repeat === "yearly" ? (
+                          <AppText variant="caption" color={colors.textMuted}>
+                            {t("subs.perMonth", { amount: formatAgorot(monthlyEquivalent(item)) })}
+                          </AppText>
+                        ) : null}
+                      </>
+                    }
+                  />
                 </Row>
                 {up ? (
                   <Tag label={t("subs.priceUp", { from: formatAgorot(up.fromAgorot), to: formatAgorot(up.toAgorot) })} tone="amber" />
@@ -114,13 +121,22 @@ export function SubscriptionsScreen() {
                 <Card key={item.id}>
                   <Row style={styles.top}>
                     <IconCircle glyph={kindGlyph("subscription")} tone="neutral" />
-                    <View style={styles.grow}>
-                      <AppText variant="heading">{item.name}</AppText>
-                      <Tag label={t("history.status.cancelled")} tone="neutral" />
-                    </View>
-                    <AppText variant="heading" color={colors.textMuted}>
-                      {formatAgorot(yearlyEquivalent(item))}
-                    </AppText>
+                    <NameAmount
+                      style={styles.nameAmount}
+                      name={
+                        <>
+                          <AppText variant="heading">{item.name}</AppText>
+                          <Row>
+                            <Tag label={t("history.status.cancelled")} tone="neutral" />
+                          </Row>
+                        </>
+                      }
+                      amount={
+                        <AppText variant="heading" color={colors.textMuted}>
+                          {formatAgorot(yearlyEquivalent(item))}
+                        </AppText>
+                      }
+                    />
                   </Row>
                   <Button small variant="secondary" label={t("subs.undo")} onPress={() => void restoreSubscription(item.id)} />
                 </Card>
@@ -143,6 +159,7 @@ const useStyles = makeStyles((colors) => ({
   row: { gap: spacing.md, alignItems: "stretch" },
   top: { alignItems: "center", gap: spacing.md },
   grow: { flex: 1, gap: spacing.xs },
+  nameAmount: { flex: 1 },
   tags: { alignItems: "center", gap: spacing.sm },
   actions: { gap: spacing.sm },
   saved: { backgroundColor: colors.incomeSoft },

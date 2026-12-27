@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Animated, Pressable, Text, View } from "react-native";
+import { Animated, Pressable, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { Category, EntryKind } from "../lib/types";
 import { radius, spacing, TOUCH_TARGET, type Palette } from "../theme";
@@ -156,6 +156,22 @@ export function ProgressBar({
   );
 }
 
+/**
+ * A name with its amount at the end of the line. When there is no room for both, the amount moves under the name,
+ * so neither is broken in the middle of a word or a number.
+ */
+export function NameAmount({ name, amount, style }: { name: ReactNode; amount: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useStyles();
+  const dir = useDir();
+  const { fontScale } = useWindowDimensions();
+  return (
+    <View style={[dir.row, styles.nameAmount, style]}>
+      <View style={[styles.nameBlock, { flexBasis: 140 * fontScale }]}>{name}</View>
+      <View style={styles.amountBlock}>{amount}</View>
+    </View>
+  );
+}
+
 export function StatCard({
   label,
   value,
@@ -288,6 +304,9 @@ const useStyles = makeStyles((colors) => ({
   stat: { flex: 1, gap: spacing.sm },
   statTop: { gap: spacing.sm, alignItems: "center" },
   grow: { flex: 1 },
+  nameAmount: { flexWrap: "wrap", alignItems: "center", columnGap: spacing.md, rowGap: spacing.xs },
+  nameBlock: { flexGrow: 1, flexShrink: 1, gap: spacing.xs },
+  amountBlock: { flexShrink: 0, maxWidth: "100%" },
   sectionRow: { alignItems: "center", justifyContent: "space-between", gap: spacing.md, marginTop: spacing.sm },
   sectionTitle: { alignItems: "center", gap: spacing.sm },
   link: { minHeight: TOUCH_TARGET, justifyContent: "center", paddingHorizontal: spacing.sm },

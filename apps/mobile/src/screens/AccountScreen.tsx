@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Alert, Share, View } from "react-native";
+import { Alert, Share, StyleSheet, View } from "react-native";
 import { accountApi } from "../api/client";
+import { signOutAllErrorKey } from "../api/errors";
 import { useLocale } from "../i18n/LocaleProvider";
 import { buildExport } from "../lib/export";
 import { useNav } from "../nav/NavProvider";
 import { useEntries } from "../state/EntriesProvider";
 import { usePlan } from "../state/PlanProvider";
 import { useSession } from "../state/SessionContext";
+import { spacing } from "../theme";
 import { useColors } from "../state/ThemeProvider";
 import { useOpenLegal } from "../ui/useOpenLegal";
 import { AppearanceSettings } from "../ui/AppearanceSettings";
@@ -27,6 +29,7 @@ export function AccountScreen() {
   const openLegal = useOpenLegal();
   const [email, setEmail] = useState<string | null>(null);
   const [emailFailed, setEmailFailed] = useState(false);
+  const [signingOutAll, setSigningOutAll] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -46,6 +49,25 @@ export function AccountScreen() {
     } catch {
       // The person closed the share sheet.
     }
+  }
+
+  async function signOutAll() {
+    setSigningOutAll(true);
+    try {
+      await accountApi.signOutAll();
+      session.endSession();
+    } catch (error) {
+      setSigningOutAll(false);
+      const key = signOutAllErrorKey(error);
+      if (key) Alert.alert(t(key, { button: t("account.signOut") }));
+    }
+  }
+
+  function confirmSignOutAll() {
+    Alert.alert(t("account.signOutAllTitle"), t("account.signOutAllText"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("account.signOutAllButton"), style: "destructive", onPress: () => void signOutAll() },
+    ]);
   }
 
   function confirmDelete() {
@@ -100,8 +122,9 @@ export function AccountScreen() {
         <Button variant="secondary" label={t("account.accessibility")} onPress={() => openLegal("accessibility")} />
       </Card>
 
-      <View>
+      <View style={styles.signOut}>
         <Button variant="secondary" label={t("account.signOut")} onPress={() => session.signOut()} />
+        <Button variant="secondary" label={t("account.signOutAll")} disabled={signingOutAll} onPress={confirmSignOutAll} />
       </View>
       <Button variant="danger" label={t("account.delete")} onPress={confirmDelete} />
       <AppText variant="caption" color={colors.textSubtle}>
@@ -110,3 +133,7 @@ export function AccountScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  signOut: { gap: spacing.sm },
+});

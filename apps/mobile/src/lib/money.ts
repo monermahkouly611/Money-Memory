@@ -28,14 +28,43 @@ export function formatRounded(agorot: number): string {
   return formatAgorot(Math.round(agorot / 100) * 100);
 }
 
-/** "184.50" -> 18450. Returns null for anything that is not a positive amount with at most 2 decimals. */
+/**
+ * Arabic-Indic and Persian digits become 0-9, the Arabic decimal mark becomes a dot, and invisible direction
+ * marks (which keyboards and copied messages add) are removed.
+ */
+export function normalizeDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/\u066B/g, ".")
+    .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "");
+}
+
+/**
+ * "184.50" -> 18450, "1,200" -> 120000, "1,5" -> 150. Returns null for anything that is unclear or is not a
+ * positive amount with at most 2 decimals.
+ */
 export function parseAmountToAgorot(text: string): number | null {
-  const clean = text.trim().replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
-  const [whole = "0", fraction = ""] = clean.split(".");
+  const typed = normalizeDigits(text).trim();
+  // U+066C is the Arabic thousands mark and U+060C the Arabic comma.
+  const clean = typed.replace(/[\u066C\u060C]/g, ",");
+  let plainNumber: string;
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d{1,2})?$/.test(clean)) plainNumber = clean.replace(/,/g, "");
+  // The Arabic thousands mark never means a decimal point.
+  else if (/^\d+([.,]\d{1,2})?$/.test(clean) && !typed.includes("\u066C")) plainNumber = clean.replace(",", ".");
+  else return null;
+  const [whole = "0", fraction = ""] = plainNumber.split(".");
   const agorot = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   if (!Number.isSafeInteger(agorot) || agorot <= 0 || agorot > MAX_AGOROT) return null;
   return agorot;
+}
+
+/** A number inside a sentence, with every mark that may belong to it. */
+export const AMOUNT_TOKEN = "\\d[\\d.,\\u066C\\u060C]*";
+
+/** Reads a token found with AMOUNT_TOKEN. Marks at the end belong to the sentence; an unclear token is refused whole. */
+export function parseAmountToken(token: string): number | null {
+  return parseAmountToAgorot(token.replace(/[.,\u066C\u060C]+$/, ""));
 }
 
 export function agorotToInputText(agorot: number): string {

@@ -135,6 +135,7 @@ export const planApi = {
 export const accountApi = {
   me: () => apiRequest<{ id: string; email: string; locale: string }>("GET", "/me"),
   deleteAccount: () => apiRequest<void>("DELETE", "/me"),
+  signOutAll: () => apiRequest<void>("POST", "/auth/logout-all"),
 };
 
 export const contactApi = {

@@ -30,7 +30,9 @@ export const healthResponseSchema = z.literal("ok");
 const realIsoDate = isoDateSchema.refine((value) => parseISODate(value) !== null, "invalid_date");
 
 const MAX_AGOROT = 2_000_000_000;
-const nameSchema = z.string().trim().min(1).max(120);
+/** Longest name the server accepts. The app's name fields stop there. */
+export const NAME_MAX = 120;
+const nameSchema = z.string().trim().min(1).max(NAME_MAX);
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
 export const codeSchema = z.string().regex(/^\d{6}$/);

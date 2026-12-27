@@ -23,11 +23,15 @@ import {
 import { createSession, requireAuth, userIdOf } from "../auth/sessions.js";
 import type { SendLoginCode } from "../email.js";
 import { sendError } from "../http.js";
+import type { RateLimiter } from "../rateLimit.js";
 
-export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode): Router {
+/** Requests per network address every 15 minutes. Generous, because many phones can share one address. */
+const PER_ADDRESS = { requestCode: 20, verify: 40, signup: 20 } as const;
+
+export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode, limiter: RateLimiter): Router {
   const router = Router();
 
-  router.post("/auth/request-code", async (req, res) => {
+  router.post("/auth/request-code", limiter.limit("request-code", PER_ADDRESS.requestCode), async (req, res) => {
     const body = requestCodeBodySchema.safeParse(req.body);
     if (!body.success) {
       sendError(res, 400, "invalid_request");
@@ -69,7 +73,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
     res.status(204).end();
   });
 
-  router.post("/auth/verify", async (req, res) => {
+  router.post("/auth/verify", limiter.limit("verify", PER_ADDRESS.verify), async (req, res) => {
     const body = verifyCodeBodySchema.safeParse(req.body);
     if (!body.success) {
       sendError(res, 400, "invalid_request");
@@ -114,7 +118,7 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
     res.json(response);
   });
 
-  router.post("/auth/signup", async (req, res) => {
+  router.post("/auth/signup", limiter.limit("signup", PER_ADDRESS.signup), async (req, res) => {
     const body = signupBodySchema.safeParse(req.body);
     if (!body.success) {
       // Includes ageConfirmed, acceptedTerms or acceptedFinancial not exactly true: signup cannot finish without them.
@@ -173,6 +177,12 @@ export function authRouter(db: Db, config: Config, sendLoginCode: SendLoginCode)
   router.post("/auth/logout", authed, async (req, res) => {
     const token = (req.header("authorization") ?? "").replace(/^Bearer /, "");
     await db.session.deleteMany({ where: { tokenHash: hashToken(token), userId: userIdOf(res) } });
+    res.status(204).end();
+  });
+
+  /** Ends every session of the user, this one included. */
+  router.post("/auth/logout-all", authed, async (_req, res) => {
+    await db.session.deleteMany({ where: { userId: userIdOf(res) } });
     res.status(204).end();
   });
 

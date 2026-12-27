@@ -15,5 +15,8 @@ describe("assistant questions", () => {
     expect(amountInQuestion("can I afford 1,200?")).toBe(120_000);
     expect(amountInQuestion("אפשר להרשות לעצמי 59.90")).toBe(5_990);
     expect(amountInQuestion("can I afford it?")).toBeNull();
+    expect(amountInQuestion("what if I spend 1,200, or not")).toBe(120_000);
+    expect(amountInQuestion("هل أستطيع شراء شيء بـ ١٬٢٠٠؟")).toBe(120_000);
+    expect(amountInQuestion("can I afford 1.200?")).toBeNull();
   });
 });

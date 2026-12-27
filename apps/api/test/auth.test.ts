@@ -178,3 +178,27 @@ describe("sign-in", () => {
     expect(ctx.tables.session.rows).toHaveLength(0);
   });
 });
+
+describe("sign out on all devices", () => {
+  it("ends every session of the signed-in user and leaves another user's sessions", async () => {
+    const ctx = setup();
+    const first = await signUp(ctx, "a@example.com");
+    await request(ctx.app).post("/v1/auth/request-code").send({ email: "a@example.com" }).expect(204);
+    const code = ctx.sent[ctx.sent.length - 1]?.code ?? "";
+    const second = (await request(ctx.app).post("/v1/auth/verify").send({ email: "a@example.com", code }).expect(200)).body
+      .token as string;
+    const other = await signUp(ctx, "b@example.com");
+    const me = (token: string) => request(ctx.app).get("/v1/me").set("Authorization", `Bearer ${token}`);
+
+    await request(ctx.app).post("/v1/auth/logout-all").set("Authorization", `Bearer ${first}`).expect(204);
+    await me(first).expect(401);
+    await me(second).expect(401);
+    const still = await me(other).expect(200);
+    expect(still.body.email).toBe("b@example.com");
+  });
+
+  it("needs a session", async () => {
+    const ctx = setup();
+    await request(ctx.app).post("/v1/auth/logout-all").expect(401);
+  });
+});

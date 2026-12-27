@@ -1,7 +1,7 @@
 import { diffDays } from "./dates";
 import { canAfford, forecastMonth, type AffordAnswer, type Forecast } from "./forecast";
 import { findInsights, type Insight } from "./insights";
-import { parseAmountToAgorot } from "./money";
+import { AMOUNT_TOKEN, normalizeDigits, parseAmountToken } from "./money";
 import {
   budgetRows,
   debtStats,
@@ -42,8 +42,8 @@ export function detectIntent(text: string): Intent {
 
 /** The first amount written in a question, for example "can I afford 1,200?". */
 export function amountInQuestion(text: string): number | null {
-  const found = /\d[\d,]*(?:\.\d{1,2})?/.exec(text);
-  return found ? parseAmountToAgorot(found[0].replace(/,/g, "")) : null;
+  const found = new RegExp(AMOUNT_TOKEN).exec(normalizeDigits(text));
+  return found ? parseAmountToken(found[0]) : null;
 }
 
 export interface AssistantData {

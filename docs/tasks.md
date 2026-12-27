@@ -93,6 +93,11 @@ Throwaway Expo app, not part of the product.
 - Data export: manual by email on request (D30).
 - **Done when:** after deletion, the user's rows are gone and sign-in creates a new empty account; the page URL works for the store listings.
 
+## 10. Clean-up after the audit (D60, 27 Dec 2026)
+- Findings of the audit on 27 Dec: amounts, names, narrow screens, the Home remark, request limits, sign out everywhere, deletion page, icon.
+- Done when: "1,200" and "١٬٢٠٠" are read as 1,200; nothing leaves the screen at 320 px in he, ar and en; too many sign-in requests from one address answer 429 once the server setting is on; "Sign out on all devices" ends every session of this person and nobody else's; `/delete-account` opens in Hebrew and English.
+- Actual: about 0.6 h (work by the helpers, without the owner's time).
+
 ## After 1.0 (not now)
 Version 1.1 by RICE: subscriptions screen, action cards, budgets, snooze, Apple and Google sign-in, savings tips, savings goal, email reminders.
 Version 2.0: receipt and SMS scanning, AI assistant, paid plan, website, in-app export.

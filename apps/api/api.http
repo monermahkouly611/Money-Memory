@@ -17,6 +17,12 @@ GET {{host}}/terms?lang=en
 ###
 GET {{host}}/accessibility
 
+### 1c. How to delete the account (HTML, no sign-in): expect 200, Hebrew by default, English with ?lang=en, no version or date line
+GET {{host}}/delete-account
+
+###
+GET {{host}}/delete-account?lang=en
+
 ### 1. Health: expect 200 "ok"
 GET {{host}}/health
 
@@ -25,6 +31,15 @@ POST {{api}}/auth/request-code
 Content-Type: application/json
 
 { "email": "{{email}}" }
+
+### 2b. Limit per network address (only with TRUST_PROXY_HOPS=1 on a local server): send this 21 times within 15 minutes.
+### Expect 400 twenty times, then 429 too_many_requests with a Retry-After header. The made-up address stands for a caller.
+### The same limit applies to verify (40), signup (20) and contact (20), each counted separately.
+POST {{api}}/auth/request-code
+Content-Type: application/json
+X-Forwarded-For: 203.0.113.10
+
+{}
 
 ### 3. Wrong code: expect 400 invalid_code
 POST {{api}}/auth/verify
@@ -173,6 +188,10 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "message": "Testing the contact form from api.http." }
+
+### 17l. Sign out on all devices: expect 204. Then GET {{api}}/me with any token of this user expects 401. Without a token: 401
+POST {{api}}/auth/logout-all
+Authorization: Bearer {{token}}
 
 ### 18. Delete the account and everything in it (do this last, on a test account): expect 204. Then GET {{api}}/me expects 401
 DELETE {{api}}/me

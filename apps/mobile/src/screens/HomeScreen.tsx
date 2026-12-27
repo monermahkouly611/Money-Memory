@@ -21,6 +21,7 @@ import {
   EmptyCard,
   Header,
   IconCircle,
+  NameAmount,
   ProgressBar,
   SectionTitle,
   StatCard,
@@ -81,7 +82,7 @@ export function HomeScreen() {
   const attention = needsAttention(obligations, today);
   const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const goal = goals[0];
-  const remark = observe(transactions, today);
+  const remark = observe(transactions, obligations, today);
   const monthNumber = Number(monthKey(today).split("-")[1]);
   const year = today.slice(0, 4);
 
@@ -182,9 +183,11 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={t("home.billsDebts")}
             >
-              <Card>
+              <Card style={styles.shortcut}>
                 <IconCircle glyph="receipt" />
-                <AppText variant="heading">{t("home.billsDebts")}</AppText>
+                <AppText variant="heading" style={styles.shortcutTitle}>
+                  {t("home.billsDebts")}
+                </AppText>
               </Card>
             </Pressable>
             <Pressable
@@ -193,9 +196,11 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={t("home.subscriptions")}
             >
-              <Card>
+              <Card style={styles.shortcut}>
                 <IconCircle glyph="repeat" />
-                <AppText variant="heading">{t("home.subscriptions")}</AppText>
+                <AppText variant="heading" style={styles.shortcutTitle}>
+                  {t("home.subscriptions")}
+                </AppText>
               </Card>
             </Pressable>
           </Row>
@@ -237,9 +242,9 @@ export function HomeScreen() {
           {goal ? (
             <Card>
               <Row style={styles.between}>
-                <Row style={styles.legendHead}>
+                <Row style={[styles.legendHead, styles.grow]}>
                   <IconCircle glyph="shield" />
-                  <View>
+                  <View style={styles.grow}>
                     <AppText variant="heading">{goal.name}</AppText>
                     <AppText variant="caption" color={colors.textMuted}>
                       {goal.targetDate
@@ -248,7 +253,7 @@ export function HomeScreen() {
                     </AppText>
                   </View>
                 </Row>
-                <AppText variant="heading" color={colors.accent}>{`${goalPercent(goal)}%`}</AppText>
+                <AppText variant="heading" color={colors.accent} style={styles.fixed}>{`${goalPercent(goal)}%`}</AppText>
               </Row>
               <ProgressBar percent={goalPercent(goal)} label={goal.name} />
               <Row style={styles.between}>
@@ -298,15 +303,22 @@ export function HomeScreen() {
                       glyph={tx.type === "income" ? "coins" : categoryGlyph(tx.category)}
                       tone={tx.type === "income" ? "green" : "accent"}
                     />
-                    <View style={styles.grow}>
-                      <AppText variant="heading">{tx.name}</AppText>
-                      <AppText variant="caption" color={colors.textMuted}>
-                        {`${formatDate(tx.date)} · ${tx.type === "income" ? t("kind.income") : t(`category.${tx.category}`)}`}
-                      </AppText>
-                    </View>
-                    <AppText variant="heading" color={tx.type === "income" ? colors.income : colors.text}>
-                      {formatSigned(tx.type === "income" ? "+" : "-", tx.amountAgorot)}
-                    </AppText>
+                    <NameAmount
+                      style={styles.grow}
+                      name={
+                        <>
+                          <AppText variant="heading">{tx.name}</AppText>
+                          <AppText variant="caption" color={colors.textMuted}>
+                            {`${formatDate(tx.date)} · ${tx.type === "income" ? t("kind.income") : t(`category.${tx.category}`)}`}
+                          </AppText>
+                        </>
+                      }
+                      amount={
+                        <AppText variant="heading" color={tx.type === "income" ? colors.income : colors.text}>
+                          {formatSigned(tx.type === "income" ? "+" : "-", tx.amountAgorot)}
+                        </AppText>
+                      }
+                    />
                   </Row>
                 </Pressable>
               ))}
@@ -333,6 +345,9 @@ const useStyles = makeStyles((colors) => ({
   statRow: { gap: spacing.md, alignItems: "stretch" },
   between: { justifyContent: "space-between", alignItems: "center", gap: spacing.md },
   grow: { flex: 1 },
+  fixed: { flexShrink: 0 },
+  shortcut: { padding: spacing.md },
+  shortcutTitle: { fontSize: 15 },
   flowBar: { flexDirection: "row", height: 12, borderRadius: radius.pill, overflow: "hidden", backgroundColor: colors.surfaceLow },
   legendRow: { justifyContent: "space-between", alignItems: "stretch", gap: spacing.sm },
   legendItem: { flex: 1, justifyContent: "space-between", gap: spacing.xs },

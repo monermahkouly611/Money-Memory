@@ -284,8 +284,16 @@ export type Observation =
   | { kind: "topCategory"; category: Category; percent: number }
   | null;
 
-/** One short rule-based remark for Home: spending so far versus the same days last month, or the biggest category. */
-export function observe(transactions: readonly Transaction[], today: string): Observation {
+/**
+ * One short rule-based remark for Home: spending so far versus the same days last month, or the biggest category.
+ * "Other" and a tie for first place say nothing useful, so they give no category remark. The percent is of all
+ * money out, paid bills included, like the category card on the same screen.
+ */
+export function observe(
+  transactions: readonly Transaction[],
+  obligations: readonly Obligation[],
+  today: string,
+): Observation {
   const key = monthKey(today);
   const dayOfMonth = Number(today.slice(8, 10));
   const prevKey = shiftMonth(key, -1);
@@ -298,9 +306,9 @@ export function observe(transactions: readonly Transaction[], today: string): Ob
     else if (monthKey(t.date) === prevKey && day <= dayOfMonth) previous += t.amountAgorot;
   }
   if (previous > 0 && current < previous) return { kind: "lessThanLastMonth", agorot: previous - current };
-  const month = summarizeMonthKey(transactions, [], key);
-  const top = month.byCategory[0];
-  if (top && month.spentAgorot > 0) {
+  const month = summarizeMonthKey(transactions, obligations, key);
+  const [top, second] = month.byCategory;
+  if (top && top.category !== "other" && top.agorot !== second?.agorot && month.spentAgorot > 0) {
     return { kind: "topCategory", category: top.category, percent: Math.round((top.agorot / month.spentAgorot) * 100) };
   }
   return null;

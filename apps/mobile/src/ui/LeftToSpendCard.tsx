@@ -45,7 +45,7 @@ export function LeftToSpendCard({ forecast }: { forecast: Forecast }) {
           <AppText variant="label" color={colors.textMuted}>
             {t("forecast.left")}
           </AppText>
-          <AppText variant="hero" color={short ? colors.error : colors.text}>
+          <AppText variant="hero" color={short ? colors.error : colors.text} fit>
             {formatAgorot(shown)}
           </AppText>
           <AppText color={short ? colors.error : colors.textMuted}>{hint}</AppText>

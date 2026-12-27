@@ -4,7 +4,7 @@ import { loadConfig } from "../src/config.js";
 import { setup } from "./helpers.js";
 
 describe("legal pages", () => {
-  for (const doc of ["privacy", "terms", "accessibility"]) {
+  for (const doc of ["privacy", "terms", "accessibility", "delete-account"]) {
     it(`/${doc} answers in Hebrew by default and in English with ?lang=en`, async () => {
       const { app } = setup();
       const he = await request(app).get(`/${doc}`);
@@ -55,6 +55,34 @@ describe("legal pages", () => {
   it("shows a visible marker, not a blank, when a detail is missing", async () => {
     const { app } = setup({ legal: { name: "", id: "", address: "", email: "", emailProvider: "", effectiveDate: "" } });
     const res = await request(app).get("/privacy?lang=en");
+    expect(res.text).toContain("[not set]");
+  });
+
+  it("explains how to delete the account, without a version or date line or scripts", async () => {
+    const { app } = setup();
+    const en = await request(app).get("/delete-account?lang=en");
+    expect(en.text).toContain("Delete your Money Memory account");
+    expect(en.text).toContain("privacy@example.com");
+    expect(en.text).toContain("Test Mail");
+    expect(en.text).toContain("Test Ltd");
+    expect(en.text).not.toContain('class="meta"');
+    expect(en.text).not.toContain("<script");
+    expect(en.headers["content-security-policy"]).toContain("default-src 'none'");
+    const he = await request(app).get("/delete-account");
+    expect(he.text).toContain("מחיקת החשבון ב-Money Memory");
+    expect(he.text).toContain("«מחיקת החשבון שלי»");
+    for (const doc of ["privacy", "terms", "accessibility"]) {
+      expect((await request(app).get(`/${doc}`)).text).toContain('href="/delete-account?lang=he"');
+    }
+  });
+
+  it("escapes and marks missing details on the delete-account page", async () => {
+    const { app } = setup({
+      legal: { name: "<img src=x>", id: "", address: "", email: "", emailProvider: "", effectiveDate: "" },
+    });
+    const res = await request(app).get("/delete-account?lang=en");
+    expect(res.text).toContain("&lt;img");
+    expect(res.text).not.toContain("<img");
     expect(res.text).toContain("[not set]");
   });
 

@@ -1,6 +1,7 @@
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { checkEmail } from "../lib/email";
+import { normalizeDigits } from "../lib/money";
 import { ApiError } from "../api/client";
 import { errorKey } from "../api/errors";
 import { CODE_VALID_SECONDS, DEV_CODE, requestCode, verifyCode } from "../api/auth";
@@ -43,7 +44,7 @@ function CodeBoxes({ value, onChange, label }: { value: string; onChange: (code:
       <TextInput
         ref={inputRef}
         value={value}
-        onChangeText={(text) => onChange(text.replace(/\D/g, "").slice(0, 6))}
+        onChangeText={(text) => onChange(normalizeDigits(text).replace(/\D/g, "").slice(0, 6))}
         keyboardType="number-pad"
         maxLength={6}
         autoComplete="one-time-code"
