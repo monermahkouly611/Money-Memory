@@ -281,8 +281,9 @@ function AnswerView({ answer }: { answer: Answer }) {
           ) : null}
         </>
       );
-    case "help":
-      return <AppText>{t("assistant.a.help")}</AppText>;
+    case "unsure":
+    case "unknown":
+      return <AppText>{t("assistant.a.notKnown")}</AppText>;
   }
 }
 
