@@ -90,7 +90,7 @@ export function PlanScreen() {
             return (
               <Card key={row.category}>
                 <Row style={styles.between}>
-                  <Row style={styles.head}>
+                  <Row style={[styles.head, styles.textSide]}>
                     <IconCircle glyph={categoryGlyph(row.category)} />
                     <View style={styles.grow}>
                       <AppText variant="heading">{t(`category.${row.category}`)}</AppText>
@@ -101,7 +101,7 @@ export function PlanScreen() {
                       </AppText>
                     </View>
                   </Row>
-                  <Row style={styles.head}>
+                  <Row style={[styles.head, styles.steps]}>
                     {row.limitAgorot !== null ? (
                       <StepButton glyph="−" label={t("plan.lower", { category: t(`category.${row.category}`) })} onPress={() => lower(row.category, row.limitAgorot ?? 0)} />
                     ) : null}
@@ -183,6 +183,8 @@ const useStyles = makeStyles((colors) => ({
   between: { alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   head: { alignItems: "center", gap: spacing.sm },
   grow: { flex: 1, gap: spacing.xs },
+  textSide: { flex: 1 },
+  steps: { flexShrink: 0 },
   center: { textAlign: "center" },
   step: {
     width: TOUCH_TARGET,

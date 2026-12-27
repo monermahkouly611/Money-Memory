@@ -61,7 +61,7 @@ function TabButton({ tab, glyph }: { tab: Tab; glyph: IconName }) {
       <Animated.View style={[styles.glyph, active ? styles.glyphActive : null, { transform: [{ scale }] }]}>
         <Icon name={glyph} color={active ? colors.accent : colors.textSubtle} />
       </Animated.View>
-      <AppText variant="caption" color={active ? colors.accent : colors.textSubtle} style={styles.tabLabel}>
+      <AppText variant="caption" color={active ? colors.accent : colors.textSubtle} style={styles.tabLabel} fit>
         {t(`tab.${tab}`)}
       </AppText>
     </Pressable>
@@ -239,6 +239,7 @@ const useStyles = makeStyles((colors) => ({
     right: spacing.md,
     bottom: spacing.xl,
     minHeight: 68,
+    paddingHorizontal: spacing.sm,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: "center",
@@ -252,7 +253,7 @@ const useStyles = makeStyles((colors) => ({
   tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 68, minWidth: TOUCH_TARGET, paddingVertical: spacing.xs },
   glyph: { width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   glyphActive: { backgroundColor: colors.accentSoft },
-  tabLabel: { textAlign: "center" },
+  tabLabel: { alignSelf: "stretch", textAlign: "center" },
   addButton: {
     width: 56,
     height: 56,

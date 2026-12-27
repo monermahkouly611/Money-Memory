@@ -10,7 +10,7 @@ import { useEntries } from "../state/EntriesProvider";
 import { spacing, TOUCH_TARGET } from "../theme";
 import { makeStyles, useColors } from "../state/ThemeProvider";
 import type { IconName } from "../ui/Icon";
-import { EmptyCard, Header, IconCircle, Tag, categoryGlyph, kindGlyph } from "../ui/kit";
+import { EmptyCard, Header, IconCircle, NameAmount, Tag, categoryGlyph, kindGlyph } from "../ui/kit";
 import { AppText, Button, Card, Chip, ChipRow, ErrorState, Field, LoadingState, Row, Screen, useDir } from "../ui/primitives";
 
 type Filter = "all" | "expenses" | "income" | "bills";
@@ -213,23 +213,30 @@ export function HistoryScreen() {
                       >
                         <Row style={styles.line}>
                           <IconCircle glyph={line.glyph} tone={line.receivable ? "green" : "accent"} />
-                          <View style={styles.grow}>
-                            <AppText variant="heading">{line.name}</AppText>
-                            <Row style={styles.tags}>
-                              <AppText variant="caption" color={colors.textMuted}>
-                                {line.detail}
+                          <NameAmount
+                            style={styles.nameAmount}
+                            name={
+                              <>
+                                <AppText variant="heading">{line.name}</AppText>
+                                <Row style={styles.tags}>
+                                  <AppText variant="caption" color={colors.textMuted}>
+                                    {line.detail}
+                                  </AppText>
+                                  {line.status ? (
+                                    <Tag
+                                      label={t(`history.status.${line.status}`)}
+                                      tone={line.status === "paid" ? "green" : line.status === "cancelled" ? "neutral" : "amber"}
+                                    />
+                                  ) : null}
+                                </Row>
+                              </>
+                            }
+                            amount={
+                              <AppText variant="heading" color={line.receivable ? colors.income : colors.text}>
+                                {formatSigned(line.signedAgorot >= 0 ? "+" : "-", Math.abs(line.signedAgorot))}
                               </AppText>
-                              {line.status ? (
-                                <Tag
-                                  label={t(`history.status.${line.status}`)}
-                                  tone={line.status === "paid" ? "green" : line.status === "cancelled" ? "neutral" : "amber"}
-                                />
-                              ) : null}
-                            </Row>
-                          </View>
-                          <AppText variant="heading" color={line.receivable ? colors.income : colors.text}>
-                            {formatSigned(line.signedAgorot >= 0 ? "+" : "-", Math.abs(line.signedAgorot))}
-                          </AppText>
+                            }
+                          />
                         </Row>
                       </Pressable>
                     ))}
@@ -262,6 +269,6 @@ const useStyles = makeStyles((colors) => ({
   day: { gap: spacing.sm },
   dayHead: { justifyContent: "space-between" },
   line: { alignItems: "center", gap: spacing.md, minHeight: 60 },
-  grow: { flex: 1, gap: spacing.xs },
+  nameAmount: { flex: 1 },
   tags: { alignItems: "center", gap: spacing.sm },
 }));

@@ -11,7 +11,7 @@ import { usePlan } from "../state/PlanProvider";
 import { radius, spacing } from "../theme";
 import { makeStyles, useColors } from "../state/ThemeProvider";
 import { insightText } from "../ui/InsightCards";
-import { Header, ProgressBar } from "../ui/kit";
+import { Header, NameAmount, ProgressBar } from "../ui/kit";
 import { AppText, Button, Card, Chip, ChipRow, Row, Screen, useDir } from "../ui/primitives";
 
 interface Turn {
@@ -84,7 +84,7 @@ export function AssistantScreen() {
           returnKeyType="send"
           style={[styles.input, dir.textAlign]}
         />
-        <View>
+        <View style={styles.send}>
           <Button small label={t("assistant.send")} onPress={send} disabled={text.trim().length === 0} />
         </View>
       </Row>
@@ -142,17 +142,19 @@ function AnswerView({ answer }: { answer: Answer }) {
         <>
           {answer.overdue.length > 0 ? <AppText variant="heading" color={colors.error}>{t("assistant.a.overdue", { n: answer.overdue.length })}</AppText> : null}
           {answer.overdue.map((o) => (
-            <Row key={o.id} style={styles.line}>
-              <AppText>{o.name}</AppText>
-              <AppText variant="label">{`${formatAgorot(o.amountAgorot)} · ${formatDate(o.dueDate)}`}</AppText>
-            </Row>
+            <NameAmount
+              key={o.id}
+              name={<AppText>{o.name}</AppText>}
+              amount={<AppText variant="label">{`${formatAgorot(o.amountAgorot)} · ${formatDate(o.dueDate)}`}</AppText>}
+            />
           ))}
           {answer.soon.length > 0 ? <AppText variant="heading">{t("assistant.a.soon", { n: answer.soon.length })}</AppText> : null}
           {answer.soon.map((o) => (
-            <Row key={o.id} style={styles.line}>
-              <AppText>{o.name}</AppText>
-              <AppText variant="label">{`${formatAgorot(o.amountAgorot)} · ${formatDate(o.dueDate)}`}</AppText>
-            </Row>
+            <NameAmount
+              key={o.id}
+              name={<AppText>{o.name}</AppText>}
+              amount={<AppText variant="label">{`${formatAgorot(o.amountAgorot)} · ${formatDate(o.dueDate)}`}</AppText>}
+            />
           ))}
         </>
       );
@@ -163,10 +165,11 @@ function AnswerView({ answer }: { answer: Answer }) {
         <>
           <AppText variant="heading">{t("assistant.a.owed", { amount: formatAgorot(answer.totalAgorot) })}</AppText>
           {answer.items.map((o) => (
-            <Row key={o.id} style={styles.line}>
-              <AppText>{o.name}</AppText>
-              <AppText variant="label">{`${formatAgorot(o.amountAgorot)} · ${formatDate(o.dueDate)}`}</AppText>
-            </Row>
+            <NameAmount
+              key={o.id}
+              name={<AppText>{o.name}</AppText>}
+              amount={<AppText variant="label">{`${formatAgorot(o.amountAgorot)} · ${formatDate(o.dueDate)}`}</AppText>}
+            />
           ))}
         </>
       );
@@ -177,10 +180,10 @@ function AnswerView({ answer }: { answer: Answer }) {
         <>
           {answer.goals.map((g) => (
             <View key={g.id} style={styles.gap}>
-              <Row style={styles.line}>
-                <AppText variant="heading">{g.name}</AppText>
-                <AppText variant="label">{`${formatAgorot(g.savedAgorot)} / ${formatAgorot(g.targetAgorot)}`}</AppText>
-              </Row>
+              <NameAmount
+                name={<AppText variant="heading">{g.name}</AppText>}
+                amount={<AppText variant="label">{`${formatAgorot(g.savedAgorot)} / ${formatAgorot(g.targetAgorot)}`}</AppText>}
+              />
               <ProgressBar percent={goalPercent(g)} label={g.name} />
             </View>
           ))}
@@ -195,10 +198,11 @@ function AnswerView({ answer }: { answer: Answer }) {
             {t("assistant.a.subs", { monthly: formatAgorot(answer.stats.monthlyAgorot), yearly: formatAgorot(answer.stats.yearlyAgorot) })}
           </AppText>
           {answer.stats.active.map((o) => (
-            <Row key={o.id} style={styles.line}>
-              <AppText>{o.name}</AppText>
-              <AppText variant="label">{formatAgorot(o.amountAgorot)}</AppText>
-            </Row>
+            <NameAmount
+              key={o.id}
+              name={<AppText>{o.name}</AppText>}
+              amount={<AppText variant="label">{formatAgorot(o.amountAgorot)}</AppText>}
+            />
           ))}
         </>
       );
@@ -236,10 +240,11 @@ function AnswerView({ answer }: { answer: Answer }) {
         <>
           <AppText variant="heading">{t("assistant.a.today", { amount: formatAgorot(answer.totalAgorot) })}</AppText>
           {answer.items.map((x) => (
-            <Row key={x.id} style={styles.line}>
-              <AppText>{x.name}</AppText>
-              <AppText variant="label">{formatAgorot(x.amountAgorot)}</AppText>
-            </Row>
+            <NameAmount
+              key={x.id}
+              name={<AppText>{x.name}</AppText>}
+              amount={<AppText variant="label">{formatAgorot(x.amountAgorot)}</AppText>}
+            />
           ))}
         </>
       );
@@ -250,10 +255,11 @@ function AnswerView({ answer }: { answer: Answer }) {
         <>
           <AppText variant="heading">{t("assistant.a.iOwe", { amount: formatAgorot(answer.totalAgorot) })}</AppText>
           {answer.items.map((o) => (
-            <Row key={o.id} style={styles.line}>
-              <AppText>{o.name}</AppText>
-              <AppText variant="label">{`${formatAgorot(remainingAgorot(o))} · ${formatDate(o.dueDate)}`}</AppText>
-            </Row>
+            <NameAmount
+              key={o.id}
+              name={<AppText>{o.name}</AppText>}
+              amount={<AppText variant="label">{`${formatAgorot(remainingAgorot(o))} · ${formatDate(o.dueDate)}`}</AppText>}
+            />
           ))}
         </>
       );
@@ -288,8 +294,10 @@ const useStyles = makeStyles((colors) => ({
   line: { justifyContent: "space-between", gap: spacing.md },
   gap: { gap: spacing.sm },
   inputRow: { alignItems: "center", gap: spacing.sm },
+  send: { flexShrink: 0 },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 48,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
