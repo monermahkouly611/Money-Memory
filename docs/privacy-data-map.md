@@ -13,14 +13,14 @@ Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in
 | 3 | 18+ confirmation (time only) | `User.ageConfirmedAt` | The app is for adults only | Yes | Until the account is deleted | Delete account |
 | 4 | Consent record: terms, privacy and separate financial-data consent, version, time | `Consent` | Proof of consent | Yes | Until the account is deleted | Delete account (cascade) |
 | 5 | One-time sign-in code, stored as a hash, never in plain text | `LoginCode` | Prove the email is the person's | Yes | 10 minutes valid; rows removed after 24 hours | Cleanup on each code request; also removed on delete account |
-| 6 | Session token, stored as a hash | `Session` | Keep the person signed in (30 days) | Yes | 30 days, then removed | Sign out, delete account, cleanup |
+| 6 | Session token, stored as a hash | `Session` | Keep the person signed in (30 days) | Yes | 30 days, then removed | Sign out, sign out on all devices, delete account, cleanup |
 | 7 | Bills, debts, money owed: name the person types, amount (agorot), due date, repeat, paid time | `Obligation` | The product itself | Entering them is the person's choice | Until the person deletes them or the account | Delete entry, delete account |
 | 8 | Income and spending: name the person types, amount, date, category | `Transaction` | The product itself | The person's choice | Same | Same |
 | 7b | Subscriptions (a bill that repeats and can be cancelled) and installment plans: same fields as row 7 plus cancelled time, payment number and total | `Obligation` | Subscriptions and debts screens | The person's choice | Until the person deletes them or the account | Delete entry, delete account |
 | 8b | Monthly category limits and savings goals: category, amount, goal name, amount saved, target date | `Budget`, `SavingsGoal` | Plan screen | The person's choice | Until deleted or the account is deleted | Delete limit or goal, delete account |
 | 8c | Contact-form message the person writes, sent with their account email as reply-to (D50) | Not stored by us. Passed once to the email provider, then lands in the owner's inbox (`CONTACT_TO`) | Answer the person's question | No. Only if the person chooses to write | Not kept in the app. In the owner's inbox until the owner deletes it [TO CONFIRM retention rule for the inbox] | The owner deletes the email |
 | 9 | Server request log: method, route pattern, status code, duration | Render log stream | Find faults | Automatic | [TO CONFIRM] Render's log retention for the plan | Expires with the host |
-| 10 | Network address of the request | Render platform (host, outside our code) | Hosting and abuse protection | Automatic | [TO CONFIRM] set by Render | Expires with the host |
+| 10 | Network address of the request | Render platform (host, outside our code). Our code also uses it to limit requests on the sign-in and contact routes, as a keyed hash in memory. It is never stored or logged. Off while `TRUST_PROXY_HOPS` is empty | Hosting and abuse protection | Automatic | [TO CONFIRM] set by Render. Our hash: about 15 minutes | Expires with the host. Our hash is removed after its window or at a restart |
 
 Not collected in version 1.0: phone number, name, address, ID number, location, contacts, photos, receipts, SMS, bank connections, device identifiers, advertising identifiers, analytics events, crash reports.
 
@@ -61,6 +61,8 @@ Response time promised in the policy: 30 days.
 
 - Sign-in without passwords. Codes: 6 digits, hashed, 10 minutes, single use, 5 attempts (also when guesses arrive at the same moment), 5 codes per hour per email. The fixed test code cannot run on Render (D57).
 - Session tokens are random and stored only as hashes.
+- Limits per network address every 15 minutes: 20 code requests, 40 code checks, 20 sign-ups, 20 contact messages. Counted in the memory of one server, under a keyed hash with a key made at start. On only when `TRUST_PROXY_HOPS` is set.
+- "Sign out on all devices" ends every session of the signed-in user (`POST /v1/auth/logout-all`).
 - HTTPS everywhere (Render). Security headers set on every API answer.
 - Every query on user data filters by the signed-in user. Cross-user tests expect 404.
 - On the phone (secure storage): session token, language, theme, reminder settings, and short hashes of dismissed insights. Scheduled reminders hold the name and amount only if the person switched that on. Nothing here is sent to the server; sign out removes the token and the reminders.
@@ -78,3 +80,4 @@ Response time promised in the policy: 30 days.
 5. Move off free hosting: no database backups and the free database expires.
 6. Write the breach procedure.
 7. Check whether registration or notification duties apply to the PPA at the current size.
+8. The public privacy policy does not mention network addresses. Before the limits per address are switched on for real users it needs a sentence about them, with the owner's yes and the lawyer's review.
