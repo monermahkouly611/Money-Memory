@@ -1,6 +1,6 @@
 # Money Memory: database schema (version 1.0)
 
-PostgreSQL + Prisma. Version 1.0 plus the Stitch screens added in D38/D42 (subscriptions, installments, budgets, savings goals). AI and billing tables come later.
+PostgreSQL + Prisma. Version 1.0 plus the Stitch screens added in D38/D42 (subscriptions, installments, budgets, savings goals). The two tables of the paid plan were added on 27 Dec 2026 (see the end of this file). AI tables come later.
 
 ```mermaid
 erDiagram
@@ -10,6 +10,8 @@ erDiagram
   USER ||--o{ OBLIGATION : owns
   USER ||--o{ TRANSACTION : records
   OBLIGATION ||--o| OBLIGATION : "next one"
+  USER ||--o{ MEMBERSHIP : "pays for"
+  MEMBERSHIP ||--o{ PAYMENT_EVENT : has
 
   USER {
     uuid id PK
@@ -63,6 +65,29 @@ erDiagram
     date date
     string category
     datetime createdAt
+  }
+  MEMBERSHIP {
+    uuid id PK
+    uuid userId FK
+    string plan "pro"
+    string period "monthly | yearly"
+    int priceAgorot
+    string provider
+    string providerRef
+    string status "active | past_due | expired | refunded"
+    datetime paidUntil
+    bool cancelAtPeriodEnd
+    string lastEventOrder
+  }
+  PAYMENT_EVENT {
+    uuid id PK
+    uuid userId FK
+    uuid membershipId FK
+    string provider
+    string providerEventId
+    string kind "payment | payment_failed | refund | change"
+    int amountAgorot
+    datetime occurredAt
   }
 ```
 
@@ -177,3 +202,12 @@ Migrations `20261202000000_subscription_kind` and `20261202000100_installments_b
 - `Budget`: one monthly limit per user and category (`@@unique([userId, category])`), `limitAgorot > 0`.
 - `SavingsGoal`: `name`, `targetAgorot > 0`, `savedAgorot >= 0`, optional `targetDate`.
 - Both new tables cascade-delete with the user (delete account).
+
+## Added 27 Dec 2026: the paid plan
+Migration `20261227000000_membership`. Both tables stay empty while sales are closed. The paid plan is called **Membership**: "subscription" is already a bill the person tracks, and "plan" is the budget screen.
+
+- `Membership`: one row per standing order at a payment provider (`@@unique([provider, providerRef])`). `userId` is not unique: a person can have an ended membership and a new one. `priceAgorot` is what this person pays and stays when the list price changes. `provider` is plain text; only providers registered in code count.
+- `PaymentEvent`: one row per event from the provider (`@@unique([provider, providerEventId])`), so a repeated notice changes nothing. `amountAgorot` is required for `payment` and `refund`.
+- Checks in SQL: prices and amounts positive; `provider`, `providerRef` and `providerEventId` not empty.
+- No name, phone, email, card digits or raw notice is stored.
+- Both tables cascade-delete with the user. Account deletion stops the charges at the provider first.

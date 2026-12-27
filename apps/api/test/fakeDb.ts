@@ -3,7 +3,7 @@ import type { Db } from "../src/db.js";
 
 type Row = Record<string, unknown>;
 type Where = Record<string, unknown>;
-type Comparable = Date | number;
+type Comparable = Date | number | string;
 
 function isOp(v: unknown): v is { gt?: Comparable; gte?: Comparable; lt?: Comparable; lte?: Comparable } {
   return typeof v === "object" && v !== null && !(v instanceof Date);
@@ -37,7 +37,11 @@ function applyData(row: Row, data: Row): void {
 
 class Table {
   rows: Row[] = [];
-  constructor(private defaults: () => Row = () => ({})) {}
+  /** `unique` lists the columns of the unique index, used by createMany with skipDuplicates. */
+  constructor(
+    private defaults: () => Row = () => ({}),
+    private unique: string[] = [],
+  ) {}
 
   create = async ({ data }: { data: Row }): Promise<Row> => {
     const { consents, ...rest } = data as Row & { consents?: unknown };
@@ -45,6 +49,20 @@ class Table {
     const row = { id: randomUUID(), createdAt: new Date(), ...this.defaults(), ...rest };
     this.rows.push(row);
     return { ...row };
+  };
+  createMany = async ({ data, skipDuplicates = false }: { data: Row | Row[]; skipDuplicates?: boolean }): Promise<{ count: number }> => {
+    let count = 0;
+    // No await between the check and the insert, like a unique index.
+    for (const item of Array.isArray(data) ? data : [data]) {
+      const taken = this.unique.length > 0 && this.rows.some((r) => this.unique.every((key) => r[key] === item[key]));
+      if (taken) {
+        if (skipDuplicates) continue;
+        throw Object.assign(new Error("unique constraint"), { code: "P2002" });
+      }
+      this.rows.push({ id: randomUUID(), createdAt: new Date(), ...this.defaults(), ...item });
+      count += 1;
+    }
+    return { count };
   };
   findFirst = async ({ where, orderBy }: { where?: Where; orderBy?: Row | Row[] } = {}): Promise<Row | null> => {
     const found = this.rows.filter((r) => matches(r, where));
@@ -114,6 +132,8 @@ export function createFakeDb({ delayMs = 0 }: { delayMs?: number } = {}): { db: 
     transaction: new Table(),
     budget: new Table(),
     savingsGoal: new Table(() => ({ savedAgorot: 0, targetDate: null })),
+    membership: new Table(() => ({ cancelAtPeriodEnd: false, lastEventOrder: "" }), ["provider", "providerRef"]),
+    paymentEvent: new Table(() => ({ amountAgorot: null }), ["provider", "providerEventId"]),
   };
   const fake = {
     ...tables,
@@ -123,7 +143,8 @@ export function createFakeDb({ delayMs = 0 }: { delayMs?: number } = {}): { db: 
   const deleteUser = tables.user.delete;
   tables.user.delete = async (args) => {
     const row = await deleteUser(args);
-    for (const t of [tables.session, tables.obligation, tables.transaction, tables.budget, tables.savingsGoal]) {
+    const owned = [tables.session, tables.obligation, tables.transaction, tables.budget, tables.savingsGoal, tables.membership, tables.paymentEvent];
+    for (const t of owned) {
       await t.deleteMany({ where: { userId: row.id } });
     }
     return row;

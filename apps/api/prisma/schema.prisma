@@ -56,6 +56,8 @@ model User {
   transactions   Transaction[]
   budgets        Budget[]
   goals          SavingsGoal[]
+  memberships    Membership[]
+  paymentEvents  PaymentEvent[]
 }
 
 model Consent {
@@ -146,4 +148,63 @@ model SavingsGoal {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   @@index([userId])
+}
+
+// The paid plan ("Membership": "subscription" is a bill the person tracks, "plan" is the budget screen).
+// Both tables stay empty while sales are closed.
+enum PaidPlan {
+  pro
+}
+enum BillingPeriod {
+  monthly
+  yearly
+}
+enum MembershipStatus {
+  active
+  past_due
+  expired
+  refunded
+}
+enum PaymentEventKind {
+  payment
+  payment_failed
+  refund
+  change
+}
+
+model Membership {
+  id                String           @id @default(uuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan              PaidPlan
+  period            BillingPeriod
+  priceAgorot       Int // what this person pays; stays when the list price changes
+  provider          String // plain text: only providers registered in code count
+  providerRef       String // the provider's number for this standing order
+  status            MembershipStatus
+  paidUntil         DateTime
+  cancelAtPeriodEnd Boolean          @default(false)
+  lastEventOrder    String           @default("") // order of the last event applied, see src/billing/apply.ts
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  events            PaymentEvent[]
+  @@unique([provider, providerRef])
+  @@index([userId])
+}
+
+model PaymentEvent {
+  id              String           @id @default(uuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membershipId    String
+  membership      Membership       @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  provider        String
+  providerEventId String
+  kind            PaymentEventKind
+  amountAgorot    Int?
+  occurredAt      DateTime // the provider's time
+  createdAt       DateTime         @default(now())
+  @@unique([provider, providerEventId])
+  @@index([userId, occurredAt])
+  @@index([membershipId])
 }
