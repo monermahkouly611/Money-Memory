@@ -60,6 +60,6 @@ jobs:
       - run: pnpm --filter api exec prisma migrate deploy
       - run: pnpm --filter api exec prisma migrate status
       - name: Same-moment requests on a real database
-        run: pnpm --filter api exec prisma generate && pnpm --filter api exec vitest run test/races.db.test.ts
+        run: pnpm --filter api... build && pnpm --filter api exec vitest run test/races.db.test.ts
         env:
           RACE_TEST: "1"
