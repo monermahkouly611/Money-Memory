@@ -2,6 +2,7 @@ import {
   FEATURES,
   GRACE_DAYS,
   type BillingPeriod,
+  type Feature,
   type FeatureKey,
   type MembershipState,
   type PlanId,
@@ -51,9 +52,9 @@ function reach(row: MembershipRow): number {
   return row.paidUntil.getTime() + (row.cancelAtPeriodEnd ? 0 : GRACE_MS);
 }
 
-function featuresFor(plan: "free" | "pro", salesOpen: boolean): FeatureKey[] {
+function featuresFor(plan: "free" | "pro", salesOpen: boolean, features: readonly Feature[]): FeatureKey[] {
   // Sales closed: every existing feature for everyone, so switching sales off never locks anybody.
-  return FEATURES.filter((f) => f.planned !== true && (!salesOpen || f[plan] !== "no")).map((f) => f.key);
+  return features.filter((f) => f.planned !== true && (!salesOpen || f[plan] !== "no")).map((f) => f.key);
 }
 
 /**
@@ -65,11 +66,13 @@ export function accessOf({
   memberships,
   providerIds,
   now,
+  features = FEATURES,
 }: {
   salesOpen: boolean;
   memberships: readonly MembershipRow[];
   providerIds: readonly string[];
   now: Date;
+  features?: readonly Feature[];
 }): Access {
   const judged = memberships
     .filter((row) => providerIds.includes(row.provider))
@@ -83,7 +86,7 @@ export function accessOf({
     state: chosen?.state ?? "none",
     paidUntil: chosen?.row.paidUntil ?? null,
     accessUntil: chosen?.accessUntil ?? null,
-    includes: featuresFor(plan, salesOpen),
+    includes: featuresFor(plan, salesOpen, features),
     membership: chosen?.row ?? null,
   };
 }

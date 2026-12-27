@@ -23,7 +23,7 @@ From the law notes in the repository and the research notes. **A lawyer must con
 10. **Google:** an app may be sign-in only and use a plan bought elsewhere, but without a direct payment link inside. Selling inside needs Google's billing. Fee and rules for Israel are not confirmed.
 11. The app shows the price the store returns, not our list. Check that Apple and Google can charge ₪24.90 and ₪199, and settle how purchases in other currencies are handled: the server refuses every currency except ILS.
 12. Never lock what a person already entered: seeing, exporting and deleting it stay free in every plan.
-13. Exact limits for every plan, and no feature left `undecided`.
+13. Exact limits for every plan, and no feature left `undecided`. Before sales open, re-read `pricing.freeFor`; once a Pro-only feature exists, "Everything the app does today" is false.
 14. A working payment provider, tested in its test mode: how to prove a notice, how to ask about a standing order, how to stop it. A working checkout page and cancellation page.
 15. In the app: the upgrade button, "Your plan", restore, the warning before deleting, payments in the export.
 
