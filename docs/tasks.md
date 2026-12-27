@@ -103,6 +103,10 @@ Throwaway Expo app, not part of the product.
 - Known gap: a lone number is read as the amount, so "can I buy an iphone 15" is answered for ₪15. Follow-up: show the amount that was read inside the answer.
 - Actual: about 0.4 h (work by the helpers, without the owner's time).
 
+## 12. Weekly bills in the forecast (D62, 27 Dec 2026)
+- Done when: "Left to spend" equals money in, minus money out, minus every payment listed in the forecast.
+- Actual: about 0.2 h (work by the helpers).
+
 ## After 1.0 (not now)
 Version 1.1 by RICE: subscriptions screen, action cards, budgets, snooze, Apple and Google sign-in, savings tips, savings goal, email reminders.
 Version 2.0: receipt and SMS scanning, AI assistant, paid plan, website, in-app export.
