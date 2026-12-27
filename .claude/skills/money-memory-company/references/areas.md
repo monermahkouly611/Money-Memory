@@ -26,8 +26,6 @@ No role moves money, accepts terms, sends messages to people or gives legal advi
 ## How many managers
 
 1. List only work that is waiting now. Ideas do not count.
-2. Recommend the fewest managers that cover it. One is normal for this project's size.
-3. Each manager needs one active worker (D45), so every manager means two more sessions. The app was seen to run about
-   5 app-started sessions at once (observed by the skill's author on 1 Dec 2026; check it in your version). In
-   practice that allows two managers at a time.
+2. Recommend the fewest manager roles that cover it. One is normal for this project's size.
+3. A manager opens only when it has a task, and has at most one worker at a time (D58).
 4. The owner decides. Write the answer in COMPANY-BRAIN section 3 with the owner's words and the date.

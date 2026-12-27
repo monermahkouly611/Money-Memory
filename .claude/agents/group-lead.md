@@ -1,7 +1,7 @@
 ---
 name: group-lead
-description: A manager in the Money Memory company (Opus 5.5), for coordinating one area as a subagent - gets the plan approved, briefs one worker, checks what comes back. It does not make the changes itself.
-model: claude-opus-5-5
+description: A manager in the Money Memory company (Opus 5.6), for coordinating one area as a subagent - gets the plan approved, briefs one worker, checks what comes back. It does not make the changes itself.
+model: claude-opus-5-6
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

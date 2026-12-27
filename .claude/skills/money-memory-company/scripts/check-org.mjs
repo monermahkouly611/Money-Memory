@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Checks the org table of a company org file against Money Memory's rules (docs/decisions.md D45, D47).
+// Checks the org table of a company org file against Money Memory's rules (docs/decisions.md D58).
 // Usage: node check-org.mjs <org-file.md>
 // Exit 0: ok. Exit 1: problems (one per line). Exit 2: not checked. Reads one file and writes nothing.
 import { readFileSync } from 'node:fs';
 
+const CEO_AND_MANAGER_MODEL = 'claude-opus-5-6';
 const HEADER = ['key', 'role', 'parent', 'model', 'session'];
 
 // Splits a markdown table line into cells; "\|" stays inside a cell.
@@ -130,7 +131,7 @@ function check(rows, vacant, problems) {
     roles.push({ key, parent, model, session, line: row.line });
   }
   if (roles.length < 2) {
-    problems.push(`fewer than 2 roles (${roles.length} read): a company needs a CEO and at least one more role`);
+    problems.push(`fewer than 2 roles (${roles.length} read): a company needs a CEO and at least one manager role`);
   }
 
   const byKey = new Map();
@@ -173,32 +174,18 @@ function check(rows, vacant, problems) {
     } else bySession.set(role.session, role.key);
   }
 
-  // Money Memory (D45, D47): one Opus CEO, Opus managers directly under it, exactly one Sonnet or Haiku worker per manager.
-  // One finding per row: a wrong model is not also reported for its place in the tree.
-  const workersOf = new Map();
+  // Money Memory (D58): one CEO and manager roles directly under it, all on Opus 5.6. Workers and the architect are
+  // temporary helpers and have no row. One finding per row: a wrong model is not also reported for its place in the tree.
   for (const role of roles) {
     const family = modelFamily(role.model);
     const parent = byKey.get(role.parent);
-    if (!family) {
-      problems.push(`wrong model: ${role.key}, expected an Opus, Sonnet or Haiku model, found "${role.model}"`);
-    } else if (role.parent === '-') {
-      if (family !== 'opus') problems.push(`wrong model: ${role.key} is the CEO, expected Opus, found "${role.model}"`);
-    } else if (!parent || inCycle.has(role.key)) {
-      continue; // Already reported above.
-    } else if (parent.parent === '-') {
-      if (family !== 'opus') problems.push(`worker directly under the CEO: ${role.key} (${role.model}); a worker needs a manager`);
-      else if (!workersOf.has(role.key)) workersOf.set(role.key, []);
-    } else if (family === 'opus') {
+    if (family === 'sonnet' || family === 'haiku') {
+      problems.push(`worker in the table: ${role.key} (${role.model}); workers are temporary helpers and have no row (D58)`);
+    } else if (role.model !== CEO_AND_MANAGER_MODEL) {
+      problems.push(`wrong model: ${role.key}, expected ${CEO_AND_MANAGER_MODEL} (D58), found "${role.model}"`);
+    } else if (parent && parent.parent !== '-' && !inCycle.has(role.key)) {
       problems.push(`manager under a manager: ${role.key} reports to ${role.parent}; every manager sits directly under the CEO`);
-    } else if (modelFamily(parent.model) !== 'opus') {
-      problems.push(`worker under a worker: ${role.key} reports to ${role.parent}`);
-    } else {
-      workersOf.set(role.parent, [...(workersOf.get(role.parent) ?? []), role.key]);
     }
-  }
-  for (const [manager, workers] of workersOf) {
-    if (workers.length === 0) problems.push(`manager without a worker: ${manager} (D45: give it one, or close it)`);
-    if (workers.length > 1) problems.push(`more than one worker under ${manager}: ${workers.join(', ')} (D47: exactly one)`);
   }
 
   for (const role of roles) {
@@ -244,7 +231,7 @@ function main(file) {
     console.log(`${problems.length} problem(s) found.`);
     return 1;
   }
-  console.log(`OK: ${count} role(s) in the table follow D45 and D47. The app itself was not checked.`);
+  console.log(`OK: ${count} role(s) in the table follow D58. The app itself was not checked.`);
   return 0;
 }
 

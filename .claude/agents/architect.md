@@ -1,7 +1,7 @@
 ---
 name: architect
-description: The architect of Money Memory (Opus 5.5). Call it to approve the plan of every task that changes something, and to approve the finished result before it is merged, released, sent or written to an outside system. Read-only.
-model: claude-opus-5-5
+description: The architect of Money Memory (Opus 5.6). Call it to approve the plan of every task that changes something, and to approve the finished result before it is merged, released, sent or written to an outside system. Read-only.
+model: claude-opus-5-6
 tools: Read, Glob, Grep
 ---
 

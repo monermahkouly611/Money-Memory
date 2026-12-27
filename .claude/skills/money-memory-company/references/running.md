@@ -6,22 +6,24 @@
 |---|---|---|
 | 1. Route | CEO | WORKLOG has a row with the owner's words |
 | 2. Plan | Manager | The plan names the goal, the files it may touch, the worker's model and why, the tests, the effect on personal data, and how to undo it |
-| 3. Approve the plan | Architect agent if installed, otherwise the CEO | The verdict and its date are in WORKLOG |
+| 3. Approve the plan | Architect | The plan id and verdict are in WORKLOG |
 | 4. Do | Worker | Committed on its own branch, with test results |
 | 5. Check | Manager | Read the real diff and output. A report without proof is not done |
 | 6. Pull request | Manager | PR to `develop`, CI green |
-| 7. Approve the result and merge | As in step 3, then the owner's yes | Merged, branch deleted |
-| 8. Record | Manager, CEO | `docs/tasks.md` has the actual hours, `docs/decisions.md` has any new decision, WORKLOG is closed |
+| 7. Approve the result | Architect | It read the diff of the exact commit and answered APPROVED |
+| 8. Merge | CEO | Same commit, CI green, squash-merged, branch deleted, owner told |
+| 9. Record | Manager, CEO | `docs/tasks.md` has the actual hours, `docs/decisions.md` has any new decision, WORKLOG is closed |
 
-Reading, searching and reporting need no plan.
+Reading, searching and reporting need no plan. A very small job the CEO does itself skips steps 2, 3, 4, 5 and 7, and
+still goes through a pull request.
 
 ## Branches (D46, D48)
 
 - One task, one branch from the current `develop`, named `<type>/<short-name>`, for example `feat/reminders`.
 - Never commit to `develop` or `main` directly. Never force-push.
 - The worker commits its own files by name, never `git add -A`.
-- With one worker at a time the normal project folder is enough. If two managers have workers at the same time, each
-  worker gets its own folder (`git worktree`), its own installed packages and its own port.
+- With one worker at a time the normal project folder is enough. If two managers work at the same time, each worker gets
+  its own folder (`git worktree`), its own installed packages and its own port.
 - Changes that touch the same files, or the same database, go one after the other.
 
 ## Releases (D46)
@@ -31,7 +33,7 @@ Reading, searching and reporting need no plan.
 - Up to 15 builds a month for Android and 15 for iOS. Say how many are left before starting one, and update the count
   in COMPANY-BRAIN.
 - If the app needs a new server route, the server is deployed first.
-- Each of these needs the owner's own yes, given to the CEO.
+- Each of these needs the owner's own yes.
 
 ## What every plan for this app must respect
 
@@ -53,7 +55,8 @@ wrong or unsure once, a Sonnet worker takes the task. When in doubt, Sonnet.
 
 ## The company files
 
-- **ORG:** sessions only. Add the session id after opening. Changing a manager needs the owner's yes.
+- **ORG:** the CEO and the manager roles. Helpers for workers and the architect have no row. Changing a manager role
+  needs the owner's yes.
 - **COMPANY-BRAIN:** state, not rules. Only the CEO writes sections 1 to 3. A manager writes its own area in section 4
   and its own rows in 5 and 6.
 - **WORKLOG:** states are routed, plan approved, in work, checking, in review (PR), held (say why), closed. "Waiting
@@ -62,14 +65,8 @@ wrong or unsure once, a Sonnet worker takes the task. When in doubt, Sonnet.
 
 ## Coming back after a break
 
-1. Read the three files, then compare them with open branches, pull requests and the session list.
-2. A session you cannot see is "unknown", not gone.
+1. Read the three files, then compare them with open branches and pull requests.
+2. A helper that was working when the chat stopped is gone. Its work is only what it committed.
 3. For each open row, check the real files before starting the work again.
 4. A scheduled step in WORKLOG is not done until you see its result. Check it.
-5. Report the differences. Change managers only on the owner's yes.
-
-## Closing a session
-
-A handoff note first (done, proof, open, where things are), no open row, nothing uncommitted or unpushed. A worker:
-the CEO approves. A manager: the owner approves too. Archive, never delete, and update ORG. A manager left without a
-worker gets one or is closed (D45).
+5. Report the differences. Change manager roles only on the owner's yes.
