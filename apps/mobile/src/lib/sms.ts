@@ -100,6 +100,10 @@ function amountInMessage(text: string): number | null {
         return null;
       }
     }
+    // "Cafe 65 ₪12.10": the sign touches what may be a date, so the whole number before it is not the amount either.
+    if (after !== undefined && looksLikeDate(after) && touchesAfter && !touchesBefore) {
+      if (before !== undefined && !HAS_DECIMALS.test(before) && !looksLikeDate(before)) return null;
+    }
     // Card digits or a date before the sign: "card 1234 ₪45.90", "27.12 ₪45.90".
     if (before !== undefined && after !== undefined && (looksLikeDate(before) || BARE_DIGITS.test(before))) {
       // A date with a year after the sign is clearly a date, so the number before it is the amount.
