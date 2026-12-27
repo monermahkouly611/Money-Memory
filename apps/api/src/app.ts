@@ -93,7 +93,7 @@ export function createApp({
   }
 
   // Version 1 of the API. A breaking change gets /v2; the old version keeps working until the app moves.
-  app.use("/v1", authRouter(db, config, sendLoginCode, limiter));
+  app.use("/v1", authRouter(db, config, sendLoginCode, limiter, billingProviders));
   app.use("/v1", entriesRouter(db));
   app.use("/v1", planRouter(db));
   app.use("/v1", membershipRouter(db, config, billingProviders));

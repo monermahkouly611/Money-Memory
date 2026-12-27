@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { applyEvent } from "../src/billing/apply.js";
+import { createSession } from "../src/auth/sessions.js";
+import { applyEvent, receiveNotice } from "../src/billing/apply.js";
 import type { BillingEvent } from "../src/billing/provider.js";
 import { createDb, type Db } from "../src/db.js";
 import { testConfig } from "./helpers.js";
+import { sign, testProvider } from "./testProvider.js";
 
 /**
  * The same-moment checks against a real PostgreSQL, because an in-memory stand-in cannot prove them.
@@ -155,5 +157,66 @@ describe.skipIf(process.env.RACE_TEST !== "1")("same-moment requests on a real d
       expect(after.memberships).toHaveLength(0);
       expect(after.events).toHaveLength(0);
     }
+  });
+
+  const appWith = (provider: ReturnType<typeof testProvider>) =>
+    createApp({
+      db,
+      config: testConfig,
+      log: () => undefined,
+      sendLoginCode: async () => undefined,
+      sendContactMessage: async () => undefined,
+      billingProviders: [provider],
+    });
+
+  it("leaves no rows and no running renewal when deletion and payment events meet", async () => {
+    const provider = testProvider();
+    const billingApp = appWith(provider);
+    for (let round = 0; round < 30; round += 1) {
+      const user = await newUser();
+      const token = await createSession(db, user.id);
+      const refs = [randomUUID(), randomUUID()];
+      const deliver = (providerRef: string) => {
+        const { raw, headers } = sign({
+          eventId: randomUUID(),
+          occurredAt: new Date().toISOString(),
+          userId: user.id,
+          providerRef,
+          paidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        });
+        return receiveNotice(db, [provider], provider.id, raw, headers);
+      };
+      const [deleted] = await Promise.all([
+        request(billingApp).delete("/v1/me").set("Authorization", `Bearer ${token}`),
+        ...refs.map(deliver),
+      ]);
+      expect(deleted.status).toBe(204);
+      expect(await db.user.findUnique({ where: { id: user.id } })).toBeNull();
+      const after = await rows(user.id);
+      expect(after.memberships).toHaveLength(0);
+      expect(after.events).toHaveLength(0);
+      for (const ref of refs) expect(provider.stopped).toContain(ref);
+    }
+  }, 60_000);
+
+  it("keeps the account, sessions and codes while the provider is down, and deletes on a second try", async () => {
+    const provider = testProvider();
+    const billingApp = appWith(provider);
+    const user = await newUser();
+    const token = await createSession(db, user.id);
+    await db.loginCode.create({ data: { email: user.email, codeHash: "x", expiresAt: new Date(Date.now() + 60_000) } });
+    await applyEvent(db, provider.id, billingEvent(user.id, randomUUID()));
+    const counts = async () => ({
+      users: await db.user.count({ where: { id: user.id } }),
+      sessions: await db.session.count({ where: { userId: user.id } }),
+      codes: await db.loginCode.count({ where: { email: user.email } }),
+      memberships: await db.membership.count({ where: { userId: user.id } }),
+    });
+    const remove = () => request(billingApp).delete("/v1/me").set("Authorization", `Bearer ${token}`);
+    provider.failStops = 1;
+    await remove().expect(502);
+    expect(await counts()).toEqual({ users: 1, sessions: 1, codes: 1, memberships: 1 });
+    await remove().expect(204);
+    expect(await counts()).toEqual({ users: 0, sessions: 0, codes: 0, memberships: 0 });
   });
 });
