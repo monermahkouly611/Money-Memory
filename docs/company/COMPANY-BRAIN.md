@@ -5,7 +5,7 @@ State file, not a rules file. Rules live in CLAUDE.md (D58) and docs/decisions.m
 ## 1. Goal and product stage
 
 - Goal: a personal finance app for adults in Israel that tracks money and reminds before payments are due.
-- Stage: test. The app is built and merged to `develop`. The server runs on Render with the 2 Dec version of the code and a new test database (ends 26 Jan 2027). The newest app version is not yet tested on a real phone.
+- Stage: test. The app is built and merged to `develop`. The server runs on Render with the 2 Dec version of the code and a new test database (ends 26 Jan 2027). The newest app version, the website (`apps/web`) and the server base for paid plans are merged but not live, and not yet tested on a real phone.
 
 ## 2. Owner's standing decisions
 
