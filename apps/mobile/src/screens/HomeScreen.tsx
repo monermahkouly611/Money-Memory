@@ -4,6 +4,7 @@ import { formatDate, monthKey, todayISO } from "../lib/dates";
 import { forecastMonth } from "../lib/forecast";
 import { findInsights } from "../lib/insights";
 import { formatAgorot, formatSigned } from "../lib/money";
+import { payState } from "../lib/pay";
 import { cashFlow, goalPercent, isOpen, neededPerMonthAgorot, needsAttention, observe, summarizeMonth } from "../lib/summary";
 import type { Category, Obligation } from "../lib/types";
 import { useNav } from "../nav/NavProvider";
@@ -40,12 +41,14 @@ function Legend({ color, label, value }: { color: string; label: string; value: 
   return (
     <View style={styles.legendItem}>
       <Row style={styles.legendHead}>
-        <View style={[styles.dot, { backgroundColor: color }]} />
-        <AppText variant="caption" color={colors.textMuted}>
+        <View style={[styles.dot, styles.legendDot, { backgroundColor: color }]} />
+        <AppText variant="caption" color={colors.textMuted} style={styles.legendLabel}>
           {label}
         </AppText>
       </Row>
-      <AppText variant="label">{value}</AppText>
+      <AppText variant="label" fit>
+        {value}
+      </AppText>
     </View>
   );
 }
@@ -133,6 +136,7 @@ export function HomeScreen() {
                 key={item.id}
                 item={item}
                 today={today}
+                payStatus={payState(item, obligations, today)}
                 onDone={markDone}
                 onOpen={openEntry}
                 onRemind={item.kind === "owed_to_me" ? remind : undefined}
@@ -330,10 +334,12 @@ const useStyles = makeStyles((colors) => ({
   between: { justifyContent: "space-between", alignItems: "center", gap: spacing.md },
   grow: { flex: 1 },
   flowBar: { flexDirection: "row", height: 12, borderRadius: radius.pill, overflow: "hidden", backgroundColor: colors.surfaceLow },
-  legendRow: { justifyContent: "space-between", gap: spacing.sm },
-  legendItem: { flex: 1, gap: spacing.xs },
+  legendRow: { justifyContent: "space-between", alignItems: "stretch", gap: spacing.sm },
+  legendItem: { flex: 1, justifyContent: "space-between", gap: spacing.xs },
   legendHead: { alignItems: "center", gap: spacing.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
+  legendDot: { flexShrink: 0 },
+  legendLabel: { flexShrink: 1 },
   recentRow: { alignItems: "center", gap: spacing.md, minHeight: 56 },
   remark: { backgroundColor: colors.accentSoft },
 }));

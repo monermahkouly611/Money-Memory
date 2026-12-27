@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Animated, Pressable, StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { diffDays, formatDate } from "../lib/dates";
 import { formatAgorot, formatSigned } from "../lib/money";
+import type { PayState } from "../lib/pay";
 import { installmentPercent, paidSoFarAgorot, remainingAgorot } from "../lib/summary";
 import type { Obligation } from "../lib/types";
 import { radius, spacing } from "../theme";
 import { makeStyles, useColors, useTheme } from "../state/ThemeProvider";
 import { Icon } from "./Icon";
 import { IconCircle, ProgressBar, Tag, kindGlyph } from "./kit";
-import { AppText, Button, Card, Row } from "./primitives";
+import { AppText, Button, Card, Row, useDir } from "./primitives";
 
 const PAID_SHOWN_MS = 700;
 
@@ -17,6 +18,7 @@ const PAID_SHOWN_MS = 700;
 export function DueCard({
   item,
   today,
+  payStatus,
   onDone,
   onOpen,
   onRemind,
@@ -24,6 +26,8 @@ export function DueCard({
 }: {
   item: Obligation;
   today: string;
+  /** From `payState` with the full list: whether this item asks for payment now. */
+  payStatus: PayState;
   /** Resolves to false when the server refused, so the card comes back. */
   onDone: (item: Obligation) => Promise<boolean>;
   onOpen: (item: Obligation) => void;
@@ -36,12 +40,16 @@ export function DueCard({
   const styles = useStyles();
   const { t } = useLocale();
   const { reduceMotion } = useTheme();
+  const dir = useDir();
   const paid = useRef(new Animated.Value(0)).current;
   const [paying, setPaying] = useState(false);
+  /** State updates too late to stop two quick taps or two alerts; the ref does not. */
+  const sent = useRef(false);
 
   /** The card turns green, the stamp lands, and only then does the item leave the list. */
   async function pay() {
-    if (paying) return;
+    if (sent.current) return;
+    sent.current = true;
     setPaying(true);
     if (!reduceMotion) {
       await new Promise<void>((resolve) => {
@@ -50,6 +58,7 @@ export function DueCard({
       });
     }
     if (await onDone(item)) return;
+    sent.current = false;
     paid.setValue(0);
     setPaying(false);
   }
@@ -67,23 +76,56 @@ export function DueCard({
             : t("home.dueOn", { date: formatDate(item.dueDate) });
   const amount = receivable ? formatSigned("+", item.amountAgorot) : formatAgorot(item.amountAgorot);
   const hasPlan = item.installmentTotal !== null && item.installmentNumber !== null;
+  const early = payStatus.state !== "due";
+  const paidText =
+    payStatus.state === "paid"
+      ? t(receivable ? "home.receivedOn" : "home.paidOn", { date: formatDate(payStatus.paidOn) })
+      : null;
+  const nextText = paidText ? t("home.nextPayment", { date: formatDate(item.dueDate) }) : null;
+  const markLabel = receivable ? t("home.markReceived") : t("home.markPaid");
+  const earlyLabel = receivable ? t("home.receiveEarly") : t("home.payEarly");
+
+  /** Paying ahead by accident is easy to do, so it needs a second, deliberate press. */
+  function confirmEarly() {
+    Alert.alert(
+      t(receivable ? "pay.earlyReceivedTitle" : "pay.earlyTitle", { name: item.name }),
+      t(receivable ? "pay.earlyReceivedText" : "pay.earlyText", {
+        amount: formatAgorot(item.amountAgorot),
+        date: formatDate(item.dueDate),
+      }),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        { text: markLabel, onPress: () => void pay() },
+      ],
+    );
+  }
+
   return (
     <Card>
       <Pressable
         onPress={() => onOpen(item)}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${status}, ${amount}`}
+        accessibilityLabel={`${item.name}, ${paidText ? `${paidText}, ${nextText}` : status}, ${amount}`}
       >
         <Row style={styles.top}>
           <IconCircle glyph={kindGlyph(item.kind)} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
           <View style={styles.grow}>
             <AppText variant="heading">{item.name}</AppText>
             <Row style={styles.tags}>
-              <Tag label={receivable && days >= 0 ? t("debts.owesYou") : status} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
+              {paidText ? (
+                <Tag label={paidText} tone="green" />
+              ) : (
+                <Tag label={receivable && days >= 0 ? t("debts.owesYou") : status} tone={days < 0 ? "red" : receivable ? "green" : "accent"} />
+              )}
               <AppText variant="caption" color={colors.textMuted}>
                 {t(`kind.${item.kind}`)}
               </AppText>
             </Row>
+            {nextText ? (
+              <AppText variant="caption" color={colors.textMuted}>
+                {nextText}
+              </AppText>
+            ) : null}
           </View>
           <AppText variant="heading" color={receivable ? colors.income : days < 0 ? colors.error : colors.text}>
             {amount}
@@ -107,15 +149,30 @@ export function DueCard({
         </View>
       ) : null}
       <Row style={styles.actions}>
-        <View style={styles.grow}>
-          <Button
-            small
-            variant={receivable ? "primary" : "accent"}
-            label={receivable ? t("home.markReceived") : t("home.markPaid")}
-            disabled={paying}
-            onPress={() => void pay()}
-          />
-        </View>
+        {early ? (
+          // A column that aligns to the reading start keeps the button at its natural width.
+          <View style={[styles.early, dir.alignStart]}>
+            <Button
+              small
+              variant="secondary"
+              label={earlyLabel}
+              accessibilityLabel={`${earlyLabel}, ${item.name}`}
+              disabled={paying}
+              onPress={confirmEarly}
+            />
+          </View>
+        ) : (
+          <View style={styles.grow}>
+            <Button
+              small
+              variant={receivable ? "primary" : "accent"}
+              label={markLabel}
+              accessibilityLabel={`${markLabel}, ${item.name}`}
+              disabled={paying}
+              onPress={() => void pay()}
+            />
+          </View>
+        )}
         {onRemind ? (
           <View style={styles.second}>
             <Button small variant="secondary" label={t("home.remind")} onPress={() => onRemind(item)} />
@@ -152,11 +209,12 @@ export function DueCard({
 const useStyles = makeStyles((colors) => ({
   top: { alignItems: "center", gap: spacing.md },
   grow: { flex: 1, gap: spacing.xs },
-  tags: { alignItems: "center", gap: spacing.sm },
+  tags: { flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
   plan: { gap: spacing.sm },
   between: { justifyContent: "space-between", gap: spacing.md },
   actions: { gap: spacing.sm },
   second: { flexShrink: 0 },
+  early: { flexShrink: 1 },
   wash: {
     ...StyleSheet.absoluteFill,
     borderRadius: radius.lg,

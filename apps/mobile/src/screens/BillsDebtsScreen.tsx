@@ -3,6 +3,7 @@ import { StyleSheet } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { todayISO } from "../lib/dates";
 import { formatAgorot } from "../lib/money";
+import { payState } from "../lib/pay";
 import { debtStats } from "../lib/summary";
 import type { EntryKind, Obligation } from "../lib/types";
 import { useNav, type DebtsTab } from "../nav/NavProvider";
@@ -69,6 +70,7 @@ export function BillsDebtsScreen({ initialTab }: { initialTab?: DebtsTab }) {
                 key={item.id}
                 item={item}
                 today={today}
+                payStatus={payState(item, obligations, today)}
                 onDone={markDone}
                 onOpen={(o) => nav.push({ name: "form", editing: { source: "obligation", id: o.id } })}
                 onRemind={item.kind === "owed_to_me" ? remind : undefined}

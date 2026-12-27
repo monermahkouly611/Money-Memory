@@ -1,6 +1,7 @@
 import type { Locale } from "@money-memory/shared";
-import { Children, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, Fragment, isValidElement, useEffect, type ReactElement, type ReactNode } from "react";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Platform,
@@ -175,13 +176,28 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-/** Short confirmation (saved, deleted). Screen readers announce it when it appears. */
-export function Notice({ text, actionLabel, onAction }: { text: string; actionLabel?: string; onAction?: () => void }) {
+/** Short confirmation (saved, deleted) near the bottom. Screen readers announce it when it appears. */
+export function Notice({
+  text,
+  actionLabel,
+  onAction,
+  bottom,
+}: {
+  text: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  /** Distance from the bottom of the screen, so it sits above the tab bar. */
+  bottom: number;
+}) {
   const styles = useStyles();
   const dir = useDir();
+  // The live region below covers Android; iOS needs to be told.
+  useEffect(() => {
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
+  }, [text]);
   return (
-    <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[dir.row, styles.notice]}>
-      <Text style={styles.noticeText}>{text}</Text>
+    <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={[dir.row, styles.notice, { bottom }]}>
+      <Text style={[styles.noticeText, styles.noticeMessage, dir.textAlign]}>{text}</Text>
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" accessibilityLabel={actionLabel} hitSlop={8} style={styles.noticeAction}>
           <Text style={[styles.noticeText, styles.noticeActionText]}>{actionLabel}</Text>
@@ -204,12 +220,15 @@ export function Button({
   disabled = false,
   variant = "primary",
   small = false,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   variant?: ButtonVariant;
   small?: boolean;
+  /** When the visible label alone does not say what it acts on. */
+  accessibilityLabel?: string;
 }) {
   const colors = useColors();
   const styles = useStyles();
@@ -236,6 +255,7 @@ export function Button({
     <Pressable
       {...press.handlers}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -440,10 +460,11 @@ const useStyles = makeStyles((colors) => ({
   stateBody: { gap: spacing.md, alignItems: "center" },
   notice: {
     position: "absolute",
-    top: TOP_INSET,
-    alignSelf: "center",
+    left: spacing.md,
+    right: spacing.md,
+    justifyContent: "space-between",
     backgroundColor: colors.accent,
-    borderRadius: radius.pill,
+    borderRadius: radius.lg,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     alignItems: "center",
@@ -451,7 +472,8 @@ const useStyles = makeStyles((colors) => ({
     elevation: 8,
   },
   noticeText: { color: colors.onPrimary, fontSize: 15, fontWeight: "700" },
-  noticeAction: { minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
+  noticeMessage: { flexShrink: 1 },
+  noticeAction: { flexShrink: 0, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
   noticeActionText: { textDecorationLine: "underline" },
   langRow: { gap: spacing.sm, justifyContent: "center" },
 }));
