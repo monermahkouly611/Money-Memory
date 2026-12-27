@@ -31,6 +31,21 @@ jobs:
       - run: pnpm --filter api exec prisma generate
       - run: pnpm typecheck
       - run: pnpm test
+      # Through Turbo on purpose: Turbo hides a setting that apps/web/turbo.json does not list, and the build then fails.
+      - name: Website production build with made-up settings
+        run: pnpm exec turbo run build --filter=web...
+        env:
+          SITE_ENV: production
+          SITE_URL: https://site.example
+          SITE_CONTACT_EMAIL: hello@site.example
+          LEGAL_NAME: CI Example Ltd
+          LEGAL_ID: "000000000"
+          LEGAL_ADDRESS: 1 Example Street
+          PRIVACY_EMAIL: privacy@site.example
+          LEGAL_EMAIL_PROVIDER: Example Mail
+          LEGAL_EFFECTIVE_DATE: "2027-01-01"
+          TERMS_VERSION: ci
+          PRIVACY_VERSION: ci
 
   migrations:
     name: Migrations on a fresh Postgres
