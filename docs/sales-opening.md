@@ -42,7 +42,7 @@ Deleting an account stops the standing order at the provider first. If that fail
 4. Only then mark it as cancelled:
    ```sql
    UPDATE "Membership" SET "cancelAtPeriodEnd" = true
-   WHERE "userId" = (SELECT "id" FROM "User" WHERE "email" = '<email>') AND "providerRef" = '<providerRef>';
+   WHERE "userId" = (SELECT "id" FROM "User" WHERE "email" = '<email>') AND "provider" = '<provider>' AND "providerRef" = '<providerRef>';
    ```
 5. Ask the person to delete the account again; it now goes through without a call to the provider. If they cannot sign in, delete it for them:
    ```sql
@@ -54,3 +54,12 @@ Deleting an account stops the standing order at the provider first. If that fail
 6. Tell the person it is done, and what the provider still keeps.
 
 These steps write to the live database, so only the owner runs them or says yes to them.
+
+## Before connecting the first provider
+
+Found in the check of 28 Dec 2026. Settle each one in the plan for that provider.
+
+- A log line `a payment notice was not stored` means that money may have moved and nothing was recorded. A person must look at it on the same day.
+- A refunded plan that was not cancelled shows "does not renew", while account deletion treats it as possibly still charging. Decide by what the provider really does after a refund.
+- An event number seen before under a different standing order counts as repeated and leaves no log line. Write the same fixed line in that case.
+- Someone whose notices were all refused has no membership row. If they delete the account, the charge stops only when the next notice arrives, so one more charge is possible.
