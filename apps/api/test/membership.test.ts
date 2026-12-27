@@ -84,7 +84,7 @@ describe("GET /v1/membership", () => {
     expect(JSON.stringify(mine.body)).not.toContain("secret-order-number");
     const theirs = await ctx.get("/v1/membership", ctx.b).expect(200);
     expect(theirs.body).toMatchObject({ plan: "free", state: "none", priceAgorot: null, paidUntil: null });
-    expect(theirs.body.includes).not.toContain("forecast");
+    expect(theirs.body.includes).toEqual(EXISTING);
   });
 
   it("says that a cancelled plan does not renew", async () => {
@@ -162,7 +162,7 @@ describe("opening sales", () => {
   it("is refused today for both reasons", () => {
     expect(salesBlockers({ salesOpen: true, providers: [] })).toEqual([
       "no payment provider is connected",
-      "these features are undecided: debts, goals, forecast, ai",
+      "these features are undecided: ai",
     ]);
     expect(salesBlockers({ salesOpen: false, providers: [] })).toEqual([]);
     expect(salesBlockers({ salesOpen: true, providers: [testProvider()], features: [] })).toEqual([]);

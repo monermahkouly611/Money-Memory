@@ -17,6 +17,13 @@ describe("one price and plan list", () => {
   it("names each feature once", () => {
     const keys = FEATURES.map((feature) => feature.key);
     expect(keys).toEqual(["track", "bills", "limits", "answers", "data", "debts", "goals", "forecast", "reports", "reminders", "ai", "team"]);
-    expect(FEATURES.filter((feature) => feature.undecided).map((feature) => feature.key)).toEqual(["debts", "goals", "forecast", "ai"]);
+    expect(FEATURES.filter((feature) => feature.undecided).map((feature) => feature.key)).toEqual(["ai"]);
+  });
+
+  it("keeps free everything that was free on 28 Dec 2026 (D65)", () => {
+    const free = ["track", "bills", "limits", "answers", "data", "debts", "goals", "forecast"] as const;
+    for (const key of free) {
+      expect(FEATURES.find((feature) => feature.key === key)).toEqual({ key, free: "yes", pro: "yes", business: "yes" });
+    }
   });
 });

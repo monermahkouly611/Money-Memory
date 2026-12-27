@@ -8,7 +8,7 @@ export const PRO_PRICES: Readonly<Record<BillingPeriod, number>> = { monthly: 24
 /** Days that access goes on after the paid date when the next charge failed or its notice is late. */
 export const GRACE_DAYS = 7;
 
-export type FeatureLevel = "yes" | "no" | "basic" | "full" | "few" | "more";
+export type FeatureLevel = "yes" | "no" | "few" | "more";
 
 export type FeatureKey =
   | "track"
@@ -49,9 +49,9 @@ export const FEATURES: readonly Feature[] = [
   feature("limits", "yes", "yes", "yes"),
   feature("answers", "yes", "yes", "yes"),
   feature("data", "yes", "yes", "yes"),
-  feature("debts", "basic", "full", "full", { undecided: true }),
-  feature("goals", "basic", "full", "full", { undecided: true }),
-  feature("forecast", "no", "yes", "yes", { undecided: true }),
+  feature("debts", "yes", "yes", "yes"),
+  feature("goals", "yes", "yes", "yes"),
+  feature("forecast", "yes", "yes", "yes"),
   feature("reports", "no", "yes", "yes", { planned: true }),
   feature("reminders", "no", "yes", "yes", { planned: true }),
   feature("ai", "few", "more", "more", { planned: true, undecided: true }),

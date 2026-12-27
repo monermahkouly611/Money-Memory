@@ -87,7 +87,7 @@ The scripts are not in the repository.
 - [ ] Checked with a real screen reader.
 - [ ] An Arabic reader has read the Arabic pages.
 - [ ] The owner and the accountant confirm the prices and the words "VAT included".
-- [ ] The owner approves the planned split between Free and Pro.
+- [ ] The owner decides the exact number of AI questions in each plan (what is free today stays free, D65).
 
 ## Before sales on
 

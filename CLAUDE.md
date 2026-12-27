@@ -1,28 +1,30 @@
 # Money Memory
 
 Personal finance app for individuals in Israel (18+). Users track spending, income, bills, debts, money owed and subscriptions, and get reminders before payments are due.
-**Scope (D38, 29 Nov 2026):** version 1.0 is built first, then the extra Stitch screens the owner asked for (Debts, Subscriptions, Budget and savings, Settings). The 1.0 task list in `docs/tasks.md` stays the source for order and acceptance. Still out of scope unless asked again: AI assistant, receipt and SMS scanning, paid plan, website, snooze, bank connections.
+**Scope (D60, 27 Dec 2026):** the owner's brief of 27 Dec widened the scope. In scope, one phase at a time: the app, the assistant on the phone and later an AI service, the public website, paid plans, and preparation for companies. `docs/tasks.md` stays the source for order and acceptance. Still out of scope unless asked again: receipt and SMS scanning (pasting one message by hand stays), snooze, bank connections. Still needs the owner's yes each time, besides the approvals listed below: an AI provider and sending it data, a payment provider, opening sales, publishing the website.
 
 ## Docs
-- `docs/tasks.md`: version 1.0 tasks, order and acceptance criteria. Start here.
+- `docs/tasks.md`: tasks, order and acceptance criteria. Start here.
 - `docs/prd.md`: product requirements (stories S1-S13)
 - `docs/db-schema.md`: tables and Prisma draft
 - `docs/architecture.md`: parts of the system and what flows between them
 - `docs/decisions.md`: decision log (D1...). Source of truth when docs disagree.
 - `docs/privacy-data-map.md`: what personal data we hold, where, why, for how long, who processes it. Update it in the same change whenever a field, table, provider or log changes. Policy drafts: `docs/privacy-policy.he.md`, `.en.md`
+- `docs/website.md`: how to run, change and later publish the website. `docs/sales-opening.md`: what must be true before paid plans are sold.
 - `docs/reference/prototype.html`: clickable prototype of the full vision (more than 1.0)
 Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task, read its section in `docs/tasks.md`.
 
 ## Stack
 - Monorepo: pnpm workspaces + Turborepo. Node version from `.nvmrc`.
 - `apps/mobile`: Expo + React Native + TypeScript (iOS and Android)
-- `apps/api`: Express + TypeScript; also serves the static privacy and terms page
-- `packages/shared`: shared types and Zod schemas used by mobile and api
+- `apps/api`: Express + TypeScript; also serves the public pages /privacy, /terms, /accessibility and /delete-account
+- `apps/web`: the public website in he, ar and en: plain HTML and CSS from a small build script, no script in the browser, no form, no cookie (D63)
+- `packages/shared`: shared types and Zod schemas, the legal texts (`src/legal`), prices and plan contents (`src/pricing.ts`), used by mobile, api and web
 - Database: PostgreSQL + Prisma (in `apps/api`)
 - Sign-in: email + one-time code; codes sent by a transactional email provider
 - Reminders: local notifications scheduled on the phone (no server push, no email reminders in 1.0)
 - Hosting: Render
-- Not in 1.0: `apps/web`, Redis, BullMQ, any AI provider
+- Not used, and not to be added without the owner's yes: Redis, BullMQ, any AI provider, any payment provider
 
 ## Commands
 <!-- confirm after the monorepo is created -->
@@ -30,12 +32,14 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - `pnpm test`: all tests
 - `pnpm --filter api prisma migrate dev`: new migration
 - `pnpm --filter mobile start`: Expo only, scan with Expo Go
+- `pnpm --filter "web..." build`, then `pnpm --filter web preview`: the website on this computer
 
 ## API structure (apps/api/src)
 - `index.ts` starts the server; `app.ts` builds the Express app and mounts the routers; `config.ts` reads and validates env vars; `db.ts` creates the Prisma client; `email.ts` sends sign-in codes.
-- `legal/`: text and HTML rendering of the public pages `/privacy`, `/terms`, `/accessibility` (business details come from `LEGAL_*` env vars).
+- `legal/`: page frame of the public pages `/privacy`, `/terms`, `/accessibility` and `/delete-account`; the texts are in `packages/shared/src/legal` (business details come from `LEGAL_*` env vars).
 - `auth/`: code hashing, session tokens and the `requireAuth` middleware.
-- `routes/`: one file per area (`auth.ts`, `entries.ts`). For now a route validates the body with Zod, talks to Prisma and answers; there are no separate controller and service layers yet (planned when logic grows, see D39).
+- `billing/`: who may use what, and payment notices. Sales are off and no provider is connected (D64).
+- `routes/`: one file per area (`auth.ts`, `entries.ts`, `plan.ts`, `contact.ts`, `membership.ts`). For now a route validates the body with Zod, talks to Prisma and answers; there are no separate controller and service layers yet (planned when logic grows, see D39).
 - Routes live under `/v1` (only `/health` is at the root). Lists take `?page` and `?limit` (default 50, max 100) and answer `{ items, page, limit, total }`. A breaking change gets `/v2`.
 - Errors always answer `{ error: { code, message } }` through `sendError` in `http.ts`; the app reads `code`. Never send error text built from user data.
 - Request log line: method, route pattern, status, duration. Nothing else.
@@ -57,6 +61,7 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - One-time codes: 6 digits, valid 10 minutes, single use, max 5 attempts, stored hashed.
 - Code, comments and commit messages in English.
 - Logs never contain amounts, names, emails, codes or tokens.
+- Everything that was free in the app on 28 Dec 2026 stays free. Pro sells only new things (D65).
 
 ## How we work
 - Before a change to more than one file: write a short plan and get it approved by the architect (D58). Ask the owner as well when the change alters scope or a decision, costs money, needs a new package, deletes something, or reaches real users.

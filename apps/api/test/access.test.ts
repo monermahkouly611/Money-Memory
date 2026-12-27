@@ -1,3 +1,4 @@
+import type { Feature } from "@money-memory/shared";
 import { describe, expect, it } from "vitest";
 import { accessOf, type MembershipRow } from "../src/billing/access.js";
 
@@ -6,7 +7,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const at = (ms: number) => new Date(PAID.getTime() + ms);
 const GRACE_END = at(7 * DAY);
 const ALL = ["track", "bills", "limits", "answers", "data", "debts", "goals", "forecast"];
-const FREE = ["track", "bills", "limits", "answers", "data", "debts", "goals"];
+const FREE = ["track", "bills", "limits", "answers", "data", "debts", "goals", "forecast"];
 
 const row = (over: Partial<MembershipRow> = {}): MembershipRow => ({
   period: "monthly",
@@ -71,6 +72,19 @@ describe("accessOf", () => {
   it("includes only features that exist, by plan, when sales are open", () => {
     expect(of([row()], before).includes).toEqual(ALL);
     expect(of([row()], GRACE_END).includes).toEqual(FREE);
+  });
+
+  it("keeps a Pro-only feature that exists from Free only while sales are open", () => {
+    const features: Feature[] = [
+      { key: "track", free: "yes", pro: "yes", business: "yes" },
+      { key: "reports", free: "no", pro: "yes", business: "yes" },
+    ];
+    const includes = (memberships: MembershipRow[], salesOpen: boolean) =>
+      accessOf({ salesOpen, memberships, providerIds: ["test"], now: before, features }).includes;
+    expect(includes([], true)).toEqual(["track"]);
+    expect(includes([row()], true)).toEqual(["track", "reports"]);
+    expect(includes([], false)).toEqual(["track", "reports"]);
+    expect(includes([row()], false)).toEqual(["track", "reports"]);
   });
 
   it("includes every existing feature for everyone while sales are closed", () => {

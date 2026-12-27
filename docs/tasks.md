@@ -1,4 +1,6 @@
-# Money Memory: version 1.0 tasks
+# Money Memory: tasks
+
+Sections 0 to 9 are version 1.0. Sections 10 and up follow the owner's brief of 27 Dec 2026 (D60).
 
 Budget: **72 hours** (D32). Estimates in hours: optimistic / likely / pessimistic; expected = (O + 4×L + P) ÷ 6. First guesses by the CTO; write the actual hours after each task.
 
@@ -117,6 +119,10 @@ Throwaway Expo app, not part of the product.
 - Not part of it: a payment provider, buying in the app or on the website.
 - Actual: about 0.4 h (work by the helpers).
 
-## After 1.0 (not now)
-Version 1.1 by RICE: subscriptions screen, action cards, budgets, snooze, Apple and Google sign-in, savings tips, savings goal, email reminders.
-Version 2.0: receipt and SMS scanning, AI assistant, paid plan, website, in-app export.
+## 15. The owner's answers of 28 Dec (D65)
+- Done when: the rules file names the website, the AI service and paid plans; the price table shows everything that is free today as free.
+- Actual: about 0.1 h (work by the helpers).
+
+## Later
+Waiting for the owner (D60): an AI service (provider, consent, budget), a payment provider, publishing the website, Log in and Sign up on the website.
+Not planned now: action cards, snooze, Apple and Google sign-in, email reminders, receipt and SMS scanning, bank connections.
