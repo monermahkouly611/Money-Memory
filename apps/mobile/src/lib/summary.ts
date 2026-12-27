@@ -1,4 +1,4 @@
-import { addDays, diffDays, israelDate, monthKey, parseISODate, toISODate } from "./dates";
+import { addDays, diffDays, israelDate, monthKey, nextDueDate, parseISODate, toISODate } from "./dates";
 import { payState } from "./pay";
 import type { Budget, Category, Goal, Obligation, Transaction } from "./types";
 
@@ -110,17 +110,58 @@ export function lastDayOfMonth(key: string): string {
 export interface CashFlow {
   /** Income minus spending so far this month. */
   bufferAgorot: number;
-  /** Open bills, subscriptions and debts due by the end of this month (late ones included). */
+  /**
+   * Payments of open bills, subscriptions and debts up to the end of this month. Every repeat in the month is counted,
+   * and so is every missed one.
+   */
   reservedAgorot: number;
-  /** What is left after the reserved payments. Can be negative. */
+  /** What is left after the reserved payments, repeats and missed payments included. Can be negative. */
   freeAgorot: number;
 }
 
+export interface Payment {
+  obligation: Obligation;
+  /** The day this payment falls due. A repeating item can have later days than the one it is saved with. */
+  date: string;
+}
+
+/** The day of month of the first item in a repeating series, as the server finds it. */
+function anchorDay(item: Obligation, all: readonly Obligation[]): number {
+  const seen = new Set<string>([item.id]);
+  let anchor = item;
+  while (anchor.previousId !== null && !seen.has(anchor.previousId)) {
+    const previous = all.find((o) => o.id === anchor.previousId);
+    if (!previous) break;
+    seen.add(previous.id);
+    anchor = previous;
+  }
+  return parseISODate(anchor.dueDate)?.d ?? 1;
+}
+
+/** Everything to pay between two days, both included. Money owed to me is not a payment. */
+export function paymentsBetween(obligations: readonly Obligation[], from: string, to: string): Payment[] {
+  const found: Payment[] = [];
+  for (const o of obligations) {
+    if (!isOpen(o) || o.kind === "owed_to_me") continue;
+    const day = anchorDay(o, obligations);
+    // A payment plan stops at its last payment.
+    let left = o.installmentTotal === null ? Infinity : o.installmentTotal - (o.installmentNumber ?? 1) + 1;
+    for (let date = o.dueDate; date <= to && left > 0; date = nextDueDate(day, date, o.repeat)) {
+      if (date >= from) found.push({ obligation: o, date });
+      if (o.repeat === "none") break;
+      left -= 1;
+    }
+  }
+  return found.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Everything still to pay up to the end of the month of `today`, missed payments included. */
+export function paymentsThisMonth(obligations: readonly Obligation[], today: string): Payment[] {
+  return paymentsBetween(obligations, "", lastDayOfMonth(monthKey(today)));
+}
+
 export function cashFlow(summary: MonthSummary, obligations: readonly Obligation[], today: string): CashFlow {
-  const end = lastDayOfMonth(monthKey(today));
-  const reserved = obligations
-    .filter((o) => isOpen(o) && o.kind !== "owed_to_me" && o.dueDate <= end)
-    .reduce((sum, o) => sum + o.amountAgorot, 0);
+  const reserved = paymentsThisMonth(obligations, today).reduce((sum, p) => sum + p.obligation.amountAgorot, 0);
   const buffer = summary.incomeAgorot - summary.spentAgorot;
   return { bufferAgorot: buffer, reservedAgorot: reserved, freeAgorot: buffer - reserved };
 }

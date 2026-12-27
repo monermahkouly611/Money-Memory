@@ -1,5 +1,5 @@
 import { addDays, diffDays, monthKey } from "./dates";
-import { cashFlow, isOpen, lastDayOfMonth, summarizeMonth } from "./summary";
+import { cashFlow, lastDayOfMonth, paymentsThisMonth, summarizeMonth, type Payment } from "./summary";
 import type { Obligation, Transaction } from "./types";
 
 /** Days of spending history needed before the app predicts everyday spending. */
@@ -10,8 +10,8 @@ export interface ForecastPoint {
   date: string;
   /** Expected money left at the end of that day. */
   leftAgorot: number;
-  /** Payments due that day (late ones are counted today). */
-  due: Obligation[];
+  /** Payments on that day. A repeating item is on each of its days, and every missed payment is counted today. */
+  due: Payment[];
 }
 
 export interface Forecast {
@@ -56,14 +56,14 @@ export function forecastMonth(
   const endDate = lastDayOfMonth(monthKey(today));
   const daysLeft = diffDays(endDate, today) + 1;
   const usual = usualSpending(transactions, today);
-  const toPay = obligations.filter((o) => isOpen(o) && o.kind !== "owed_to_me" && o.dueDate <= endDate);
+  const toPay = paymentsThisMonth(obligations, today);
 
   const points: ForecastPoint[] = [];
   let left = flow.bufferAgorot;
   for (let i = 0; i < daysLeft; i += 1) {
     const date = addDays(today, i);
-    const due = toPay.filter((o) => (i === 0 ? o.dueDate <= today : o.dueDate === date));
-    left -= due.reduce((sum, o) => sum + o.amountAgorot, 0);
+    const due = toPay.filter((p) => (i === 0 ? p.date <= today : p.date === date));
+    left -= due.reduce((sum, p) => sum + p.obligation.amountAgorot, 0);
     // Today's spending is already in the totals, so the usual amount starts tomorrow.
     if (i > 0) left -= usual.perDayAgorot ?? 0;
     points.push({ date, leftAgorot: left, due });
