@@ -187,7 +187,7 @@ const RULES: Readonly<Record<Intent, readonly Rule[]>> = {
   howExport: [[3, "export*|ייצוא|מייצאים|מייצא|לייצא|أصدر|تصدير"]],
   howPayEarly: [
     [3, "pay + early|bill + early|payment + early|תשלום מוקדם|לשלם מוקדם|לשלם מראש|دفعا مبكرا|دفع مبكر|أدفع مبكرا|فاتورة مبكرا|أدفع + مبكرا"],
-    [3, "early|מוקדם|مبكر|مبكرا"],
+    [1, "early|מוקדם|مبكر|مبكرا"], [1, "pay + early|bill + early|payment + early|תשלום מוקדם|לשלם מוקדם|לשלם מראש|دفعا مبكرا|دفع مبكر|أدفع + مبكرا|فاتورة مبكرا"],
   ],
 };
 

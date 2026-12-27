@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeDigits, parseAmountToAgorot } from "../src/lib/money";
+import { detectIntent } from "../src/lib/questions";
 import { parseSms } from "../src/lib/sms";
 
 describe("typed amounts", () => {
@@ -85,5 +86,24 @@ describe("amounts in bank messages", () => {
     ["card 1234 ₪45.90", 4_590],
   ])("reads card digits and dates around the sign: %s", (text, agorot) => {
     expect(parseSms(text)?.amountAgorot ?? null).toBe(agorot);
+  });
+
+  it.each<[string, number | null]>([
+    ["27/12/26 14:30 ₪45.90", 4_590],
+    ["14:30 NIS 45.90", 4_590],
+    ["Cafe 65 ₪45.90", 4_590],
+    ["Cafe 65 NIS 45.90", null],
+    ["סכום:45.90 ₪", 4_590],
+    ["45 NIS 3 payments", 4_500],
+    ["חויבת 1500₪ 3 תשלומים", 150_000],
+    ["45.90 ₪ 27.12", 4_590],
+  ])("is not misled by a time or another number before the sign: %s", (text, agorot) => {
+    expect(parseSms(text)?.amountAgorot ?? null).toBe(agorot);
+  });
+});
+
+describe("the word early", () => {
+  it("does not turn a spending question into the how-to", () => {
+    expect(detectIntent("what did I spend in early December")).toBe("spending");
   });
 });
