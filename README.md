@@ -18,6 +18,7 @@ Budget: 72 hours, one builder (the founder with Claude Code and Cursor).
 | `docs/db-schema.md` | ERD and Prisma draft for 1.0 | Task 2 and any model change |
 | `docs/architecture.md` | 1.0 diagram, target diagram, security rules | Any change across parts |
 | `docs/screens.md` | 1.0 screens and flows | Building screens |
+| `docs/website.md` | The public website (`apps/web`): preview, settings, how to publish it later and what must be done first | Working on the website |
 | `docs/decisions.md` | Decision log D1-D36, open questions, MVP prioritization; keeps CLAUDE.md up to date | When something is decided or unclear |
 | `docs/rfc.md` | Technical RFC (Hebrew), alternatives, risks, appendix of later decisions | Design questions |
 | `docs/cto-meeting.md` | CTO meeting questions and decisions | Background |

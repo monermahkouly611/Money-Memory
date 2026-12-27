@@ -21,6 +21,8 @@ Law in view: Israel's Privacy Protection Law 1981 as amended by Amendment 13 (in
 | 8c | Contact-form message the person writes, sent with their account email as reply-to (D50) | Not stored by us. Passed once to the email provider, then lands in the owner's inbox (`CONTACT_TO`) | Answer the person's question | No. Only if the person chooses to write | Not kept in the app. In the owner's inbox until the owner deletes it [TO CONFIRM retention rule for the inbox] | The owner deletes the email |
 | 9 | Server request log: method, route pattern, status code, duration | Render log stream | Find faults | Automatic | [TO CONFIRM] Render's log retention for the plan | Expires with the host |
 | 10 | Network address of the request | Render platform (host, outside our code). Our code also uses it to limit requests on the sign-in and contact routes, as a keyed hash in memory. It is never stored or logged. Off while `TRUST_PROXY_HOPS` is empty | Hosting and abuse protection | Automatic | [TO CONFIRM] set by Render. Our hash: about 15 minutes | Expires with the host. Our hash is removed after its window or at a restart |
+| 11 | Website visit (`apps/web`, not published yet): network address, time and page of each visit | The website host's logs, outside our code. The website has no cookies, scripts, forms or analytics | Sending the pages; abuse protection by the host | Automatic when a page is opened | [TO CONFIRM] the host's log retention | Expires with the host |
+| 12 | Mail a person writes to the website's contact address or the privacy address: their address and message | The owner's mailbox | Answer the person | No. Only if the person chooses to write | Until the owner deletes it [TO CONFIRM retention rule for the mailbox] | The owner deletes the email |
 
 Not collected in version 1.0: phone number, name, address, ID number, location, contacts, photos, receipts, SMS, bank connections, device identifiers, advertising identifiers, analytics events, crash reports.
 
@@ -36,6 +38,7 @@ Not collected in version 1.0: phone number, name, address, ID number, location, 
 | --- | --- | --- | --- | --- |
 | Render | Hosts the API and the PostgreSQL database | Everything in section 1, since it runs the server and database | Frankfurt, Germany (EU) | In use. Free plan, development environment |
 | Email provider (Resend or Google Gmail API, chosen by `EMAIL_TRANSPORT`) | Sends the sign-in code and contact-form messages (D50) | Email address and the code in the message; for the contact form, the message text and the account email | Provider's region, probably the United States | [TO CONFIRM] provider not chosen yet. Not needed while the dev code is on |
+| Website host (planned: a Render static site) | Serves the public website | Row 11. No data from the app or the database | [TO CONFIRM] content delivery network, many countries | Not in use. The website is not published |
 | Expo / Apple / Google | Delivering the app | Nothing from the database. Store accounts belong to the app publisher | Various | Not in use yet for the public. Expo Go is a developer tool |
 
 A written processing agreement is needed with Render and with the email provider before real users sign up [TO CONFIRM with counsel].

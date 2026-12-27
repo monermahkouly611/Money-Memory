@@ -1,0 +1,1654 @@
+/* Money Memory website. Colours come from src/tokens.ts, written above this file at build time. */
+
+:root {
+  color-scheme: light dark;
+  --max: 70rem;
+  --pad: clamp(1rem, 4vw, 2.5rem);
+  --gap: clamp(4.5rem, 10vw, 9rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow: 0 24px 60px -24px rgb(22 33 27 / 0.35);
+  --bar: 60px;
+  --focus: var(--accent);
+  --frame: #16211b;
+  --font: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+:root:lang(ar) {
+  --font: system-ui, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: calc(var(--bar) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem/1.7 var(--font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+[lang="ar"] {
+  --font: system-ui, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+  font-family: var(--font);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+  line-height: 1.1;
+}
+h2 {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  line-height: 1.15;
+}
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+:lang(en) h1,
+:lang(en) h2 {
+  letter-spacing: -0.02em;
+}
+:lang(ar) h1,
+:lang(he) :lang(ar) h1 {
+  line-height: 1.3;
+}
+:lang(ar) h2 {
+  line-height: 1.35;
+}
+p,
+ul,
+ol {
+  margin: 0;
+}
+p {
+  text-wrap: pretty;
+}
+h1 + *,
+h2 + * {
+  margin-top: 1rem;
+}
+h3 + p {
+  margin-top: 0.25rem;
+}
+p + p {
+  margin-top: 1rem;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.22em;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.lead {
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.6;
+}
+.small {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.muted {
+  color: var(--text-muted);
+}
+.text {
+  max-width: 38rem;
+}
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.section {
+  margin-block: var(--gap);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.deep {
+  background: var(--deep);
+  color: var(--on-deep);
+  --focus: var(--on-deep);
+}
+.deep a {
+  color: var(--on-deep);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.5rem 1.5rem;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+a.btn:hover {
+  filter: brightness(1.06);
+}
+.deep a.btn {
+  background: #f7f5f0;
+  color: #2f5a41;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 2rem;
+}
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Header */
+.skip {
+  position: absolute;
+  inset-inline-start: var(--pad);
+  top: -10rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.skip:focus {
+  top: 0.5rem;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--bar);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin-inline-end: auto;
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-decoration: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mark {
+  flex: none;
+}
+.bar ul,
+.foot ul {
+  list-style: none;
+  padding: 0;
+}
+.bar nav a,
+.langs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bar a:hover,
+.foot a:hover {
+  text-decoration: underline;
+}
+.bar a[aria-current],
+.foot .langs a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--peach);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.5em;
+}
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+}
+.wide {
+  display: none;
+}
+.menu summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid rgb(247 245 240 / 0.5);
+  border-radius: 14px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu summary::before {
+  content: "";
+  width: 1rem;
+  height: 0.7rem;
+  border-block: 2px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+}
+.menu-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  max-height: calc(100vh - var(--bar));
+  overflow-y: auto;
+  padding: 0.5rem var(--pad) 1.25rem;
+  border-top: 1px solid rgb(247 245 240 / 0.2);
+  box-shadow: 0 24px 30px -20px rgb(22 33 27 / 0.5);
+}
+.menu-panel nav a {
+  display: flex;
+  min-height: 48px;
+  font-size: 1.0625rem;
+}
+.menu-panel .langs {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(247 245 240 / 0.2);
+}
+
+/* Footer */
+.foot {
+  border-top: 1px solid rgb(247 245 240 / 0.2);
+  padding-block: 3.5rem 2.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.foot h2 {
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--quiet-on-deep);
+  font-weight: 600;
+}
+.foot-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 2rem 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.foot-groups ul {
+  margin-top: 0.5rem;
+}
+.foot li a,
+.foot .cancel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+}
+.foot .cancel {
+  text-decoration: underline;
+}
+.foot p {
+  max-width: 38rem;
+  color: var(--quiet-on-deep);
+  margin-top: 0.5rem;
+}
+.foot .langs {
+  margin-top: 1.5rem;
+}
+
+/* The two small pages without a frame */
+.lost {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  padding: 2rem var(--pad);
+  text-align: center;
+}
+.lost h1 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.5rem;
+  margin-bottom: 2rem;
+}
+.lost main div + div {
+  margin-top: 1.5rem;
+}
+.lost a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --bar: 72px;
+  }
+}
+@media (min-width: 60rem) {
+  .wide {
+    display: block;
+  }
+  .menu {
+    display: none;
+  }
+  .bar-row {
+    gap: 1.25rem;
+  }
+  .bar nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+  }
+  .bar .langs {
+    flex-wrap: nowrap;
+    gap: 0 0.75rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid rgb(247 245 240 / 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+  }
+  .btn,
+  summary {
+    transition: transform 160ms var(--ease);
+  }
+  .btn:active,
+  summary:active {
+    transform: scale(0.97);
+  }
+}
+
+@media print {
+  .bar,
+  .foot {
+    display: none;
+  }
+}
+
+/* The hero */
+.hero {
+  overflow-x: clip;
+  padding-block: 2rem 3rem;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 1.35rem + 4.6vw, 4.5rem);
+  line-height: 1.05;
+}
+:lang(ar) .hero h1 {
+  line-height: 1.3;
+}
+.hero .lead {
+  color: var(--quiet-on-deep);
+  max-width: 34rem;
+}
+.soon {
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+.soon + .actions {
+  margin-top: 1rem;
+}
+.hero-art {
+  position: relative;
+  margin-top: 3rem;
+}
+.example {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--quiet-on-deep);
+}
+.hero-phone {
+  display: none;
+}
+
+/* The calendar page */
+.cal {
+  --ink: #2b3330;
+  --ink-muted: #4f5a55;
+  --tick: #41694f;
+  --line: rgb(43 51 48 / 0.12);
+  container-type: inline-size;
+  margin-top: 14px;
+}
+.cal-page {
+  --row: clamp(2.75rem, 14cqi, 5.5rem);
+  position: relative;
+  border-radius: 28px;
+  background: var(--sheet);
+  color: var(--ink);
+  line-height: 1.3;
+  box-shadow: var(--shadow);
+}
+.hoop {
+  position: absolute;
+  top: -14px;
+  width: 14px;
+  height: 36px;
+  border-radius: 7px;
+  background: var(--sheet);
+  box-shadow: 0 2px 4px rgb(22 33 27 / 0.35);
+}
+.hoop.one {
+  left: 20%;
+}
+.hoop.two {
+  right: 20%;
+}
+.cal-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding-top: 6px;
+  border-radius: 28px 28px 0 0;
+  background: var(--peach);
+  color: var(--on-peach);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: 0.75rem;
+}
+.weekdays {
+  padding-block: 0.6rem 0.4rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.days {
+  position: relative;
+  grid-template-rows: repeat(5, var(--row));
+  padding-bottom: 0.75rem;
+}
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 0.35rem 0.5rem;
+  border-top: 1px solid var(--line);
+  font-size: clamp(0.6875rem, 2cqi, 0.8125rem);
+  line-height: 1.25;
+}
+.day.due {
+  background: #f2b8a2;
+  border-radius: 10px;
+  border-top-color: transparent;
+}
+.num {
+  position: absolute;
+  top: 0.3rem;
+  inset-inline-start: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.today .num {
+  font-weight: 700;
+}
+.what {
+  color: var(--ink-muted);
+}
+.due .what {
+  color: var(--ink);
+}
+.sum {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tick,
+.ring,
+.dot {
+  position: absolute;
+}
+.tick {
+  top: 0.55rem;
+  inset-inline-start: 2rem;
+  width: 1rem;
+  height: 1rem;
+}
+.tick path,
+.ring circle {
+  fill: none;
+  stroke: var(--tick);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.ring {
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+}
+.ring circle {
+  stroke-width: 2.2;
+}
+.dot {
+  top: 0.9rem;
+  inset-inline-start: 2.2rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--tick);
+}
+
+/* The dotted line from today to the day the payment is due: down, then back along the week line. */
+.trail {
+  position: absolute;
+  top: calc(var(--row) + 2.1rem);
+  inset-inline-start: 1.05rem;
+  width: calc(100% * 5 / 7 + 2px);
+  height: calc(var(--row) - 2.1rem + 1px);
+  border-inline-end: 3px dotted var(--tick);
+  border-bottom: 3px dotted var(--tick);
+}
+.note {
+  position: absolute;
+  top: 0.2rem;
+  inset-inline-end: 0.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: calc(100% * 4 / 7);
+  min-height: calc(var(--row) - 0.45rem);
+  padding: 0.35rem 0.65rem;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 8px 20px -8px rgb(22 33 27 / 0.45);
+  font-size: clamp(0.6875rem, 2.1cqi, 0.8125rem);
+  line-height: 1.3;
+}
+.note strong,
+.note p > span {
+  display: block;
+}
+.note p > span {
+  color: var(--ink-muted);
+}
+.note-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: #2f5a41;
+}
+.note-mark .mark {
+  width: 18px;
+  height: 21px;
+}
+.pointer {
+  position: absolute;
+  top: calc(var(--row) - 0.3rem);
+  inset-inline-start: calc(100% * 5 / 7 + 0.7rem);
+  width: 0.8rem;
+  height: 0.45rem;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Phones */
+.phone {
+  margin: 0;
+  width: 300px;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 44px;
+  background: var(--frame);
+  box-shadow: var(--shadow);
+}
+.phone picture {
+  display: block;
+}
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 34px;
+}
+@media (prefers-color-scheme: dark) {
+  .phone {
+    outline: 1px solid rgb(238 241 236 / 0.18);
+  }
+}
+
+/* Six things */
+.columns {
+  display: grid;
+  gap: 2rem;
+}
+.columns > * {
+  margin-top: 0;
+}
+.lines {
+  list-style: none;
+  padding: 0;
+}
+:root {
+  --line-page: rgb(123 134 128 / 0.35);
+}
+.lines li {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line-page);
+}
+.lines li:last-child {
+  border-bottom: 1px solid var(--line-page);
+}
+
+/* Text beside a picture */
+.shown {
+  overflow-x: clip;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+}
+.split > * {
+  margin-top: 0;
+}
+.stage {
+  --reach: max(var(--pad), (100vw - var(--max)) / 2);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block: 0 2.5rem;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  top: 7rem;
+  bottom: 0;
+  inset-inline-start: 0;
+  inset-inline-end: calc(-1 * var(--reach));
+  background: var(--accent-soft);
+  border-start-start-radius: 28px;
+  border-end-start-radius: 28px;
+}
+.flip .stage::before {
+  inset-inline-start: calc(-1 * var(--reach));
+  inset-inline-end: 0;
+  border-radius: 0;
+  border-start-end-radius: 28px;
+  border-end-end-radius: 28px;
+}
+.stage .phone {
+  position: relative;
+  max-width: min(300px, 82vw);
+}
+.stage:empty {
+  display: none;
+}
+
+/* Three languages */
+.centred {
+  max-width: 38rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.trio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 3rem;
+}
+.trio .phone {
+  --w: min(150px, calc((100vw - 2 * var(--pad)) / 2.34));
+  flex: none;
+  width: var(--w);
+  padding: 5px;
+  border-radius: 24px;
+}
+.trio img {
+  border-radius: 19px;
+}
+.trio .middle {
+  position: relative;
+  z-index: 1;
+  margin-inline: calc(var(--w) / -3);
+}
+
+/* What it does not do */
+.not {
+  background: var(--surface-low);
+  padding-block: var(--gap);
+}
+.statements {
+  list-style: none;
+  padding: 0;
+  margin-top: 2.5rem;
+}
+.statements li {
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line-page);
+}
+.statements li:last-child {
+  padding-bottom: 0;
+}
+.statements h3 {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+:lang(ar) .statements h3 {
+  line-height: 1.35;
+}
+.statements p {
+  margin-top: 0.5rem;
+}
+
+/* Questions */
+.narrow {
+  max-width: calc(48rem + 2 * var(--pad));
+}
+.questions {
+  margin-top: 2rem;
+}
+.question {
+  border-top: 1px solid var(--line-page);
+}
+.question:last-child {
+  border-bottom: 1px solid var(--line-page);
+}
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding-block: 0.9rem;
+  list-style: none;
+  cursor: pointer;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question summary::after {
+  content: "+";
+  flex: none;
+  color: var(--accent);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.question[open] summary::after {
+  content: "\2212";
+}
+.question h2,
+.question h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.answer {
+  padding-bottom: 1.25rem;
+  max-width: 38rem;
+}
+.columns .questions {
+  margin-top: 0;
+}
+.questions + p {
+  margin-top: 1rem;
+}
+
+/* Closing band */
+.closing {
+  padding-block: var(--gap);
+  text-align: center;
+}
+.closing .soon,
+.closing p {
+  color: var(--quiet-on-deep);
+}
+.closing .stores {
+  justify-content: center;
+}
+.price-line h2 {
+  max-width: 24ch;
+}
+main > .closing:last-child + * {
+  margin-top: 0;
+}
+
+@media (max-width: 39.99rem) {
+  .what,
+  .sum {
+    display: none;
+  }
+  .cal-page {
+    --row: clamp(3.1rem, 14cqi, 5.5rem);
+  }
+  .day {
+    justify-content: flex-start;
+  }
+  .num {
+    font-size: 0.8125rem;
+  }
+  .weekdays,
+  .days {
+    margin-inline: 0.5rem;
+  }
+  .days {
+    padding-bottom: 0;
+  }
+  .note {
+    min-height: 0;
+  }
+  .tick,
+  .dot {
+    top: auto;
+    bottom: 0.25rem;
+    inset-inline-start: 0.65rem;
+    inset-inline-end: auto;
+  }
+  .dot {
+    bottom: 0.45rem;
+    inset-inline-start: 0.9rem;
+  }
+  .due .dot {
+    border-color: var(--ink);
+  }
+  .note {
+    position: static;
+    grid-column: 1 / -1;
+    align-self: start;
+    width: auto;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .pointer {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  .trio {
+    gap: 2rem;
+  }
+  .trio .phone {
+    --w: min(260px, calc((100vw - 2 * var(--pad) - 4rem) / 3));
+    padding: 8px;
+    border-radius: 36px;
+  }
+  .trio img {
+    border-radius: 28px;
+  }
+  .trio .middle {
+    margin-inline: 0;
+  }
+}
+@media (min-width: 60rem) {
+  .hero {
+    padding-block: 4rem 4.5rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .hero-art {
+    margin-top: 0;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+  }
+  .stay {
+    position: sticky;
+    top: calc(var(--bar) + 2rem);
+  }
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+  .flip .split > .text {
+    order: 2;
+  }
+  .statements {
+    display: block;
+  }
+  .statements li {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+    align-items: center;
+  }
+  .statements p {
+    margin: 0;
+  }
+}
+@media (min-width: 40rem) {
+  /* Taller than wide when the sheet is narrow, so a day number never meets its entry. */
+  .cal-page {
+    --row: clamp(4.9rem, 14cqi, 5.5rem);
+  }
+}
+/* The same narrow calendar when the sheet is small next to its text: a large text size on a wide screen. */
+@container (max-width: 25em) {
+  .what,
+  .sum {
+    display: none;
+  }
+  .cal-page {
+    --row: clamp(3.1rem, 14cqi, 5.5rem);
+  }
+  .day {
+    justify-content: flex-start;
+  }
+  .num {
+    font-size: 0.8125rem;
+  }
+  .weekdays,
+  .days {
+    margin-inline: 0.5rem;
+  }
+  .days {
+    padding-bottom: 0;
+  }
+  .note {
+    min-height: 0;
+  }
+  .tick,
+  .dot {
+    top: auto;
+    bottom: 0.25rem;
+    inset-inline-start: 0.65rem;
+    inset-inline-end: auto;
+  }
+  .dot {
+    bottom: 0.45rem;
+    inset-inline-start: 0.9rem;
+  }
+  .due .dot {
+    border-color: var(--ink);
+  }
+  .note {
+    position: static;
+    grid-column: 1 / -1;
+    align-self: start;
+    width: auto;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .pointer {
+    display: none;
+  }
+}
+@media (min-width: 72rem) {
+  .hero-art {
+    --outset: 40px;
+  }
+  .hero-art .cal,
+  .hero-art .example {
+    margin-inline-end: calc(220px - var(--outset) - 16px);
+  }
+  .hero-phone {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    width: 220px;
+    inset-inline-end: calc(-1 * var(--outset));
+    bottom: calc(-4.5rem - 96px);
+  }
+}
+
+@media (min-width: 80rem) {
+  .hero-art {
+    --outset: 72px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tick path {
+    animation: draw 280ms var(--ease) backwards;
+  }
+  .d1 .tick path {
+    animation-delay: 300ms;
+  }
+  .d2 .tick path {
+    animation-delay: 500ms;
+  }
+  .d8 .tick path {
+    animation-delay: 850ms;
+  }
+  .d10 .tick path {
+    animation-delay: 1050ms;
+  }
+  .ring circle {
+    animation: draw 300ms var(--ease) 1300ms backwards;
+  }
+  .trail {
+    animation: run-ltr 350ms var(--ease) 1550ms backwards;
+  }
+  html[dir="rtl"] .trail {
+    animation-name: run-rtl;
+  }
+  .note,
+  .pointer {
+    animation: rise 320ms var(--ease) 1900ms backwards;
+  }
+  .hero-phone {
+    animation: lift 700ms var(--ease) 200ms backwards;
+  }
+  .question::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 320ms var(--ease),
+      content-visibility 320ms allow-discrete;
+  }
+  .question[open]::details-content {
+    height: auto;
+  }
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  /* The three phones start behind the middle one and slide apart as the reader reaches them. */
+  @supports (animation-timeline: view()) {
+    .trio .side {
+      animation: apart linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+    .trio .first {
+      --from: 100%;
+    }
+    .trio .last {
+      --from: -100%;
+    }
+    html[dir="rtl"] .trio .first {
+      --from: -100%;
+    }
+    html[dir="rtl"] .trio .last {
+      --from: 100%;
+    }
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes run-ltr {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes run-rtl {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(28px);
+  }
+}
+@keyframes apart {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+/* Pages other than Home */
+.page-head {
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+}
+.page-head + .section {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+main {
+  display: flow-root;
+}
+main > .page-head:last-child,
+main > .section:last-child {
+  margin-bottom: var(--gap);
+}
+.reading {
+  max-width: 44rem;
+}
+.shown .lines {
+  margin-top: 1.5rem;
+}
+.shown .lines + p {
+  margin-top: 1rem;
+}
+h2 + .lines {
+  margin-top: 1.5rem;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.later {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 2px dashed var(--outline);
+  border-radius: 20px;
+  background: var(--surface-low);
+}
+.later ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 1.5rem;
+}
+.later li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--line-page);
+}
+
+/* How it works */
+.steps {
+  list-style: none;
+  padding: 0;
+}
+/* The line between one number and the next; a second one on top of it fills while scrolling. */
+.step:not(:last-child)::before,
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 3.25rem;
+  bottom: 0.25rem;
+  inset-inline-start: 1.25rem;
+  width: 2px;
+  background: var(--line-page);
+}
+.step:not(:last-child)::after {
+  background: var(--accent);
+  transform-origin: top;
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0 1.25rem;
+  align-items: start;
+  padding-bottom: 3.5rem;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+.number {
+  display: grid;
+  justify-items: center;
+  padding-block: 0.25rem;
+  color: var(--accent);
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.step h2 {
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  padding-top: 0.3rem;
+}
+.step p {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+}
+.step-phone {
+  display: none;
+}
+
+/* Pricing */
+.plans {
+  margin-top: 2.5rem;
+}
+.switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
+  margin: 0 0 1.5rem;
+  padding: 4px;
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+}
+.switch label {
+  position: relative;
+  cursor: pointer;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.switch span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: min(7.5rem, 34vw);
+  padding-inline: 1.25rem;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.switch input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.switch input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+/* High contrast drops backgrounds: the chosen option needs a line, and focus a different one. */
+@media (forced-colors: active) {
+  .switch input:checked + span {
+    outline: 2px solid;
+  }
+  .switch input:focus-visible + span {
+    outline: 3px dashed;
+    outline-offset: 3px;
+  }
+}
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-page);
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan + .plan {
+  border-top: 1px solid var(--line-page);
+}
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.75rem 1.5rem 0;
+}
+.pro .plan-head {
+  padding-bottom: 0.75rem;
+  background: var(--peach);
+  color: var(--on-peach);
+}
+.plan-head h2 {
+  font-size: 1.5rem;
+}
+.plan-head .tag {
+  margin-top: 0;
+}
+.plan-head + .plan-body {
+  margin-top: 0;
+}
+.plan-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem 1.75rem;
+}
+.plan-body > * {
+  margin: 0;
+}
+.plan-body > .action {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.price strong {
+  font-size: 2.75rem;
+  line-height: 1.1;
+}
+.price strong.words {
+  font-size: 1.75rem;
+  line-height: 1.73;
+}
+.swap {
+  display: grid;
+}
+.swap p {
+  margin: 0;
+}
+.not-yet {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+@supports selector(:has(*)) {
+  .swap > * {
+    grid-area: 1 / 1;
+  }
+  .by-year,
+  .plans:has(#pay-year:checked) .by-month {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .plans:has(#pay-year:checked) .by-year {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.table-box {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--line-page);
+  border-radius: 20px;
+  background: var(--surface);
+}
+table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  line-height: 1.45;
+}
+th,
+td {
+  padding: 0.85rem 0.9rem;
+  text-align: start;
+  vertical-align: middle;
+  border-top: 1px solid var(--line-page);
+}
+thead th {
+  border-top: 0;
+  vertical-align: bottom;
+}
+thead th.pro {
+  background: var(--peach);
+  color: var(--on-peach);
+}
+tbody th {
+  font-weight: 400;
+}
+tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  width: 40%;
+  background: var(--surface);
+}
+td .tag,
+thead .tag {
+  display: table;
+  margin-top: 0.3rem;
+}
+td.none {
+  color: var(--text-muted);
+}
+.table-box + p {
+  margin-top: 0.75rem;
+}
+.billing h3 {
+  margin-top: 2rem;
+}
+.billing p {
+  margin-top: 0.5rem;
+}
+
+/* Contact and legal */
+.big-mail {
+  font-size: clamp(1.375rem, 1rem + 2vw, 2.25rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.big-mail a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.contact p + p {
+  margin-top: 1.25rem;
+}
+.mail {
+  overflow-wrap: anywhere;
+}
+.notice {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 20px;
+  background: var(--accent-soft);
+}
+.notice h2 {
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+.notice h2 + p {
+  margin-top: 0.5rem;
+}
+.legal article h2 {
+  font-size: 1.375rem;
+  margin-top: 2.5rem;
+}
+.legal article h2 + * {
+  margin-top: 0.75rem;
+}
+.legal article ul {
+  padding-inline-start: 1.25rem;
+}
+.legal article ul + p {
+  margin-top: 0.75rem;
+}
+.notice + article {
+  margin-top: 1.5rem;
+}
+.legal article li {
+  margin-top: 0.5rem;
+}
+.legal article + p {
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 40rem) {
+  table {
+    min-width: 0;
+  }
+}
+/* Narrow screens: each feature on its own line, with the three plans in equal columns under it. */
+@media (max-width: 39.99rem) {
+  .table-box {
+    overflow: visible;
+  }
+  table,
+  thead,
+  tbody {
+    display: block;
+    min-width: 0;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  th,
+  td {
+    min-width: 0;
+    padding: 0.65rem 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  tr > :first-child {
+    position: static;
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  thead tr > :first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  thead tr {
+    border-bottom: 1px solid var(--line-page);
+    border-radius: 19px 19px 0 0;
+    background: var(--surface);
+  }
+  thead th:nth-child(2) {
+    border-start-start-radius: 19px;
+  }
+  thead th:last-child {
+    border-start-end-radius: 19px;
+  }
+  tbody tr:first-child > th {
+    border-top: 0;
+  }
+  tbody th {
+    padding-bottom: 0;
+    font-weight: 600;
+  }
+  td {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+  td .tag,
+  thead .tag {
+    white-space: normal;
+  }
+}
+/* The plan names stay under the site header, as long as the header is one line high. */
+@media (min-width: 20em) and (max-width: 39.99rem) {
+  thead {
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
+  }
+}
+@media (min-width: 60rem) {
+  .sheet {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .plan + .plan {
+    border-top: 0;
+    border-inline-start: 1px solid var(--line-page);
+  }
+  .plan-head {
+    padding-top: 0;
+  }
+  .pro .plan-head {
+    padding-top: 0.75rem;
+  }
+  .step {
+    grid-template-columns: 2.6rem minmax(0, 1fr) 260px;
+    padding-bottom: 5rem;
+  }
+  .step-phone {
+    display: block;
+    width: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swap > * {
+    transition:
+      opacity 160ms var(--ease),
+      visibility 160ms;
+  }
+  @supports (animation-timeline: view()) {
+    .step::after {
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: cover 20% cover 55%;
+    }
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}
