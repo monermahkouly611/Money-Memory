@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatDate, todayISO } from "../lib/dates";
@@ -22,7 +22,7 @@ export function ForecastScreen() {
   const { obligations, transactions, loading, loadError, retry } = useEntries();
   const [price, setPrice] = useState("");
   const today = todayISO();
-  const forecast = forecastMonth(transactions, obligations, today);
+  const forecast = useMemo(() => forecastMonth(transactions, obligations, today), [transactions, obligations, today]);
   const shown = useCountUp(forecast.endAgorot);
   const priceAgorot = parseAmountToAgorot(price);
   const answer = priceAgorot === null ? null : canAfford(forecast, priceAgorot);
@@ -86,16 +86,16 @@ export function ForecastScreen() {
             <EmptyCard text={t("forecast.nothingLeft")} />
           ) : (
             <Card>
-              {due.map((o) => (
-                <Row key={o.id} style={styles.line}>
-                  <IconCircle glyph={kindGlyph(o.kind)} tone={o.dueDate < today ? "red" : "accent"} />
+              {due.map(({ obligation: o, date }) => (
+                <Row key={`${o.id}-${date}`} style={styles.line}>
+                  <IconCircle glyph={kindGlyph(o.kind)} tone={date < today ? "red" : "accent"} />
                   <NameAmount
                     style={styles.nameAmount}
                     name={
                       <>
                         <AppText variant="heading">{o.name}</AppText>
-                        <AppText variant="caption" color={o.dueDate < today ? colors.error : colors.textMuted}>
-                          {formatDate(o.dueDate)}
+                        <AppText variant="caption" color={date < today ? colors.error : colors.textMuted}>
+                          {formatDate(date)}
                         </AppText>
                       </>
                     }

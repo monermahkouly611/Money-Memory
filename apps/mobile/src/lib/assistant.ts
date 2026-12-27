@@ -1,4 +1,4 @@
-import { addDays, diffDays, nextDueDate, parseISODate } from "./dates";
+import { addDays, diffDays } from "./dates";
 import { canAfford, forecastMonth, type AffordAnswer, type Forecast } from "./forecast";
 import { risingExpenses, suggestLimits, type LimitSuggestions, type Rising } from "./history";
 import { findInsights, type Insight } from "./insights";
@@ -8,10 +8,12 @@ import {
   debtStats,
   isOpen,
   needsAttention,
+  paymentsBetween,
   subscriptionStats,
   summarizeMonth,
   yearlyEquivalent,
   type BudgetRow,
+  type Payment,
   type SubscriptionStats,
 } from "./summary";
 import { CATEGORIES, type Budget, type Category, type Goal, type Obligation, type Transaction } from "./types";
@@ -67,42 +69,6 @@ const THIS_MONTH_ONLY: readonly Intent[] = ["spending", "left", "budget", "affor
 /** True when the question names another period and the answer can only be about this month. */
 export function needsMonthNote(question: string, intent: Intent, today: string): boolean {
   return THIS_MONTH_ONLY.includes(intent) && namesOtherPeriod(question, today);
-}
-
-export interface Payment {
-  obligation: Obligation;
-  /** The day this payment falls due. A repeating item can have later days than the one it is saved with. */
-  date: string;
-}
-
-/** The day of month of the first item in a repeating series, as the server finds it. */
-function anchorDay(item: Obligation, all: readonly Obligation[]): number {
-  const seen = new Set<string>([item.id]);
-  let anchor = item;
-  while (anchor.previousId !== null && !seen.has(anchor.previousId)) {
-    const previous = all.find((o) => o.id === anchor.previousId);
-    if (!previous) break;
-    seen.add(previous.id);
-    anchor = previous;
-  }
-  return parseISODate(anchor.dueDate)?.d ?? 1;
-}
-
-/** Everything to pay between two days, both included. Money owed to me is not a payment. */
-export function paymentsBetween(obligations: readonly Obligation[], from: string, to: string): Payment[] {
-  const found: Payment[] = [];
-  for (const o of obligations) {
-    if (!isOpen(o) || o.kind === "owed_to_me") continue;
-    const day = anchorDay(o, obligations);
-    // A payment plan stops at its last payment.
-    let left = o.installmentTotal === null ? Infinity : o.installmentTotal - (o.installmentNumber ?? 1) + 1;
-    for (let date = o.dueDate; date <= to && left > 0; date = nextDueDate(day, date, o.repeat)) {
-      if (date >= from) found.push({ obligation: o, date });
-      if (o.repeat === "none") break;
-      left -= 1;
-    }
-  }
-  return found.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** The coming Sunday to Saturday. On a Sunday that is the week after the one that starts today. */

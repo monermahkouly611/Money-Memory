@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { answerFor, hasFigure, needsMonthNote, nextWeek, paymentsBetween, type AssistantData } from "../src/lib/assistant";
+import { answerFor, hasFigure, needsMonthNote, nextWeek, type AssistantData } from "../src/lib/assistant";
 import { amountInQuestion, detectIntent, SUGGESTED } from "../src/lib/questions";
+import { paymentsBetween } from "../src/lib/summary";
 import ar from "../src/i18n/ar.json";
 import en from "../src/i18n/en.json";
 import he from "../src/i18n/he.json";
