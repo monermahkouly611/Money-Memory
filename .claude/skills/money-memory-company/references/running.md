@@ -7,15 +7,15 @@
 | 1. Route | CEO | WORKLOG has a row with the owner's words |
 | 2. Plan | Manager | The plan names the goal, the files it may touch, the worker's model and why, the tests, the effect on personal data, and how to undo it |
 | 3. Approve the plan | Architect | The plan id and verdict are in WORKLOG |
-| 4. Do | Worker | Committed on its own branch, with test results |
+| 4. Do | Worker | Committed on the task's branch, with test results. The CEO commits for a `quick-worker` |
 | 5. Check | Manager | Read the real diff and output. A report without proof is not done |
-| 6. Pull request | Manager | PR to `develop`, CI green |
-| 7. Approve the result | Architect | It read the diff of the exact commit and answered APPROVED |
-| 8. Merge | CEO | Same commit, CI green, squash-merged, branch deleted, owner told |
-| 9. Record | Manager, CEO | `docs/tasks.md` has the actual hours, `docs/decisions.md` has any new decision, WORKLOG is closed |
+| 6. Record | CEO | On the same branch, from the manager's report: hours in `docs/tasks.md`, new decisions in `docs/decisions.md`, the state in the company files |
+| 7. Pull request | CEO | PR to `develop`, CI green |
+| 8. Approve the result | Architect | It read the diff of the exact commit and answered APPROVED |
+| 9. Merge | CEO | The same commit, squash-merged, branch deleted, owner told |
 
-Reading, searching and reporting need no plan. A very small job the CEO does itself skips steps 2, 3, 4, 5 and 7, and
-still goes through a pull request.
+Reading, searching and reporting need no plan. A very small job the CEO does itself skips steps 2 to 5. It still gets a
+pull request and the architect's check.
 
 ## Branches (D46, D48)
 
@@ -57,10 +57,9 @@ wrong or unsure once, a Sonnet worker takes the task. When in doubt, Sonnet.
 
 - **ORG:** the CEO and the manager roles. Helpers for workers and the architect have no row. Changing a manager role
   needs the owner's yes.
-- **COMPANY-BRAIN:** state, not rules. Only the CEO writes sections 1 to 3. A manager writes its own area in section 4
-  and its own rows in 5 and 6.
-- **WORKLOG:** states are routed, plan approved, in work, checking, in review (PR), held (say why), closed. "Waiting
-  on owner" holds one action or `-`.
+- **COMPANY-BRAIN:** state, not rules. Written by the CEO; a manager's news comes from its report.
+- **WORKLOG:** states are routed, plan approved, in work, checking, in review (PR), held (say why), closed. Add what is
+  still open after the state. "Waiting on owner" holds one action or `-`.
 - Read a file again right before editing it, and change only your own rows.
 
 ## Coming back after a break

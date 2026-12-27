@@ -38,15 +38,17 @@ Owner
 ```
 
 - **CEO:** receives every task, gives it to the right manager, checks the outcome, reports to the owner.
-- **Manager:** writes the plan, briefs its worker, reads the real diff and test output. It does not make the change.
+- **Manager:** writes the plan, briefs its worker, reads the real diff and test output. It writes no
+  files.
 - **Worker:** makes the change on the task's branch and tests it.
 - **Architect:** approves the plan before work starts and the exact commit before it is merged.
 
 Helpers open for a task and close when it ends. With no work, nothing is open. There are no permanent manager or worker
 chats, and a helper remembers nothing afterwards, so what matters goes into the files.
 
-**Very small jobs:** the CEO may do a text fix, a note or a check itself and tells the owner each time. Never sign-in,
-permissions, money, personal data, the database or the company's rules.
+**Very small jobs:** the CEO may do a text fix, a note or a check itself, without a manager and a worker, and tells the
+owner each time. The architect still checks the result before it is merged. Never sign-in, permissions, money, personal
+data, the database, legal or consent texts, or the company's rules.
 
 Areas, their real folders, and when an area deserves a manager: `references/areas.md`.
 
@@ -58,7 +60,7 @@ Areas, their real folders, and when an area deserves a manager: `references/area
 | Merging to `develop` | The architect, for the exact commit, and CI green. Tell the owner afterwards |
 | Opening a helper for a task | The CEO, within one worker at a time per manager |
 | A new manager role, or closing one | The owner |
-| A new package, a permanent deletion, a change to the company's rules | The owner |
+| A new package, any deletion (a feature, files, data or an account; not a task branch that was merged), a change to the company's rules | The owner |
 | `develop` to `main`, a deploy, an app build | The owner, under D46 |
 | Paying, accepting terms, passwords and keys | Only the owner, by their own hand |
 

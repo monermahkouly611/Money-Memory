@@ -17,6 +17,7 @@ The task, in the owner's words: «<task>». Work log row: <number>. Facts alread
 - Give the items to one worker, with the brief below. Read the real diff and the test output yourself.
 - Return to the CEO: plan id, verdict, what was done, the proof, branch and commit, what is open, which helpers you used.
 - If you cannot open a helper, return the filled-in brief to the CEO instead.
+- You write no files. The CEO records hours, decisions and state from your report.
 - You do not merge, release, build, pay or install packages. Questions for the owner go to the CEO.
 
 ## Worker (`worker`, or `quick-worker` when the plan says so)

@@ -21,7 +21,7 @@ State file, not a rules file. Rules live in CLAUDE.md (D58) and docs/decisions.m
 
 ## 4. Departments and areas
 
-### Technology (Technology manager writes here)
+### Technology (written by the CEO from the manager's report)
 
 - Areas: apps/mobile, apps/api, packages/shared, Render, security, testing, docs that describe them.
 

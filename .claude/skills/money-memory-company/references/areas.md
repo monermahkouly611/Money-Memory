@@ -1,7 +1,7 @@
 # Areas of Money Memory
 
 Open a manager only when its area has work that is waiting now. The others stay in "Vacant roles" in ORG. One manager
-may cover two close areas. Keys are the ones ORG already uses; `design` and `security` are extra options.
+may cover two close areas. Keys are the ones ORG uses.
 
 | key | Area | What it owns here | Check before saying "done" |
 |---|---|---|---|

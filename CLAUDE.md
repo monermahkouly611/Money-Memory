@@ -59,7 +59,7 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - Logs never contain amounts, names, emails, codes or tokens.
 
 ## How we work
-- Before a change to more than one file: write a short plan and get it approved by the architect (D58). Ask the owner as well when the change alters scope or a decision, costs money, needs a new package, deletes something for good, or reaches real users.
+- Before a change to more than one file: write a short plan and get it approved by the architect (D58). Ask the owner as well when the change alters scope or a decision, costs money, needs a new package, deletes something, or reaches real users.
 - One task from `docs/tasks.md` at a time. Small steps; run `pnpm test` after each.
 - Ask before installing any new package.
 - Branches and releases (D46):
@@ -81,12 +81,13 @@ Before changing a Prisma model, read `docs/db-schema.md`. Before starting a task
 - One company, on GitHub. Org file: `docs/company/ORG.md`; state: `docs/company/COMPANY-BRAIN.md`; tasks: `docs/company/WORKLOG.md`. How to run it: the `money-memory-company` skill.
 - The CEO is the main chat with the owner. It hands each task to the manager who owns the area, checks the outcome and reports to the owner. The owner talks only to the CEO.
 - Managers and workers are temporary helpers (subagents), defined in `.claude/agents/`. They open for a task and close when it ends. With no work, nothing is open. There are no permanent manager or worker chats.
-- A manager (`group-lead`) writes the plan, briefs its worker and reads the real diff and test output. It does not make the change itself. If it cannot open a helper, the CEO opens it for the manager.
-- A manager has at most one worker at a time, never two: `worker`, or `quick-worker` for a very simple task (for example a text fix, one translation key, a one-line config change). The plan says which. When in doubt, `worker`.
+- A manager (`group-lead`) writes the plan, briefs its worker and reads the real diff and test output. It does not make the change itself and writes no files. If it cannot open a helper, the CEO opens it for the manager.
+- A manager has at most one worker at a time, never two: `worker`, or `quick-worker` for a very simple task (for example a text fix or one translation key). The plan says which. When in doubt, `worker`.
 - The architect (`architect`, read-only) approves every plan before work starts and the exact commit before it is merged. Its approval is never the owner's yes.
-- The CEO may do a very small job itself (a text fix, a note, a check) without a manager, a worker or the architect, and tells the owner each time. Never sign-in, permissions, money, personal data, the database, or a change to these rules.
+- The CEO may do a very small job itself (a text fix, a note, a check) without a manager and a worker, and tells the owner each time. The architect still checks the result before it is merged. Never sign-in, permissions, money, personal data, the database, legal or consent texts, or a change to these rules.
 - Models: CEO, managers and architect on Opus 5.6 (`claude-opus-5-6`), worker on Sonnet 5.6 (`claude-sonnet-5-6`), quick worker on Haiku 5.5 (`claude-haiku-5-5`).
-- Only the owner approves: opening or closing a manager role, a release, a deploy, an app build, a payment, a new package, a permanent deletion, and any change to these rules.
+- The CEO writes the company files, the hours in `docs/tasks.md` and the decision log, from the manager's report, on the task's branch before the architect checks the result.
+- Only the owner approves: opening or closing a manager role, a release, a deploy, an app build, a payment, a new package, any deletion (a feature, files, data or an account; not a task branch that was merged), and any change to these rules.
 
 ## Never
 - Secrets, API keys or passwords in code or in this file. Use `.env` (in `.gitignore`); keep `.env.example` without real values.
