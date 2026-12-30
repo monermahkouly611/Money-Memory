@@ -81,7 +81,7 @@ Throwaway Expo app, not part of the product.
 ## 7. Home (D10, partial)
 - This month: total spent, total income, spending by category.
 - Lists: overdue, due in the next 7 days, later. Each row has Mark paid.
-- Empty state: "Nothing due".
+- Empty state: "All clear for now. Payments show up here when their date is near.".
 - **Done when:** totals match the entries; an overdue bill appears under Overdue.
 
 ## 8. Languages and RTL (D14, S9)
@@ -122,6 +122,10 @@ Throwaway Expo app, not part of the product.
 ## 15. The owner's answers of 28 Dec (D65)
 - Done when: the rules file names the website, the AI service and paid plans; the price table shows everything that is free today as free.
 - Actual: about 0.1 h (work by the helpers).
+
+## 16. Positive wording (D66, 30 Dec 2026)
+- Done when: empty screens, errors and assistant answers say what to do or what will appear, in he, ar and en, and every text is still true; warnings stay plain.
+- Actual: about 0.2 h (work by the helpers).
 
 ## Later
 Waiting for the owner (D60): an AI service (provider, consent, budget), a payment provider, publishing the website, Log in and Sign up on the website.
